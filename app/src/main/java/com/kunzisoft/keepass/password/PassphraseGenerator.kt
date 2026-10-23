@@ -27,39 +27,31 @@ class PassphraseGenerator {
     @Throws(IllegalArgumentException::class)
     fun generatePassphrase(
         wordCount: Int,
-        wordSeparator: String,
+        wordSeparator: () -> String,
         wordCase: WordCase
     ): CharArray {
-        // From eff_large dictionary
-        return when (wordCase) {
-            WordCase.LOWER_CASE -> {
-                // TODO Ask the lib to directly retrieve a CharArray
-                Generator.generatePassphrase(wordSeparator, wordCount).toCharArray()
-            }
-            WordCase.UPPER_CASE -> {
-                applyWordCase(wordCount, wordSeparator) { word ->
-                    word.uppercase()
-                }
-            }
-            WordCase.TITLE_CASE -> {
-                applyWordCase(wordCount, wordSeparator) { word ->
-                    word.replaceFirstChar { char -> char.uppercaseChar() }
-                }
+        return applyWordCase(wordCount, wordSeparator) { word ->
+            when (wordCase) {
+                WordCase.LOWER_CASE -> word.lowercase()
+                WordCase.UPPER_CASE -> word.uppercase()
+                WordCase.TITLE_CASE -> word.replaceFirstChar { char -> char.uppercaseChar() }
             }
         }
     }
 
     private fun applyWordCase(
         wordCount: Int,
-        wordSeparator: String,
+        wordSeparator: () -> String,
         wordAction: (word: String) -> String
     ): CharArray {
+        // TODO Ask the lib to directly retrieve a CharArray
+        // From eff_large dictionary
         val splitWords = Generator.generatePassphrase(TEMP_SPLIT, wordCount).split(TEMP_SPLIT)
         val stringBuilder = StringBuilder()
         splitWords.forEachIndexed { index, word ->
             stringBuilder.append(wordAction(word))
             if (index < splitWords.size - 1) {
-                stringBuilder.append(wordSeparator)
+                stringBuilder.append(wordSeparator())
             }
         }
         val result = CharArray(stringBuilder.length)

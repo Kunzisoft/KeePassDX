@@ -260,7 +260,7 @@ class PassphraseGeneratorFragment : DatabaseFragment() {
         try {
             val passphrase = PassphraseGenerator().generatePassphrase(
                 getWordCount(),
-                getWordSeparator(),
+                { getWordSeparator() },
                 getWordCase()
             )
             passwordEditView.passwordCharArray = passphrase
