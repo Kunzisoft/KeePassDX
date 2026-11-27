@@ -774,4 +774,6 @@
     <string name="invalid_db_hmac">データベースの署名検証に失敗しました。これはファイルの破損や外部アプリによる変更が原因の可能性があります。</string>
     <string name="get_keepro">KeeProのサポートを入手</string>
     <string name="html_about_get_keepro">&lt;strong&gt;KeeProサポート&lt;/strong&gt;をご購入いただくと、継続的な開発・今後の機能追加へ直接資金を提供でき、オプションのビジュアルスタイルも利用できるようになります。</string>
+    <string name="show_database_action_messages_title">読込・保存のメッセージを表示</string>
+    <string name="show_database_action_messages_summary">データベース読込、保存、マージ、または再読込時にトーストを表示</string>
 </resources>
