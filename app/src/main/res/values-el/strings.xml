@@ -42,7 +42,7 @@
     <string name="decrypting_db">Αποκρυπτογράφηση περιεχομένου βάσης δεδομένων …</string>
     <string name="default_checkbox">Χρήση ως προεπιλεγμένης βάσης δεδομένων</string>
     <string name="digits">Ψηφία</string>
-    <string name="html_about_licence">Το KeePassDX © %1$d Kunzisoft είναι &lt;strong&gt;ανοιχτού κώδικα&lt;/strong&gt; και &lt;strong&gt;χωρίς διαφημίσεις&lt;/strong&gt;. \nΠαρέχεται ως έχει, με άδεια &lt;strong&gt;GPLv3&lt;/strong&gt;, χωρίς καμία εγγύηση.</string>
+    <string name="html_about_licence">Το KeePassDX © %1$d της Kunzisoft είναι &lt;strong&gt;ανοιχτού κώδικα&lt;/strong&gt;, &lt;strong&gt;χωρίς διαφημίσεις&lt;/strong&gt;, &lt;strong&gt;ανεξάρτητο&lt;/strong&gt; και συντηρείται εξ ολοκλήρου μέσω &lt;strong&gt;εθελοντικής&lt;/strong&gt; ανάπτυξης.\nΠαρέχεται «ως έχει», υπό την άδεια &lt;strong&gt;GPLv3&lt;/strong&gt;, χωρίς καμία εγγύηση.</string>
     <string name="select_database_file">Ανοίξτε την υπάρχουσα κρύπτη</string>
     <string name="entry_accessed">Πρόσβαση</string>
     <string name="entry_cancel">Άκυρο</string>
@@ -82,7 +82,7 @@
     <string name="hint_length">Μήκος</string>
     <string name="hint_pass">Κωδικός</string>
     <string name="password">Κωδικός πρόσβασης</string>
-    <string name="invalid_credentials">Δεν ήταν δυνατή η ανάγνωση διαπιστευτηρίων.</string>
+    <string name="invalid_credentials">Δεν είναι δυνατή η αποκρυπτογράφηση των δεδομένων του αρχείου με τα διαπιστευτήρια.</string>
     <string name="invalid_algorithm">Λάθος αλγόριθμος.</string>
     <string name="invalid_db_sig">Δεν ήταν δυνατή η αναγνώριση της μορφής της βάσης δεδομένων.</string>
     <string name="keyfile_is_empty">Το αρχείο-κλειδί είναι κενό.</string>
@@ -137,7 +137,7 @@
     <string name="extended_ASCII">Εκτεταμένο ASCII</string>
     <string name="allow">Δέχομαι</string>
     <string name="error_autofill_enable_service">Δεν ήταν δυνατή η ενεργοποίηση της υπηρεσίας αυτόματης συμπλήρωσης.</string>
-    <string name="file_not_found_content">Δεν ήταν δυνατή η εύρεση αρχείου. Δοκιμάστε να το ανοίξετε ξανά από το πρόγραμμα περιήγησης αρχείων σας.</string>
+    <string name="file_not_found_content">Δεν ήταν δυνατή η εύρεση του αρχείου</string>
     <string name="copy_field">Αντιγραφή του %1$s</string>
     <string name="menu_form_filling_settings">Γέμισμα Φόρμας</string>
     <string name="read_only">Προστασία εγγραφής</string>
@@ -235,7 +235,7 @@
     <string name="html_text_dev_feature_work_hard">Εργαζόμαστε σκληρά για να διαθέσουμε αυτό το χαρακτηριστικό γρήγορα.</string>
     <string name="html_text_dev_feature_upgrade">Θυμηθείτε να ενημερώνετε την εφαρμογή σας, εγκαθιστώντας νέες εκδόσεις.</string>
     <string name="download">Λήψη</string>
-    <string name="contribute">Συνεισφορά</string>
+    <string name="contribute">Συνεισφέρετε</string>
     <string name="style_choose_title">Θέμα Εφαρμογής</string>
     <string name="style_choose_summary">Θέμα που χρησιμοποιείται στην εφαρμογή</string>
     <string name="icon_pack_choose_title">Πακέτο Εικονιδίων</string>
@@ -259,7 +259,7 @@
 \nΤο \"Τροποποιητικό\" σάς επιτρέπει να προσθέσετε, να διαγράψετε ή να τροποποιήσετε όλα τα στοιχεία όπως επιθυμείτε.</string>
     <string name="edit_entry">Επεξεργασία καταχώρησης</string>
     <string name="error_load_database">Δεν ήταν δυνατή η φόρτωση της βάσης δεδομένων.</string>
-    <string name="error_load_database_KDF_memory">Δεν ήταν δυνατή η φόρτωση του κλειδιού. Προσπαθήστε να μειώσετε την KDF \"Χρήση μνήμης\".</string>
+    <string name="error_load_database_KDF_memory">Η χρήση μνήμης του KDF είναι υπερβολικά υψηλή.</string>
     <string name="list_entries_show_username_title">Εμφάνιση ονομάτων χρηστών</string>
     <string name="list_entries_show_username_summary">Εμφάνιση ονομάτων χρηστών σε λίστες καταχώρησης</string>
     <string name="clipboard">Πρόχειρο</string>
@@ -473,8 +473,8 @@
     <string name="error_registration_read_only">Η αποθήκευση ενός νέου αντικειμένου δεν επιτρέπεται σε μια βάση δεδομένων μόνο για ανάγνωση.</string>
     <string name="error_field_name_already_exists">Το όνομα πεδίου υπάρχει ήδη.</string>
     <string name="device_unlock_prompt_store_credential_title">Σύνδεσμος για ξεκλείδωμα συσκευής</string>
-    <string name="device_unlock_prompt_store_credential_message">Θα πρέπει ακόμα να θυμάστε τα κύρια διαπιστευτήρια της κρύπτης εάν χρησιμοποιείτε την αναγνώριση ξεκλειδώματος συσκευής.</string>
-    <string name="device_unlock_prompt_extract_credential_title">Αναγνώριση ξεκλειδώματος συσκευής</string>
+    <string name="device_unlock_prompt_store_credential_message">ΠΡΟΕΙΔΟΠΟΙΗΣΗ: Πρέπει ακόμα να θυμάστε το κύριο διαπιστευτήριο του θησαυροφυλακίου σας</string>
+    <string name="device_unlock_prompt_extract_credential_title">Ξεκλείδωμα συσκευής</string>
     <string name="menu_keystore_remove_key">Διαγραφή κλειδιού ξεκλειδώματος συσκευής</string>
     <string name="enter">Enter</string>
     <string name="backspace">Backspace</string>
@@ -489,7 +489,7 @@
     <string name="device_unlock_prompt_not_initialized">Δεν είναι δυνατή η προετοιμασία της προτροπής ξεκλειδώματος συσκευής.</string>
     <string name="device_unlock_not_recognized">Δεν ήταν δυνατή η αναγνώριση αποτυπώματος ξεκλειδώματος συσκευής</string>
     <string name="device_unlock_invalid_key">Δεν είναι δυνατή η ανάγνωση του κλειδιού ξεκλειδώματος της συσκευής. Διαγράψτε το και επαναλάβετε τη διαδικασία αναγνώρισης ξεκλειδώματος.</string>
-    <string name="device_unlock_prompt_extract_credential_message">Εξαγωγή διαπιστευτηρίων βάσης δεδομένων με δεδομένα ξεκλειδώματος συσκευής</string>
+    <string name="device_unlock_prompt_extract_credential_message">Άνοιγμα βάσης δεδομένων με διαπιστευτήρια συσκευής</string>
     <string name="education_device_unlock_summary">Συνδέστε τον κωδικό πρόσβασής σας με το σαρωμένο βιομετρικό ή τα διαπιστευτήρια της συσκευής σας για να ξεκλειδώσετε γρήγορα τη βάση δεδομένων σας.</string>
     <string name="education_device_unlock_title">Ξεκλείδωμα βάσης δεδομένων συσκευής</string>
     <string name="device_unlock_timeout">Χρονικό όριο ξεκλειδώματος συσκευής</string>
@@ -506,13 +506,13 @@
     <string name="autofill_inline_suggestions_title">Προτάσεις στην ίδια γραμμή</string>
     <string name="warning_database_revoked">Πρόσβαση στο αρχείο που ανακλήθηκε από το διαχειριστή αρχείων, κλείστε τη βάση δεδομένων και ανοίξτε το ξανά από τη θέση του.</string>
     <string name="warning_database_info_changed_options">Συγχωνεύστε τα δεδομένα, αντικαταστήστε τις εξωτερικές τροποποιήσεις αποθηκεύοντας τη βάση δεδομένων ή φορτώστε ξανά τη βάση δεδομένων με τις πιο πρόσφατες αλλαγές.</string>
-    <string name="warning_database_info_changed">Οι πληροφορίες που περιέχονται στο αρχείο της βάσης δεδομένων σας έχουν τροποποιηθεί εκτός της εφαρμογής.</string>
+    <string name="warning_database_info_changed">Οι πληροφορίες που περιέχονται στη βάση δεδομένων σας έχουν τροποποιηθεί εκτός της εφαρμογής.</string>
     <string name="menu_reload_database">Επαναφόρτωση δεδομένων</string>
     <string name="unit_gibibyte">GiB</string>
     <string name="unit_mebibyte">MiB</string>
     <string name="unit_kibibyte">KiB</string>
     <string name="unit_byte">B</string>
-    <string name="error_otp_type">Ο υπάρχων τύπος OTP δεν αναγνωρίζεται από αυτήν τη φόρμα, η επικύρωσή του ενδέχεται να μην δημιουργεί πλέον σωστά το token.</string>
+    <string name="error_otp_type">Ο υπάρχων τύπος OTP δεν αναγνωρίζεται από αυτή τη φόρμα και η επικύρωσή του ενδέχεται να μην παράγει πλέον σωστά το διακριτικό (token).</string>
     <string name="download_canceled">Ακυρώθηκε!</string>
     <string name="icon_section_custom">Προσαρμοσμένο</string>
     <string name="icon_section_standard">Κανονικό</string>
@@ -570,7 +570,7 @@
     <string name="holder">Κάτοχος</string>
     <string name="debit_credit_card">Χρεωστική / Πιστωτική Κάρτα</string>
     <string name="template_group_name">Πρότυπα</string>
-    <string name="show_otp_token_summary">Εμφανίζει OTP tokens στη λίστα καταχωρήσεων</string>
+    <string name="show_otp_token_summary">Εμφανίζει τα διακριτικά OTP από προεπιλογή</string>
     <string name="show_otp_token_title">Εμφάνιση OTP Token</string>
     <string name="menu_external_icon">Εξωτερικό εικονίδιο</string>
     <string name="autofill_manual_selection_summary">Εμφάνισης επιλογής για να επιτρέψει στον χρήστη να επιλέξει την καταχώρηση βάσης δεδομένων</string>
@@ -659,9 +659,9 @@
     <string name="menu_database_settings_summary">Μεταδεδομένα, κάδος ανακύκλωσης, πρότυπα, ιστορικό</string>
     <string name="menu_security_settings_summary">Κρυπτογράφηση, λειτουργία παραγωγής κλειδιού</string>
     <string name="master_key_settings_summary">Αλλαγή, ανανέωση</string>
-    <string name="warning_permission">Η άδεια ειδοποίησης απαιτείται για τη χρήση της δυνατότητας ειδοποίησης του προχείρου.</string>
+    <string name="warning_permission">Απαιτείται άδεια για την εμφάνιση της ειδοποίησης</string>
     <string name="unlock_and_link_biometric">Σύνδεσμος ξεκλειδώματος συσκευής</string>
-    <string name="menu_appearance_settings_summary">Θέματα, χρώματα, ιδιότητες</string>
+    <string name="menu_appearance_settings_summary">Θέματα, χρώματα, εικονίδια, γραμματοσειρές, ιδιότητες</string>
     <string name="ask">Ερώτηση</string>
     <string name="unlock">Ξεκλείδωμα</string>
     <string name="education_validate_entry_title">Επικυρώστε την καταχώρηση</string>
@@ -684,7 +684,7 @@
     <string name="style_name_sun">Ήλιος</string>
     <string name="style_name_kunzite">Κουνζίτης</string>
     <string name="style_name_follow_system">Όπως το σύστημα</string>
-    <string name="warning_database_info_changed_options_read_only">Επαναφορτώστε τη βάση δεδομένων με τις τελευταίες αλλαγές.</string>
+    <string name="warning_database_info_changed_options_read_only">Παρακαλώ φορτώστε ξανά τη βάση δεδομένων με τις πιο πρόσφατες αλλαγές.</string>
     <string name="recursive_number_entries_summary">Υπολογίζει αναδρομικά τον αριθμό των καταχωρήσεων σε μια ομάδα</string>
     <string name="hide_templates_title">Απόκρυψη προτύπων</string>
     <string name="generate_keyfile">Δημιουργία αρχείου κλειδιού</string>
@@ -721,4 +721,31 @@
     <string name="passkeys_backup_eligibility_title">Δυνατότητα αντιγράφων ασφαλείας</string>
     <string name="passkeys_backup_eligibility_summary">Αποφάσισε κατά τη δημιουργία αν η πηγή διαπιστευτηρίων του δημόσιου κλειδιού επιτρέπεται να αποθηκευτεί σε αντίγραφο ασφαλείας</string>
     <string name="passkeys_backup_state_title">Κατάσταση Αντιγράφου Ασφαλείας</string>
+    <string name="get_keepro">Αποκτήστε υποστήριξη για το KeePro</string>
+    <string name="html_about_get_keepro">Αγοράζοντας το &lt;strong&gt;KeePro Support&lt;/strong&gt;, χρηματοδοτείτε άμεσα τη συνεχή ενεργή ανάπτυξη, τις μελλοντικές λειτουργίες και παράλληλα ξεκλειδώνετε προαιρετικά οπτικά στυλ.</string>
+    <string name="invalid_db_hmac">Η επαλήθευση της υπογραφής της βάσης δεδομένων απέτυχε. Αυτό ενδέχεται να οφείλεται σε φθορά του αρχείου ή σε τροποποίηση από εξωτερική εφαρμογή.</string>
+    <string name="passkeys">Κλειδιά ασφαλείας (Passkeys)</string>
+    <string name="passkeys_explanation_summary">Ρυθμίστε τα Κλειδιά ασφαλείας (Passkeys) για γρήγορη και ασφαλή σύνδεση χωρίς κωδικό πρόσβασης</string>
+    <string name="passkeys_preference_title">Ρυθμίσεις Κλειδιών ασφαλείας</string>
+    <string name="passkeys_close_database_summary">Κλείστε τη βάση δεδομένων μετά την επιλογή κλειδιού ασφαλείας</string>
+    <string name="passkeys_privileged_apps_ask_message">Το %1$s επιχειρεί να εκτελέσει μια ενέργεια με Κλειδί ασφαλείας.\n\nΝα προστεθεί στη λίστα των εφαρμογών με προνομιακή πρόσβαση;</string>
+    <string name="passkeys_missing_signature_app_ask_explanation">ΠΡΟΕΙΔΟΠΟΙΗΣΗ: Το κλειδί ασφαλείας δημιουργήθηκε από άλλη εφαρμογή ή η υπογραφή έχει διαγραφεί. Βεβαιωθείτε ότι η εφαρμογή μέσω της οποίας θέλετε να πραγματοποιήσετε έλεγχο ταυτότητας ανήκει στην ίδια υπηρεσία και είναι αξιόπιστη, ώστε να αποφύγετε ζητήματα ασφαλείας.\nΕάν η εφαρμογή είναι πρόγραμμα περιήγησης (browser), μην προσθέσετε την υπογραφή της στη συγκεκριμένη εγγραφή, αλλά στη λίστα των προνομιούχων εφαρμογών, μέσω των ρυθμίσεων.</string>
+    <string name="passkeys_missing_signature_app_ask_message">Το %1$s δεν αναγνωρίζεται και επιχειρεί να πραγματοποιήσει έλεγχο ταυτότητας με ένα υπάρχον κλειδί ασφαλείας.</string>
+    <string name="passkeys_missing_signature_app_ask_question">Προσθήκη υπογραφής εφαρμογής στην καταχώριση κλειδιού ασφαλείας;</string>
+    <string name="credential_provider_service_subtitle">Κλειδιά ασφαλείας, Πάροχος αυτόματης συμπλήρωσης διαπιστευτηρίων</string>
+    <string name="passkey">Κλειδί ασφαλείας</string>
+    <string name="passkey_creation_description">Αποθήκευση κλειδιού ασφαλείας σε νέα εγγραφή</string>
+    <string name="passkey_update_description">Ενημέρωση κλειδιού ασφαλείας στο %1$s</string>
+    <string name="passkey_selection_username">Δεν βρέθηκε κλειδί ασφαλείας</string>
+    <string name="passkey_selection_description">Επιλέξτε ένα υπάρχον κλειδί ασφαλείας</string>
+    <string name="passkey_username">Όνομα χρήστη κλειδιού ασφαλείας</string>
+    <string name="passkey_private_key">Ιδιωτικό κλειδί Κλειδιού ασφαλείας</string>
+    <string name="passkey_credential_id">Αναγνωριστικό διαπιστευτηρίου κλειδιού ασφαλείας</string>
+    <string name="passkey_user_handle">Αναγνωριστικό Χρήστη κλειδιού ασφαλείας</string>
+    <string name="passkey_relying_party">Εξαρτώμενο μέλος Κλειδιού ασφαλείας</string>
+    <string name="passkey_backup_eligibility">Καταλληλότητα για δημιουργία αντιγράφων ασφαλείας κλειδιού ασφαλείας</string>
+    <string name="passkey_backup_state">Κατάσταση αντιγράφου ασφαλείας Κλειδιού ασφαλείας</string>
+    <string name="passkey_pseudo_random_function">Ψευδοτυχαία Συνάρτηση Κλειδιού ασφαλείας</string>
+    <string name="error_passkey_result">Δεν είναι δυνατή η επιστροφή του κλειδιού ασφαλείας</string>
+    <string name="error_passkey_credential_id">Δεν βρέθηκε κλειδί ασφαλείας για το εξαρτώμενο μέλος %1$s και τα αναγνωριστικά διαπιστευτηρίων %2$s</string>
 </resources>
