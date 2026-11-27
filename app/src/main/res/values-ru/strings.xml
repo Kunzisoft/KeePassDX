@@ -782,4 +782,6 @@
     <string name="invalid_db_hmac">Невозможно проверить подпись базы. Это может быть вызвано повреждением файла или его изменением другим приложением.</string>
     <string name="html_about_get_keepro">Покупкой &lt;strong&gt;KeePro Support&lt;/strong&gt; вы напрямую финансируете постоянную активную разработку, будущие функции и разблокируете дополнительные визуальные стили.</string>
     <string name="get_keepro">Купить KeePro Support</string>
+    <string name="show_database_action_messages_title">Сообщения о загрузке/сохранении</string>
+    <string name="show_database_action_messages_summary">Показывать всплывающее уведомление при загрузке, сохранении, объединении или перезагрузке базы</string>
 </resources>
