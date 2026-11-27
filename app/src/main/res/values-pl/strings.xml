@@ -773,4 +773,6 @@
     <string name="invalid_db_hmac">Weryfikacja podpisu bazy danych nie powiodła się. Może to wynikać z uszkodzenia pliku lub jego modyfikacji przez zewnętrzną aplikację.</string>
     <string name="get_keepro">Uzyskaj KeePro Support</string>
     <string name="html_about_get_keepro">Kupując &lt;strong&gt;KeePro Support&lt;/strong&gt;, bezpośrednio wspierasz dalszy aktywny rozwój aplikacji oraz powstawanie nowych funkcji, a także zyskujesz dostęp do opcjonalnych stylów wizualnych.</string>
+    <string name="show_database_action_messages_title">Wyświetl komunikaty o ładowaniu i zapisywaniu</string>
+    <string name="show_database_action_messages_summary">Wyświetl powiadomienie typu toast w momencie ładowania, zapisania, scalenia lub przeładowania bazy danych</string>
 </resources>
