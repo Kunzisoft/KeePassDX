@@ -782,4 +782,6 @@
     <string name="invalid_db_hmac">数据库签名验证失败。这可能是文件损坏或外部应用修改造成。</string>
     <string name="get_keepro">获取 KeePro 支持</string>
     <string name="html_about_get_keepro">通过购买 &lt;strong&gt;KeePro 支持&lt;/strong&gt;，您直接资助持续的活跃开发、未来功能并解锁可选的视觉样式。</string>
+    <string name="show_database_action_messages_title">显示加载和保存消息</string>
+    <string name="show_database_action_messages_summary">加载、保存、合并或重载数据库时显示 toast 通知</string>
 </resources>
