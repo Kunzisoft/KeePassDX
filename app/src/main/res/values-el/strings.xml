@@ -724,7 +724,7 @@
     <string name="get_keepro">Αποκτήστε υποστήριξη για το KeePro</string>
     <string name="html_about_get_keepro">Αγοράζοντας το &lt;strong&gt;KeePro Support&lt;/strong&gt;, χρηματοδοτείτε άμεσα τη συνεχή ενεργή ανάπτυξη, τις μελλοντικές λειτουργίες και παράλληλα ξεκλειδώνετε προαιρετικά οπτικά στυλ.</string>
     <string name="invalid_db_hmac">Η επαλήθευση της υπογραφής της βάσης δεδομένων απέτυχε. Αυτό ενδέχεται να οφείλεται σε φθορά του αρχείου ή σε τροποποίηση από εξωτερική εφαρμογή.</string>
-    <string name="passkeys">Passkeys</string>
+    <string name="passkeys">Κλειδιά ασφαλείας</string>
     <string name="passkeys_explanation_summary">Ρυθμίστε τα Passkeys για γρήγορη και ασφαλή σύνδεση χωρίς κωδικό πρόσβασης</string>
     <string name="passkeys_preference_title">Ρυθμίσεις Passkeys</string>
     <string name="passkeys_close_database_summary">Κλείστε τη βάση δεδομένων μετά την επιλογή passkey</string>
