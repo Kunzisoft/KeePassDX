@@ -209,7 +209,7 @@
     <string name="application_appearance">Interface</string>
     <string name="other">Outros</string>
     <string name="keyboard">Teclado</string>
-    <string name="magic_keyboard_title">Magikeyboard</string>
+    <string name="magic_keyboard_title">Teclado mágico</string>
     <string name="magic_keyboard_explanation_summary">Ative um teclado personalizado para inserir senhas e preencher todos os campos de identificação</string>
     <string name="allow_no_password_title">Permitir chave-mestra vazia</string>
     <string name="allow_no_password_summary">Permite tocar no botão \"Abrir\" mesmo se nenhuma credencial for selecionada</string>
@@ -267,8 +267,8 @@
     <string name="list_entries_show_username_summary">Exibe os nomes de usuário nas listas de entradas</string>
     <string name="clipboard">Área de transferência</string>
     <string name="build_label">Compilação %1$s</string>
-    <string name="keyboard_name">Magikeyboard</string>
-    <string name="keyboard_label">Magikeyboard (KeePassDX)</string>
+    <string name="keyboard_name">Teclado Mágico</string>
+    <string name="keyboard_label">Teclado Mágico (KeePassDX)</string>
     <string name="keyboard_setting_label">Configurações do Magikeyboard</string>
     <string name="keyboard_entry_category">Entrada</string>
     <string name="keyboard_entry_timeout_title">Tempo limite</string>
@@ -594,7 +594,7 @@
     <string name="case_sensitive">Diferenciar maiúsculas de minúsculas</string>
     <string name="current_group">Grupo atual</string>
     <string name="content_description_passphrase_word_count">Número de palavras da frase secreta</string>
-    <string name="warning_database_already_opened">Um banco de dados já está aberto. Feche-o antes de abrir outro.</string>
+    <string name="warning_database_already_opened">Já existe um banco de dados aberto. Feche-o antes de abrir um novo</string>
     <string name="keyboard_previous_search_title">Tela de pesquisa</string>
     <string name="entropy_calculate">Entropia: calculando…</string>
     <string name="at_least_one_char">Pelo menos um caractere de cada</string>
@@ -660,7 +660,7 @@
     <string name="style_name_follow_system">Seguir o sistema</string>
     <string name="style_name_light">Claro</string>
     <string name="style_name_moon">Lua</string>
-    <string name="style_name_reply">Reply</string>
+    <string name="style_name_reply">Responder</string>
     <string name="style_name_forest">Floresta</string>
     <string name="style_name_simple">Simples</string>
     <string name="style_name_divine">Divino</string>
@@ -673,7 +673,7 @@
     <string name="warning_large_keyfile">Não é recomendável adicionar um arquivo-chave grande, pois isso pode impedir a abertura do banco de dados.</string>
     <string name="hide_templates_title">Ocultar modelos</string>
     <string name="hide_templates_summary">Os modelos não são exibidos</string>
-    <string name="entry_application_id">ID do aplicativo</string>
+    <string name="entry_application_id">id do Aplicativo</string>
     <string name="error_otp_secret_length">A chave secreta deve ter pelo menos %1$d caracteres.</string>
     <string name="warning_overwrite_data_title">Sobrescrever dados existentes?</string>
     <string name="warning_overwrite_data_description">Esta ação substituirá os dados existentes na entrada. Você pode recuperar os dados antigos se o histórico estiver ativado.</string>
@@ -709,8 +709,8 @@
     <string name="credential_provider_locked_database_description">Selecione para desbloquear</string>
     <string name="passkey_username">Nome de usuário da chave de acesso</string>
     <string name="passkey_private_key">Chave privada da chave de acesso</string>
-    <string name="passkey_credential_id">ID da credencial da chave de acesso</string>
-    <string name="passkey_user_handle">ID do usuário da chave de acesso</string>
+    <string name="passkey_credential_id">id da credencial da chave de acesso</string>
+    <string name="passkey_user_handle">Identificador do usuário da chave de acesso</string>
     <string name="passkey_backup_eligibility">Elegibilidade para backup da chave de acesso</string>
     <string name="passkey_backup_state">Estado do backup da chave de acesso</string>
     <string name="error_passkey_result">Não foi possível retornar a chave de acesso</string>
@@ -729,7 +729,7 @@
     <string name="autofill_share_magikeyboard_title">Compartilhar com o Magikeyboard</string>
     <string name="autofill_share_magikeyboard_summary">Compartilha as entradas obtidas pelo preenchimento automático com o Magikeyboard</string>
     <string name="education_user_verification_title">Verificação para ações sensíveis</string>
-    <string name="error_passkey_credential_id">Nenhuma chave de acesso foi encontrada para a parte confiável %1$s e os IDs de credencial %2$s</string>
+    <string name="error_passkey_credential_id">Nenhuma chave de acesso encontrada para a parte confiável %1$s e os Ids de credencial %2$s</string>
     <string name="password_creation_description">Salvar senha em nova entrada</string>
     <string name="password_selection_description">Selecione uma senha existente</string>
     <string name="error_password_result">Não foi possível retornar a senha</string>
