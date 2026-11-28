@@ -776,4 +776,6 @@
     <string name="invalid_db_hmac">Az adatbázis aláírásának ellenőrzése nem sikerült. Ezt fájlsérülés vagy egy külső alkalmazás általi módosítás okozhatja.</string>
     <string name="get_keepro">KeePro Support beszerzése</string>
     <string name="html_about_get_keepro">A &lt;strong&gt;KeePro Support&lt;/strong&gt; megvásárlásával közvetlenül támogatja a folyamatos fejlesztést, a jövőbeli funkciók megvalósítását, valamint hozzáférést biztosít az opcionális vizuális stílusokhoz.</string>
+    <string name="show_database_action_messages_title">Betöltési és mentési üzenetek megjelenítése</string>
+    <string name="show_database_action_messages_summary">Az adatbázis betöltésekor, mentésekor, egyesítésekor vagy újratöltésekor megjelenik egy felugró értesítés</string>
 </resources>
