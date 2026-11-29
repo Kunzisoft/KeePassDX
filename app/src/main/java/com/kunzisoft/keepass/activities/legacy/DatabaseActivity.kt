@@ -23,6 +23,7 @@ import com.kunzisoft.keepass.activities.dialogs.DatabaseChangedDialogFragment.Co
 import com.kunzisoft.keepass.activities.dialogs.PasswordEncodingDialogFragment
 import com.kunzisoft.keepass.activities.stylish.StylishActivity
 import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.setActivityResult
+import com.kunzisoft.keepass.database.action.isGoogleDriveDocument
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.DatabaseTaskProvider.Companion.startDatabaseService
 import com.kunzisoft.keepass.database.MainCredential
@@ -137,7 +138,12 @@ abstract class DatabaseActivity : StylishActivity(), DatabaseRetrieval {
 
                                 is DatabaseViewModel.ActionState.OnDatabaseInfoChanged -> {
                                     if (manageDatabaseInfo()) {
-                                        showDatabaseChangedDialog(
+                                        if (allowAutomaticDatabaseReload() &&
+                                            mDatabase?.externalReloadState?.canClaim() == true &&
+                                            uiState.newDatabaseInfo.exists &&
+                                            uiState.newDatabaseInfo.fileUri?.isGoogleDriveDocument() == true) {
+                                            mDatabaseViewModel.checkChanges(true)
+                                        } else showDatabaseChangedDialog(
                                             uiState.previousDatabaseInfo,
                                             uiState.newDatabaseInfo,
                                             uiState.readOnlyDatabase
@@ -175,6 +181,11 @@ abstract class DatabaseActivity : StylishActivity(), DatabaseRetrieval {
                                 is DatabaseViewModel.ActionState.OnDatabaseActionFinished -> {
                                     errorCoordinatorView()?.showActionErrorIfNeeded(uiState.result)
                                         ?: showActionErrorIfNeeded(uiState.result)
+                                    if (uiState.result.isSuccess && uiState.actionTask ==
+                                        com.kunzisoft.keepass.services.DatabaseTaskNotificationService.ACTION_DATABASE_RELOAD_TASK) {
+                                        databaseChangedDialogFragment?.dismissAllowingStateLoss()
+                                        databaseChangedDialogFragment = null
+                                    }
                                     onDatabaseActionFinished(
                                         uiState.database,
                                         uiState.actionTask,
@@ -208,8 +219,10 @@ abstract class DatabaseActivity : StylishActivity(), DatabaseRetrieval {
 
     override fun onResume() {
         super.onResume()
-        mDatabaseViewModel.checkChanges()
+        mDatabaseViewModel.checkChanges(allowAutomaticDatabaseReload())
     }
+
+    protected open fun allowAutomaticDatabaseReload(): Boolean = false
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean(CREDENTIAL_RESULT_LAUNCHER_KEY, credentialResultLaunched)
@@ -284,7 +297,7 @@ abstract class DatabaseActivity : StylishActivity(), DatabaseRetrieval {
         readOnlyDatabase: Boolean
     ) {
         lifecycleScope.launch {
-            if (databaseChangedDialogFragment == null) {
+            if (databaseChangedDialogFragment?.isAdded != true) {
                 databaseChangedDialogFragment = supportFragmentManager
                     .findFragmentByTag(DATABASE_CHANGED_DIALOG_TAG) as DatabaseChangedDialogFragment?
             }

@@ -46,6 +46,7 @@ import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.GravityCompat
 import androidx.core.view.isVisible
 import androidx.drawerlayout.widget.DrawerLayout
+import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -54,6 +55,7 @@ import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.timepicker.MaterialTimePicker.Builder
 import com.kunzisoft.keepass.BuildConfig
 import com.kunzisoft.keepass.R
+import com.kunzisoft.keepass.activities.dialogs.DatabaseChangedDialogFragment
 import com.kunzisoft.keepass.activities.dialogs.GroupDialogFragment
 import com.kunzisoft.keepass.activities.dialogs.GroupEditDialogFragment
 import com.kunzisoft.keepass.activities.dialogs.MainCredentialDialogFragment
@@ -281,6 +283,15 @@ class GroupActivity : DatabaseLockActivity() {
     }
 
     override fun manageDatabaseInfo(): Boolean = true
+
+    override fun allowAutomaticDatabaseReload(): Boolean =
+        lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+            mSpecialMode == SpecialMode.DEFAULT && !credentialResultLaunched &&
+            !isFinishing && activeActionMode == null &&
+            !supportFragmentManager.isStateSaved &&
+            supportFragmentManager.fragments.none {
+                it is DialogFragment && it.isAdded && it !is DatabaseChangedDialogFragment
+            }
 
     override fun errorCoordinatorView(): View? = coordinatorError
 
