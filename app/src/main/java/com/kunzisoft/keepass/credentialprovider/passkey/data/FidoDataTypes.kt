@@ -269,11 +269,13 @@ data class AuthenticationExtensionsPRFValues(
 
 data class AuthenticationExtensionsPRFInputs(
     val eval: AuthenticationExtensionsPRFValues? = null,
-    val evalByCredential: Map<String, AuthenticationExtensionsPRFValues>? = null
+    val evalByCredential: Map<String, AuthenticationExtensionsPRFValues>? = null,
+    val prfAlreadyHashed: Boolean? = null
 ) {
     companion object {
         private const val EVAL = "eval"
         private const val EVAL_BY_CREDENTIAL = "evalByCredential"
+        private const val PRF_ALREADY_HASHED = "prfAlreadyHashed"
 
         fun JSONObject.getAuthenticationExtensionsPRFInputs(): AuthenticationExtensionsPRFInputs {
             val eval = optJSONObject(EVAL)?.let {
@@ -293,7 +295,10 @@ data class AuthenticationExtensionsPRFInputs(
                 }
                 map.toMap()
             }
-            return AuthenticationExtensionsPRFInputs(eval, evalByCredential)
+            val prfAlreadyHashed = if (has(PRF_ALREADY_HASHED) && !isNull(PRF_ALREADY_HASHED)) {
+                optBoolean(PRF_ALREADY_HASHED)
+            } else null
+            return AuthenticationExtensionsPRFInputs(eval, evalByCredential, prfAlreadyHashed)
         }
     }
 }

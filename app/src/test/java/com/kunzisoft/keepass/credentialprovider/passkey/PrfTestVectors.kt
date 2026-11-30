@@ -135,4 +135,17 @@ class PrfTestVectors {
         assertNotNull(prfValues.first)
         assertNull(prfValues.second)
     }
+
+    @Test
+    fun testPrfAlreadyHashed() {
+        val secret = hex("437e065e723a98b2f08f39d8baf7c53ecb3c363c5e5104bdaaf5d5ca2e028154")
+        val preDerivedSalt = hex("527413ebb48293772df30f031c5ac4650c7de14bf9498671ae163447b6a772b3")
+
+        val resultWithAlreadyHashed = PasskeyHelper.computePrfValue(secret, preDerivedSalt, saltAlreadyHashed = true)
+
+        assertArrayEquals(
+            hex("3c33e07d202c3b029cc21f1722767021bf27d595933b3d2b6a1b9d5dddc77fae"),
+            resultWithAlreadyHashed
+        )
+    }
 }
