@@ -9,7 +9,6 @@ import com.kunzisoft.keepass.credentialprovider.passkey.data.AuthenticationExten
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PasskeyHelper
 import org.json.JSONObject
 import org.junit.Assert.assertArrayEquals
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -114,10 +113,9 @@ class PrfTestVectors {
         val authDataCborAssertion = clientOutputs.toAuthDataCbor(isRegistration = false)
         assertNull("Authenticator extension outputs MUST NOT contain cleartext PRF outputs during assertion", authDataCborAssertion)
 
-        // For registration (isRegistration = true): authData CBOR contains enabled flag only
+        // For registration (isRegistration = true): authData CBOR MUST NOT contain PRF extension block
         val authDataCborRegistration = clientOutputs.toAuthDataCbor(isRegistration = true)
-        assertNotNull("Registration authData CBOR should be present", authDataCborRegistration)
-        assertEquals(mapOf("prf" to mapOf(1 to true)), authDataCborRegistration)
+        assertNull("Registration authData CBOR MUST NOT contain PRF extension block", authDataCborRegistration)
     }
 
     @Test
