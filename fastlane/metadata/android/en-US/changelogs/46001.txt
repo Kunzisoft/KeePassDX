@@ -1,1 +1,2 @@
  * Add PRF with prfAlreadyHashed for cross devices Passkeys #2815 #2816 (@hermannsorgel)
+ * Fix templates without index #2779 #2817 (@ abdul-karim-mia)
