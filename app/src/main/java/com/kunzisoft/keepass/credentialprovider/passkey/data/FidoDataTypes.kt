@@ -270,12 +270,11 @@ data class AuthenticationExtensionsPRFValues(
 data class AuthenticationExtensionsPRFInputs(
     val eval: AuthenticationExtensionsPRFValues? = null,
     val evalByCredential: Map<String, AuthenticationExtensionsPRFValues>? = null,
-    val prfAlreadyHashed: Boolean? = null
+    val prfAlreadyHashed: Boolean = false
 ) {
     companion object {
         private const val EVAL = "eval"
         private const val EVAL_BY_CREDENTIAL = "evalByCredential"
-        private const val PRF_ALREADY_HASHED = "prfAlreadyHashed"
 
         fun JSONObject.getAuthenticationExtensionsPRFInputs(): AuthenticationExtensionsPRFInputs {
             val eval = optJSONObject(EVAL)?.let {
@@ -295,10 +294,7 @@ data class AuthenticationExtensionsPRFInputs(
                 }
                 map.toMap()
             }
-            val prfAlreadyHashed = if (has(PRF_ALREADY_HASHED) && !isNull(PRF_ALREADY_HASHED)) {
-                optBoolean(PRF_ALREADY_HASHED)
-            } else null
-            return AuthenticationExtensionsPRFInputs(eval, evalByCredential, prfAlreadyHashed)
+            return AuthenticationExtensionsPRFInputs(eval, evalByCredential)
         }
     }
 }
@@ -308,18 +304,23 @@ data class AuthenticationExtensionsClientInputs(
 ) {
     companion object {
         private const val PRF = "prf"
+        private const val PRF_ALREADY_HASHED = "prfAlreadyHashed"
 
         fun JSONObject.getAuthenticationExtensionsClientInputs(
             parameterName: String
         ): AuthenticationExtensionsClientInputs {
             val extensionsJson = optJSONObject(parameterName) ?: return AuthenticationExtensionsClientInputs()
-            val prfJson = extensionsJson.optJSONObject(PRF)
+            val alreadyHashed = !extensionsJson.has(PRF) && extensionsJson.has(PRF_ALREADY_HASHED)
+            val prfKey = if (alreadyHashed) PRF_ALREADY_HASHED else PRF
+            val prfJson = extensionsJson.optJSONObject(prfKey)
             val prf = if (prfJson != null) {
                 AuthenticationExtensionsPRFInputs.run { prfJson.getAuthenticationExtensionsPRFInputs() }
-            } else if (extensionsJson.has(PRF)) {
+            } else if (extensionsJson.has(prfKey)) {
                 AuthenticationExtensionsPRFInputs()
             } else null
-            return AuthenticationExtensionsClientInputs(prf)
+            return AuthenticationExtensionsClientInputs(
+                prf?.copy(prfAlreadyHashed = alreadyHashed)
+            )
         }
     }
 }
