@@ -1,0 +1,2 @@
+ * Ajout PRF avec prfAlreadyHashed pour la liaison inter-appareils Passkeys #2815 #2816 (@hermannsorgel)
+ * Correction des gabarits sans index #2779 #2817 (@ abdul-karim-mia)

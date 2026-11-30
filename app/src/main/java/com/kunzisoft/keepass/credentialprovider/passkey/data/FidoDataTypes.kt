@@ -254,13 +254,6 @@ data class AuthenticationExtensionsPRFValues(
         return json
     }
 
-    fun toAuthDataCbor(): Map<Int, Any> {
-        val map = mutableMapOf<Int, Any>()
-        map[1] = first
-        second?.let { map[2] = it }
-        return map
-    }
-
     companion object {
         private const val FIRST = "first"
         private const val SECOND = "second"
@@ -268,7 +261,7 @@ data class AuthenticationExtensionsPRFValues(
         fun JSONObject.getAuthenticationExtensionsPRFValues(): AuthenticationExtensionsPRFValues {
             return AuthenticationExtensionsPRFValues(
                 Base64Helper.b64Decode(getString(FIRST)),
-                if (has(SECOND)) Base64Helper.b64Decode(getString(SECOND)) else null
+                if (has(SECOND) && !isNull(SECOND)) Base64Helper.b64Decode(getString(SECOND)) else null
             )
         }
     }
@@ -276,27 +269,36 @@ data class AuthenticationExtensionsPRFValues(
 
 data class AuthenticationExtensionsPRFInputs(
     val eval: AuthenticationExtensionsPRFValues? = null,
-    val evalByCredential: Map<String, AuthenticationExtensionsPRFValues>? = null
+    val evalByCredential: Map<String, AuthenticationExtensionsPRFValues>? = null,
+    val prfAlreadyHashed: Boolean? = null
 ) {
     companion object {
         private const val EVAL = "eval"
         private const val EVAL_BY_CREDENTIAL = "evalByCredential"
+        private const val PRF_ALREADY_HASHED = "prfAlreadyHashed"
 
         fun JSONObject.getAuthenticationExtensionsPRFInputs(): AuthenticationExtensionsPRFInputs {
-            val eval = if (has(EVAL)) getJSONObject(EVAL).let {
+            val eval = optJSONObject(EVAL)?.let {
                 AuthenticationExtensionsPRFValues.run { it.getAuthenticationExtensionsPRFValues() }
-            } else null
+            }
             val evalByCredentialJson = optJSONObject(EVAL_BY_CREDENTIAL)
             val evalByCredential = evalByCredentialJson?.let {
                 val map = mutableMapOf<String, AuthenticationExtensionsPRFValues>()
                 it.keys().forEach { key ->
-                    map[key] = AuthenticationExtensionsPRFValues.run {
-                        it.getJSONObject(key).getAuthenticationExtensionsPRFValues()
+                    if (!it.isNull(key)) {
+                        it.optJSONObject(key)?.let { evalJson ->
+                            map[key] = AuthenticationExtensionsPRFValues.run {
+                                evalJson.getAuthenticationExtensionsPRFValues()
+                            }
+                        }
                     }
                 }
                 map.toMap()
             }
-            return AuthenticationExtensionsPRFInputs(eval, evalByCredential)
+            val prfAlreadyHashed = if (has(PRF_ALREADY_HASHED) && !isNull(PRF_ALREADY_HASHED)) {
+                optBoolean(PRF_ALREADY_HASHED)
+            } else null
+            return AuthenticationExtensionsPRFInputs(eval, evalByCredential, prfAlreadyHashed)
         }
     }
 }
@@ -339,19 +341,6 @@ data class AuthenticationExtensionsPRFOutputs(
         return json
     }
 
-    fun toAuthDataCbor(isRegistration: Boolean): Map<Int, Any> {
-        val map = mutableMapOf<Int, Any>()
-        results?.let {
-            map[2] = it.toAuthDataCbor() // results
-        }
-        if (isRegistration) {
-            map[1] = true // enabled
-        } else if (results == null) {
-            enabled?.let { map[1] = it }
-        }
-        return map
-    }
-
     companion object {
         private const val ENABLED = "enabled"
         private const val RESULTS = "results"
@@ -368,10 +357,7 @@ data class AuthenticationExtensionsClientOutputs(
     }
 
     fun toAuthDataCbor(isRegistration: Boolean): Map<String, Any>? {
-        val prfAuthData = prf?.toAuthDataCbor(isRegistration) ?: return null
-        val map = mutableMapOf<String, Any>()
-        map[PRF] = prfAuthData
-        return map
+        return null
     }
 
     companion object {

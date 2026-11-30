@@ -38,19 +38,20 @@ class AuthenticatorAssertionResponse(
 ) : AuthenticatorExtensionResponse {
 
     override var clientJson = JSONObject()
-    private var authenticatorData: ByteArray = AuthenticatorData.buildAuthenticatorData(
-        relyingPartyId = requestOptions.rpId.toByteArray(),
-        userPresent = userPresent,
-        userVerified = userVerified,
-        backupEligibility = backupEligibility,
-        backupState = backupState,
-        extensionsPresent = clientExtensionResults?.prf != null
-    ).let {
-        val prfAuthData = clientExtensionResults?.toAuthDataCbor(isRegistration = false)
-        if (prfAuthData != null) {
-            it + Cbor().encode(prfAuthData)
+    private var authenticatorData: ByteArray = run {
+        val extensionAuthData = clientExtensionResults?.toAuthDataCbor(isRegistration = false)
+        val authData = AuthenticatorData.buildAuthenticatorData(
+            relyingPartyId = requestOptions.rpId.toByteArray(),
+            userPresent = userPresent,
+            userVerified = userVerified,
+            backupEligibility = backupEligibility,
+            backupState = backupState,
+            extensionsPresent = extensionAuthData != null
+        )
+        if (extensionAuthData != null) {
+            authData + Cbor().encode(extensionAuthData)
         } else {
-            it
+            authData
         }
     }
     private var signature: ByteArray = byteArrayOf()

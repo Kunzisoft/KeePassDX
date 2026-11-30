@@ -1,3 +1,28 @@
+KeePassDX(4.6.0)
+ * Add PRF with prfAlreadyHashed for cross devices Passkeys #2815 #2816 (@hermannsorgel)
+ * Fix templates without index #2779 #2817 (@ abdul-karim-mia)
+
+KeePassDX(4.5.9)
+ * Fix PRF output #2708
+ * Fix adding new tag # #2811 (@abdul-karim-mia)
+ * New setting to hide action messages (@wangkangmao)
+ * Enforce biometric invalidation enrollment on certain devices #2805
+ * Fix OTP progress bar #2798 #2804 (@rack0911)
+ * Fix entry template UI #2782
+ * Fix small bugs #2800 #2809 (@abdul-karim-mia)
+
+KeePassDX(4.5.8)
+ * Fix KeePro for Play Store #2769
+ * Revert Play Store obfuscation #2770 #2776
+ * Fix Autofill menu presentation #2772 #2767 (@SaeedDev94)
+ * Fix extension when saving new file #1889
+
+KeePassDX(4.5.7)
+ * Fix KeePro for Play Store #2769
+ * Fix Play Store obfuscation #2770
+ * Fix Autofill menu presentation #2772 #2767 (@SaeedDev94)
+ * Fix extension when saving new file #1889
+
 KeePassDX(4.5.6)
  * Web domains without TLD in Autofill #2744 (@LukaZ2)
  * Fix upload attachment in Android 12 #2745
