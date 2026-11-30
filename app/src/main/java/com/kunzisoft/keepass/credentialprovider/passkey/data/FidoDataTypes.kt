@@ -357,6 +357,7 @@ data class AuthenticationExtensionsClientOutputs(
         return json
     }
 
+    // TODO no extension for now
     fun toAuthDataCbor(isRegistration: Boolean): Map<String, Any>? {
         return null
     }
