@@ -135,10 +135,28 @@ class PasswordGenerator(private val resources: Resources) {
             }
         }
 
-        return generateRandomCharArray(SecureRandom(), passwordFilters)
+        val random = SecureRandom()
+        if (atLeastOneFromEach) {
+            val activeNeededFilters = passwordFilters.filters.filter { filter ->
+                filter.minCharsNeeded > 0 && filter.getUsableChars(passwordFilters.ignoreChars).isNotEmpty()
+            }
+            if (activeNeededFilters.size > length) {
+                val selectedFilters = activeNeededFilters.shuffled(random).take(length).toSet()
+                activeNeededFilters.forEach { filter ->
+                    if (filter !in selectedFilters) {
+                        filter.minCharsNeeded = 0
+                    }
+                }
+            }
+        }
+
+        return generateRandomCharArray(random, passwordFilters)
     }
 
-    private fun generateRandomCharArray(random: Random, passwordFilters: PasswordFilters): CharArray {
+    private fun generateRandomCharArray(
+        random: Random,
+        passwordFilters: PasswordFilters
+    ): CharArray {
         val randomCharArray = CharArray(passwordFilters.length)
         val positions = (0 until passwordFilters.length).toMutableList()
 
@@ -147,79 +165,90 @@ class PasswordGenerator(private val resources: Resources) {
 
         // Build the password.
         for (i in 0 until passwordFilters.length) {
-            var selectableChars: String = if (requiredCharactersLeft < passwordFilters.length - i) {
-                // choose from any group at random
-                passwordFilters.getSelectableChars()
+            val needingFilters = if (requiredCharactersLeft >= passwordFilters.length - i) {
+                passwordFilters.filters.filter { filter ->
+                    filter.minCharsNeeded > 0 && filter.getUsableChars(passwordFilters.ignoreChars).isNotEmpty()
+                }
             } else {
-                // choose only from a group that we need to satisfy a minimum for.
-                passwordFilters.getSelectableCharsForNeed()
-            }
-            passwordFilters.ignoreChars.forEach {
-                selectableChars = selectableChars.replace(it.toString(), "")
+                emptyList()
             }
 
-            // Now that the string is built, get the next random character.
-            val selectableCharsMaxIndex = selectableChars.length
-            val randomSelectableCharsIndex = if (selectableCharsMaxIndex > 0) random.nextInt(selectableCharsMaxIndex) else 0
-            val nextChar = selectableChars[randomSelectableCharsIndex]
+            val nextChar: Char
+            if (needingFilters.isNotEmpty()) {
+                val chosenFilter = needingFilters[random.nextInt(needingFilters.size)]
+                val usableChars = chosenFilter.getUsableChars(passwordFilters.ignoreChars)
+                nextChar = usableChars[random.nextInt(usableChars.length)]
+
+                chosenFilter.minCharsNeeded--
+                requiredCharactersLeft--
+            } else {
+                val selectableChars = passwordFilters.getSelectableChars()
+                if (selectableChars.isEmpty()) {
+                    throw IllegalArgumentException(resources.getString(R.string.error_pass_gen_type))
+                }
+                nextChar = selectableChars[random.nextInt(selectableChars.length)]
+
+                passwordFilters.getFilterThatContainsChar(nextChar)?.let { filter ->
+                    if (filter.minCharsNeeded > 0) {
+                        filter.minCharsNeeded--
+                        requiredCharactersLeft--
+                    }
+                }
+            }
 
             // Put at random position
             val posIndex = random.nextInt(positions.size)
             val randomStringIndex = positions.removeAt(posIndex)
             randomCharArray[randomStringIndex] = nextChar
-
-            // Now figure out where it came from, and decrement the appropriate minimum value
-            passwordFilters.getFilterThatContainsChar(nextChar)?.let {
-                if (it.minCharsNeeded > 0) {
-                    it.minCharsNeeded--
-                    requiredCharactersLeft--
-                }
-            }
         }
         return randomCharArray
     }
 
-    private data class Filter(var chars: String,
-                              var minCharsNeeded: Int)
+    private data class Filter(
+        var chars: String,
+        var minCharsNeeded: Int
+    ) {
+        fun getUsableChars(ignoreChars: String): String {
+            var result = chars
+            ignoreChars.forEach { char ->
+                result = result.replace(char.toString(), "")
+            }
+            return result
+        }
+    }
 
     private class PasswordFilters {
         var length: Int = 0
         var ignoreChars = ""
         val filters = mutableListOf<Filter>()
 
-        fun addFilter(chars: String, minCharsNeeded: Int) {
+        fun addFilter(
+            chars: String,
+            minCharsNeeded: Int
+        ) {
             filters.add(Filter(chars, minCharsNeeded))
         }
 
         fun getRequiredCharactersLeft(): Int {
             var charsRequired = 0
-            filters.forEach {
-                charsRequired += it.minCharsNeeded
+            filters.forEach { filter ->
+                charsRequired += filter.minCharsNeeded
             }
             return charsRequired
         }
 
         fun getSelectableChars(): String {
             val stringBuilder = StringBuilder()
-            filters.forEach {
-                stringBuilder.append(it.chars)
+            filters.forEach { filter ->
+                stringBuilder.append(filter.getUsableChars(ignoreChars))
             }
             return stringBuilder.toString()
         }
 
         fun getFilterThatContainsChar(char: Char): Filter? {
-            return filters.find { it.chars.contains(char) }
-        }
-
-        fun getSelectableCharsForNeed(): String {
-            val selectableChars = StringBuilder()
-            // choose only from a group that we need to satisfy a minimum for.
-            filters.forEach {
-                if (it.minCharsNeeded > 0) {
-                    selectableChars.append(it.chars)
-                }
+            return filters.find { filter ->
+                filter.getUsableChars(ignoreChars).contains(char)
             }
-            return selectableChars.toString()
         }
     }
 
