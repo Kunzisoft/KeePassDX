@@ -9,7 +9,6 @@ import com.kunzisoft.keepass.credentialprovider.passkey.data.AuthenticationExten
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PasskeyHelper
 import org.json.JSONObject
 import org.junit.Assert.assertArrayEquals
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -114,10 +113,9 @@ class PrfTestVectors {
         val authDataCborAssertion = clientOutputs.toAuthDataCbor(isRegistration = false)
         assertNull("Authenticator extension outputs MUST NOT contain cleartext PRF outputs during assertion", authDataCborAssertion)
 
-        // For registration (isRegistration = true): authData CBOR contains enabled flag only
+        // For registration (isRegistration = true): authData CBOR MUST NOT contain PRF extension block
         val authDataCborRegistration = clientOutputs.toAuthDataCbor(isRegistration = true)
-        assertNotNull("Registration authData CBOR should be present", authDataCborRegistration)
-        assertEquals(mapOf("prf" to mapOf(1 to true)), authDataCborRegistration)
+        assertNull("Registration authData CBOR MUST NOT contain PRF extension block", authDataCborRegistration)
     }
 
     @Test
@@ -136,5 +134,18 @@ class PrfTestVectors {
         val prfValues = jsonObject.getAuthenticationExtensionsPRFValues()
         assertNotNull(prfValues.first)
         assertNull(prfValues.second)
+    }
+
+    @Test
+    fun testPrfAlreadyHashed() {
+        val secret = hex("437e065e723a98b2f08f39d8baf7c53ecb3c363c5e5104bdaaf5d5ca2e028154")
+        val preDerivedSalt = hex("527413ebb48293772df30f031c5ac4650c7de14bf9498671ae163447b6a772b3")
+
+        val resultWithAlreadyHashed = PasskeyHelper.computePrfValue(secret, preDerivedSalt, saltAlreadyHashed = true)
+
+        assertArrayEquals(
+            hex("3c33e07d202c3b029cc21f1722767021bf27d595933b3d2b6a1b9d5dddc77fae"),
+            resultWithAlreadyHashed
+        )
     }
 }

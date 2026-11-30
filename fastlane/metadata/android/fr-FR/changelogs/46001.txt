@@ -1,0 +1,1 @@
+ * Ajout PRF avec prfAlreadyHashed pour la liaison inter-appareils Passkeys #2815 #2816 (@hermannsorgel)

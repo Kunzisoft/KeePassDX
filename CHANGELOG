@@ -1,3 +1,6 @@
+KeePassDX(4.6.0)
+ * Add PRF with prfAlreadyHashed for cross devices Passkeys #2815 #2816 (@hermannsorgel)
+
 KeePassDX(4.5.9)
  * Fix PRF output #2708
  * Fix adding new tag # #2811 (@abdul-karim-mia)
