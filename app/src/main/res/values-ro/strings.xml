@@ -769,4 +769,6 @@
     <string name="invalid_db_hmac">Verificarea semnăturii bazei de date a eșuat. Aceasta poate fi cauzată de deteriorarea fișierului sau de modificarea acestuia de către o aplicație externă.</string>
     <string name="get_keepro">Obține asistență KeePro</string>
     <string name="html_about_get_keepro">Prin achiziționarea &lt;strong&gt;KeePro Support&lt;/strong&gt;, contribui direct la finanțarea dezvoltării active continue, a funcționalităților viitoare și deblochezi stiluri vizuale opționale.</string>
+    <string name="show_database_action_messages_title">Afișează mesajele de încărcare și salvare</string>
+    <string name="show_database_action_messages_summary">Afișează un mesaj de notificare atunci când baza de date este încărcată, salvată, îmbinată sau reîncărcată</string>
 </resources>
