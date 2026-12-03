@@ -17,6 +17,7 @@ import com.kunzisoft.keepass.credentialprovider.TypeMode
 import com.kunzisoft.keepass.model.RegisterInfo
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.settings.PreferencesUtil
+import com.kunzisoft.keepass.utils.AppUtil.isTrustedActivity
 import com.kunzisoft.keepass.view.ToolbarSpecial
 
 
@@ -101,6 +102,25 @@ abstract class DatabaseModeActivity : DatabaseActivity() {
         // Not using FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS or finish() because kills the service
     }
 
+    // Chack and retrieve the mode
+    private fun performModeAction() {
+        if (isTrustedActivity(this)) {
+            mSpecialMode = intent.retrieveSpecialMode()
+            mTypeMode = intent.retrieveTypeMode()
+        } else {
+            val special = intent.retrieveSpecialMode()
+            val type = intent.retrieveTypeMode()
+            if (special != SpecialMode.DEFAULT || type != TypeMode.DEFAULT) {
+                intent.removeModes()
+                intent.removeInfo()
+                // Close the activity if not a manual attempt
+                if (callingPackage != null) {
+                    finish()
+                }
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -110,18 +130,16 @@ abstract class DatabaseModeActivity : DatabaseActivity() {
             }
         })
 
-        mSpecialMode = intent.retrieveSpecialMode()
-        mTypeMode = intent.retrieveTypeMode()
+        performModeAction()
     }
 
     override fun onResume() {
         super.onResume()
 
-        mSpecialMode = intent.retrieveSpecialMode()
-        mTypeMode = intent.retrieveTypeMode()
+        performModeAction()
         val registerInfo: RegisterInfo? = intent.retrieveRegisterInfo()
         val searchInfo: SearchInfo? = registerInfo?.searchInfo
-                ?: intent.retrieveSearchInfo()
+            ?: intent.retrieveSearchInfo()
 
         // To show the selection mode
         mToolbarSpecial = findViewById(R.id.special_mode_view)

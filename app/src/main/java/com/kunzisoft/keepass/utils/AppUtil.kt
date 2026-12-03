@@ -1,8 +1,10 @@
 package com.kunzisoft.keepass.utils
 
+import android.app.Activity
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.os.Build
@@ -12,12 +14,16 @@ import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import androidx.annotation.RequiresApi
 import androidx.core.net.toUri
 import com.kunzisoft.encrypt.Signature.getAllFingerprints
+import com.kunzisoft.encrypt.Signature.getApplicationFingerprints
 import com.kunzisoft.keepass.BuildConfig
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.credentialprovider.passkey.data.AndroidPrivilegedApp
+import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowLists.retrieveAllPrivilegedApps
 import com.kunzisoft.keepass.database.crypto.kdf.KdfLimits
 import com.kunzisoft.keepass.database.crypto.kdf.Limits
 import com.kunzisoft.keepass.education.Education
+import com.kunzisoft.keepass.model.AndroidOrigin
+import com.kunzisoft.keepass.model.AppOrigin
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.utils.UriUtil.openUrl
@@ -148,17 +154,31 @@ object AppUtil {
         return browserList.distinctBy { it.packageName } // Ensure uniqueness just in case
     }
 
-    @RequiresApi(Build.VERSION_CODES.P)
+    private fun PackageManager.retrievePackageInfo(
+        packageName: String
+    ): PackageInfo {
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            @Suppress("DEPRECATION")
+            PackageManager.GET_SIGNATURES
+        }
+        return getPackageInfo(packageName, flags)
+    }
+
+    /**
+     * Builds an [AndroidPrivilegedApp] object for a given package name with signature fingerprints.
+     * @param packageManager The package manager.
+     * @param packageName The package name of the application.
+     * @return The [AndroidPrivilegedApp], or null if an error occurs.
+     */
     private fun buildAndroidPrivilegedApp(
         packageManager: PackageManager,
         packageName: String
     ): AndroidPrivilegedApp? {
         return try {
-            val packageInfo = packageManager.getPackageInfo(
-                packageName,
-                PackageManager.GET_SIGNING_CERTIFICATES
-            )
-            val signatureFingerprints = packageInfo.signingInfo?.getAllFingerprints()
+            val packageInfo = packageManager.retrievePackageInfo(packageName)
+            val signatureFingerprints = packageInfo.getAllFingerprints()
             signatureFingerprints?.let {
                  AndroidPrivilegedApp(packageName, signatureFingerprints)
             }
@@ -166,6 +186,87 @@ object AppUtil {
             Log.e(AppUtil::class.simpleName, "Error processing package: $packageName", e)
             null
         }
+    }
+
+    /**
+     * Retrieves the [AppOrigin] for a given package name.
+     * @param context The application context.
+     * @param packageName The package name to retrieve the origin for.
+     * @return The [AppOrigin] for the package, or null if the package is not found or an error occurs.
+     */
+    fun getAppOrigin(
+        context: Context,
+        packageName: String
+    ): AppOrigin? {
+        return try {
+            val packageManager = context.packageManager
+            val packageInfo = packageManager.retrievePackageInfo(packageName)
+            val fingerprint = packageInfo.getApplicationFingerprints()
+            AppOrigin(verified = true).apply {
+                addAndroidOrigin(
+                    AndroidOrigin(
+                        packageName = packageName,
+                        fingerprint = fingerprint
+                    )
+                )
+            }
+        } catch (e: Exception) {
+            Log.e(AppUtil::class.simpleName, "Error getting AppOrigin for package: $packageName", e)
+            null
+        }
+    }
+
+    /**
+     * Checks whether an activity invocation originates from a trusted internal activity in the same
+     * application package with a matching signature.
+     * @param activity The activity to check.
+     * @return True if the calling package is the application itself and signatures match, false otherwise.
+     */
+    fun isTrustedInternalActivity(activity: Activity): Boolean {
+        val callingPackage = activity.callingPackage
+        val appPackage = activity.applicationContext.packageName
+        return callingPackage != null && callingPackage == appPackage && try {
+            val packageManager = activity.applicationContext.packageManager
+            val ourPackageInfo = packageManager.retrievePackageInfo(appPackage)
+            val callingPackageInfo = packageManager.retrievePackageInfo(callingPackage)
+            val ourSignatures = ourPackageInfo.getAllFingerprints()
+            val callingSignatures = callingPackageInfo.getAllFingerprints()
+            ourSignatures.isNullOrEmpty()
+                    || callingSignatures.isNullOrEmpty()
+                    || ourSignatures.intersect(callingSignatures).isNotEmpty()
+        } catch (e: Exception) {
+            Log.e("EntrySelectionHelper", "Error verifying calling package signature", e)
+            false
+        }
+    }
+
+    /**
+     * Checks whether an activity invocation originates from a trusted caller activity matching
+     * known privileged app allowlists
+     * @param activity The activity to check.
+     * @return True if the caller is a verified privileged app, false otherwise.
+     */
+    fun isTrustedCallerActivity(activity: Activity): Boolean {
+        val callerPackage = activity.callingPackage
+        return if (callerPackage != null) {
+            val callerPrivilegedApp = buildAndroidPrivilegedApp(
+                activity.applicationContext.packageManager,
+                callerPackage
+            )
+            retrieveAllPrivilegedApps(activity.applicationContext).any {
+                it.packageName == callerPrivilegedApp?.packageName
+                        && it.fingerprints.containsAll(callerPrivilegedApp.fingerprints)
+            }
+        } else false
+    }
+
+    /**
+     * Checks whether an activity invocation is trusted, either as an internal activity or a trusted caller.
+     * @param activity The activity to check.
+     * @return True if trusted, false otherwise.
+     */
+    fun isTrustedActivity(activity: Activity): Boolean {
+        return isTrustedInternalActivity(activity) || isTrustedCallerActivity(activity)
     }
 
     /**

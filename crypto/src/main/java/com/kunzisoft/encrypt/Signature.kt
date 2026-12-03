@@ -19,6 +19,7 @@
  */
 package com.kunzisoft.encrypt
 
+import android.content.pm.PackageInfo
 import android.content.pm.SigningInfo
 import android.os.Build
 import android.util.AndroidException
@@ -503,6 +504,44 @@ object Signature {
      * or null if the input list is null or empty.
      */
     fun SigningInfo.getApplicationFingerprints(): String? {
+        val fingerprints = getAllFingerprints()
+        if (fingerprints.isNullOrEmpty()) {
+            return null
+        }
+        return fingerprints.singleLineFingerprints()
+    }
+
+    /**
+     * Retrieves all relevant SHA-256 signature fingerprints for a given PackageInfo,
+     * supporting both API >= 28 (via SigningInfo) and API < 28 (via signatures).
+     *
+     * @return A Set of SHA-256 fingerprint strings, or null if an error occurs or no signatures are found.
+     */
+    fun PackageInfo.getAllFingerprints(): Set<String>? {
+        try {
+            val fingerprints = mutableSetOf<String>()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                signingInfo?.getAllFingerprints()?.let { fingerprints.addAll(it) }
+            } else {
+                @Suppress("DEPRECATION")
+                signatures?.forEach { signature ->
+                    signatureToSha256Fingerprint(signature)?.let { fingerprints.add(it) }
+                }
+            }
+            return if (fingerprints.isEmpty()) null else fingerprints
+        } catch (e: Exception) {
+            Log.e(Signature::class.java.simpleName, "Error getting fingerprints from PackageInfo", e)
+            return null
+        }
+    }
+
+    /**
+     * Retrieves all relevant SHA-256 signature fingerprints for a given PackageInfo as a single string.
+     *
+     * @return A single string with fingerprints joined by a ##SIG## delimiter,
+     * or null if the input list is null or empty.
+     */
+    fun PackageInfo.getApplicationFingerprints(): String? {
         val fingerprints = getAllFingerprints()
         if (fingerprints.isNullOrEmpty()) {
             return null

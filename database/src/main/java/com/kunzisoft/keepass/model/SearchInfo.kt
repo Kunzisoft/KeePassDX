@@ -8,6 +8,7 @@ import com.kunzisoft.keepass.otp.OtpEntryFields
 import com.kunzisoft.keepass.utils.ObjectNameResource
 import com.kunzisoft.keepass.utils.readBooleanCompat
 import com.kunzisoft.keepass.utils.readListCompat
+import com.kunzisoft.keepass.utils.readParcelableCompat
 import com.kunzisoft.keepass.utils.writeBooleanCompat
 import com.kunzisoft.keepass.utils.writeListCompat
 
@@ -25,6 +26,7 @@ class SearchInfo : ObjectNameResource, Parcelable {
                 else -> null
             }
         }
+    var appOrigin: AppOrigin? = null
     // A web domain can also include an IP
     var webDomain: String? = null
         set(value) {
@@ -50,6 +52,7 @@ class SearchInfo : ObjectNameResource, Parcelable {
         isTagSearch = toCopy?.isTagSearch ?: isTagSearch
         tags = toCopy?.tags ?: listOf()
         applicationId = toCopy?.applicationId
+        appOrigin = toCopy?.appOrigin?.let { AppOrigin(it) }
         webDomain = toCopy?.webDomain
         webScheme = toCopy?.webScheme
         relyingParty = toCopy?.relyingParty
@@ -63,6 +66,7 @@ class SearchInfo : ObjectNameResource, Parcelable {
         tags = parcel.readListCompat()
         val readAppId = parcel.readString()
         applicationId = if (readAppId.isNullOrEmpty()) null else readAppId
+        appOrigin = parcel.readParcelableCompat()
         val readDomain = parcel.readString()
         webDomain = if (readDomain.isNullOrEmpty()) null else readDomain
         val readScheme = parcel.readString()
@@ -85,6 +89,7 @@ class SearchInfo : ObjectNameResource, Parcelable {
         parcel.writeBooleanCompat(isTagSearch)
         parcel.writeListCompat(tags)
         parcel.writeString(applicationId ?: "")
+        parcel.writeParcelable(appOrigin, flags)
         parcel.writeString(webDomain ?: "")
         parcel.writeString(webScheme ?: "")
         parcel.writeString(relyingParty ?: "")
@@ -104,6 +109,7 @@ class SearchInfo : ObjectNameResource, Parcelable {
     fun containsOnlyNullValues(): Boolean {
         return tags.isEmpty()
                 && applicationId == null
+                && appOrigin == null
                 && webDomain == null
                 && webScheme == null
                 && relyingParty == null
@@ -135,6 +141,7 @@ class SearchInfo : ObjectNameResource, Parcelable {
         if (isTagSearch != other.isTagSearch) return false
         if (tags != other.tags) return false
         if (applicationId != other.applicationId) return false
+        if (appOrigin != other.appOrigin) return false
         if (webDomain != other.webDomain) return false
         if (webScheme != other.webScheme) return false
         if (relyingParty != other.relyingParty) return false
@@ -149,6 +156,7 @@ class SearchInfo : ObjectNameResource, Parcelable {
         result = 31 * result + (isTagSearch.hashCode())
         result = 31 * result + (tags.hashCode())
         result = 31 * result + (applicationId?.hashCode() ?: 0)
+        result = 31 * result + (appOrigin?.hashCode() ?: 0)
         result = 31 * result + (webDomain?.hashCode() ?: 0)
         result = 31 * result + (webScheme?.hashCode() ?: 0)
         result = 31 * result + (relyingParty?.hashCode() ?: 0)

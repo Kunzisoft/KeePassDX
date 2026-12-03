@@ -37,6 +37,7 @@ import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.RegisterInfo
 import com.kunzisoft.keepass.model.SearchInfo
+import com.kunzisoft.keepass.utils.AppUtil.isTrustedActivity
 import com.kunzisoft.keepass.utils.LOCK_ACTION
 import com.kunzisoft.keepass.utils.getEnum
 import com.kunzisoft.keepass.utils.getEnumExtra
@@ -305,7 +306,7 @@ object EntrySelectionHelper {
     }
 
     fun doSpecialAction(
-        intent: Intent,
+        activity: Activity,
         defaultAction: () -> Unit,
         searchAction: (searchInfo: SearchInfo) -> Unit,
         selectionAction: (
@@ -319,6 +320,13 @@ object EntrySelectionHelper {
             registerInfo: RegisterInfo?
         ) -> Unit
     ) {
+        val intent = activity.intent
+        if (!isTrustedActivity(activity)) {
+            intent.removeModes()
+            intent.removeInfo()
+            defaultAction.invoke()
+            return
+        }
         when (val specialMode = intent.retrieveSpecialMode()) {
             SpecialMode.DEFAULT -> {
                 intent.removeModes()

@@ -497,7 +497,7 @@ class GroupActivity : DatabaseLockActivity() {
                                 mDatabase?.let { database ->
                                     val entry = event.entry
                                     EntrySelectionHelper.doSpecialAction(
-                                        intent = intent,
+                                        activity = this@GroupActivity,
                                         defaultAction = {
                                             EntryActivity.launch(
                                                 activity = this@GroupActivity,
@@ -751,7 +751,7 @@ class GroupActivity : DatabaseLockActivity() {
             mDatabase?.let { database ->
                 mGroupViewModel.mainGroup?.nodeId?.let { currentGroupId ->
                     EntrySelectionHelper.doSpecialAction(
-                        intent = intent,
+                        activity = this@GroupActivity,
                         defaultAction = {
                             EntryEditActivity.launch(
                                 activity = this@GroupActivity,
@@ -848,7 +848,7 @@ class GroupActivity : DatabaseLockActivity() {
             ACTION_DATABASE_UPDATE_ENTRY_TASK -> {
                 if (result.isSuccess) {
                     EntrySelectionHelper.doSpecialAction(
-                        intent = intent,
+                        activity = this,
                         defaultAction = {
                             // Standard not used after task
                         },
@@ -1404,7 +1404,7 @@ class GroupActivity : DatabaseLockActivity() {
             activityResultLauncher: ActivityResultLauncher<Intent>?
         ) {
             EntrySelectionHelper.doSpecialAction(
-                intent = activity.intent,
+                activity = activity,
                 defaultAction = {
                     // Default action
                     launch(

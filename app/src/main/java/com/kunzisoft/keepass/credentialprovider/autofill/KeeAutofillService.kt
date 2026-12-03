@@ -61,6 +61,7 @@ import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.services.ClipboardEntryNotificationService
 import com.kunzisoft.keepass.settings.AutofillSettingsActivity
 import com.kunzisoft.keepass.settings.PreferencesUtil
+import com.kunzisoft.keepass.utils.AppUtil
 import com.kunzisoft.keepass.utils.AppUtil.randomRequestCode
 import org.joda.time.DateTime
 import org.joda.time.Instant
@@ -129,6 +130,9 @@ class KeeAutofillService : AutofillService() {
                 applicationId = parseResult.applicationId
                 webScheme = parseResult.webScheme
                 webDomain = parseResult.webDomain
+                parseResult.applicationId?.let { pkg ->
+                    appOrigin = AppUtil.getAppOrigin(this@KeeAutofillService, pkg)
+                }
             }
             // Add the search info to the magikeyboard service
             MagikeyboardService.addSearchInfo(

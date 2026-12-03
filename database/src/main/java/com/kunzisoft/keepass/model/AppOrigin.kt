@@ -266,9 +266,9 @@ data class AndroidOrigin(
      * @return True if fingerprints match or share a common signature, false otherwise.
      */
     fun hasMatchingFingerprintWith(other: AndroidOrigin): Boolean {
-        if (this.fingerprint == null && other.fingerprint == null)
+        if (this.fingerprint.isNullOrEmpty())
             return true
-        if (this.fingerprint == null || other.fingerprint == null)
+        if (other.fingerprint.isNullOrEmpty())
             return false
         if (this.fingerprint == other.fingerprint)
             return true
