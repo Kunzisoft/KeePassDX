@@ -124,10 +124,10 @@ class DatabaseTaskProvider(
         }
     }
 
-    fun checkChanges() {
+    fun checkChanges(allowAutomaticReload: Boolean = false) {
         mBinder?.getService()?.apply {
             // Don't check Database to keep the first instance, only metadata are important
-            checkDatabaseInfo()
+            checkDatabaseInfo(allowAutomaticReload)
             checkAction()
         }
     }

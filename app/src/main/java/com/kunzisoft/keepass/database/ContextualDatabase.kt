@@ -50,6 +50,8 @@ class ContextualDatabase: DatabaseInfo() {
     var snapFileDatabaseInfo: SnapFileDatabaseInfo? = null
         private set
 
+    internal val externalReloadState = ExternalDatabaseReloadState()
+
     // To defined if unsaved data still remaining
     private val mDataModifiedSinceLastLoading = MutableStateFlow(false)
     val dataModifiedSinceLastLoadingFlow = mDataModifiedSinceLastLoading.asStateFlow()
@@ -82,6 +84,12 @@ class ContextualDatabase: DatabaseInfo() {
      * Data are not necessarily changed from the app
      */
     fun indicateNotSavedData() {
+        externalReloadState.markLocalChange()
+        mDataModifiedSinceLastLoading.value = true
+    }
+
+    internal fun indicateExternalChange() {
+        externalReloadState.markExternalChange()
         mDataModifiedSinceLastLoading.value = true
     }
 
@@ -89,6 +97,7 @@ class ContextualDatabase: DatabaseInfo() {
      * Indicate that data in the database is up to date
      */
     fun indicateUpToDateData() {
+        externalReloadState.clear()
         mDataModifiedSinceLastLoading.value = false
     }
 
@@ -169,6 +178,8 @@ class ContextualDatabase: DatabaseInfo() {
     override fun clearAndClose(filesDirectory: File?) {
         super.clearAndClose(filesDirectory)
         this.fileUri = null
+        snapFileDatabaseInfo = null
+        indicateUpToDateData()
     }
 
     companion object : SingletonHolder<ContextualDatabase>(::ContextualDatabase) {

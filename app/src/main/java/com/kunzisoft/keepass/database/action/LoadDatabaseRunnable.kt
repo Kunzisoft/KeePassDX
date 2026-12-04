@@ -30,7 +30,6 @@ import com.kunzisoft.keepass.tasks.ActionRunnable
 import com.kunzisoft.keepass.tasks.ProgressTaskUpdater
 import com.kunzisoft.keepass.utils.AppUtil.getLimits
 import com.kunzisoft.keepass.utils.getBinaryDir
-import com.kunzisoft.keepass.utils.getUriInputStream
 
 class LoadDatabaseRunnable(
     private val context: Context,
@@ -51,7 +50,7 @@ class LoadDatabaseRunnable(
     override fun onActionRun() {
         try {
             val contentResolver = context.contentResolver
-            val databaseStream = contentResolver.getUriInputStream(mDatabaseUri)
+            val databaseStream = contentResolver.getFreshDatabaseInputStream(mDatabaseUri)
                 ?: throw UnknownDatabaseLocationException()
             masterCredential = mMainCredential.toMasterCredential(contentResolver)
             mDatabase.apply {
