@@ -108,10 +108,26 @@ object AppUtil {
                 || isKeeProAppInstalled())
     }
 
+    val Activity.isExported: Boolean
+        get() = try {
+            val activityInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageManager.getActivityInfo(
+                    componentName,
+                    PackageManager.ComponentInfoFlags.of(0)
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.getActivityInfo(componentName, 0)
+            }
+            activityInfo.exported
+        } catch (_: PackageManager.NameNotFoundException) {
+            false
+        }
+
     @RequiresApi(Build.VERSION_CODES.P)
     fun getInstalledBrowsersWithSignatures(
         context: Context,
-        withGServices: Boolean = true
+        withCredentialServices: Boolean = true
     ): List<AndroidPrivilegedApp> {
         val packageManager = context.packageManager
         val browserList = mutableListOf<AndroidPrivilegedApp>()
@@ -142,12 +158,17 @@ object AppUtil {
             }
         }
 
-        // Add the Play Service if needed
-        if (withGServices) {
+        // Add the credentials services if needed
+        if (withCredentialServices) {
             val gServices = BuildConfig.GOOGLE_PLAY_SERVICES_PACKAGE
             buildAndroidPrivilegedApp(packageManager, gServices)?.let { privilegedApp ->
                 browserList.add(privilegedApp)
                 processedPackageNames.add(gServices)
+            }
+            val credServices = BuildConfig.CREDENTIAL_MANAGER_SERVICES_PACKAGE
+            buildAndroidPrivilegedApp(packageManager, credServices)?.let { privilegedApp ->
+                browserList.add(privilegedApp)
+                processedPackageNames.add(credServices)
             }
         }
 
@@ -266,7 +287,7 @@ object AppUtil {
      * @return True if trusted, false otherwise.
      */
     fun isTrustedActivity(activity: Activity): Boolean {
-        return isTrustedInternalActivity(activity) || isTrustedCallerActivity(activity)
+        return isTrustedInternalActivity(activity) // Too much trust if isTrustedCallerActivity(activity)
     }
 
     /**
@@ -306,7 +327,7 @@ object AppUtil {
         val searchInfo = SearchInfo(this)
         val applicationId = searchInfo.applicationId
         val isWebBrowser = if (!applicationId.isNullOrEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            getInstalledBrowsersWithSignatures(context, withGServices = false).any {
+            getInstalledBrowsersWithSignatures(context, withCredentialServices = false).any {
                 it.packageName == applicationId
             }
         } else false

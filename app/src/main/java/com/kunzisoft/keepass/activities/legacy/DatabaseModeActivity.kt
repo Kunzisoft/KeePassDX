@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import com.kunzisoft.keepass.R
+import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.checkSafetyActionMode
 import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.isIntentSenderMode
 import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.removeInfo
 import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.removeModes
@@ -17,7 +18,6 @@ import com.kunzisoft.keepass.credentialprovider.TypeMode
 import com.kunzisoft.keepass.model.RegisterInfo
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.settings.PreferencesUtil
-import com.kunzisoft.keepass.utils.AppUtil.isTrustedActivity
 import com.kunzisoft.keepass.view.ToolbarSpecial
 
 
@@ -102,22 +102,15 @@ abstract class DatabaseModeActivity : DatabaseActivity() {
         // Not using FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS or finish() because kills the service
     }
 
-    // Chack and retrieve the mode
+    // Check and retrieve the mode
     private fun performModeAction() {
-        if (isTrustedActivity(this)) {
+        if (!checkSafetyActionMode()) {
+            if (callingPackage != null) {
+                finish()
+            }
+        } else {
             mSpecialMode = intent.retrieveSpecialMode()
             mTypeMode = intent.retrieveTypeMode()
-        } else {
-            val special = intent.retrieveSpecialMode()
-            val type = intent.retrieveTypeMode()
-            if (special != SpecialMode.DEFAULT || type != TypeMode.DEFAULT) {
-                intent.removeModes()
-                intent.removeInfo()
-                // Close the activity if not a manual attempt
-                if (callingPackage != null) {
-                    finish()
-                }
-            }
         }
     }
 
