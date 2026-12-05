@@ -211,16 +211,19 @@ object AppUtil {
 
     /**
      * Retrieves the [AppOrigin] for a given package name.
-     * @param context The application context.
      * @param packageName The package name to retrieve the origin for.
      * @return The [AppOrigin] for the package, or null if the package is not found or an error occurs.
      */
-    fun getAppOrigin(
-        context: Context,
-        packageName: String
+    private fun Context.getAppOrigin(
+        packageName: String,
+        isBrowser: Boolean
     ): AppOrigin? {
+        // WARNING Currently, an app that is not browser-based is considered safe
+        // because signature verification is performed on-the-fly.
+        if (isBrowser)
+            return null
         return try {
-            val packageManager = context.packageManager
+            val packageManager = packageManager
             val packageInfo = packageManager.retrievePackageInfo(packageName)
             val fingerprint = packageInfo.getApplicationFingerprints()
             AppOrigin(verified = true).apply {
@@ -232,75 +235,39 @@ object AppUtil {
                 )
             }
         } catch (e: Exception) {
-            Log.e(AppUtil::class.simpleName, "Error getting AppOrigin for package: $packageName", e)
+            Log.e("AppUtil", "Error getting AppOrigin for package: $packageName", e)
             null
         }
     }
 
     /**
-     * Checks whether an activity invocation originates from a trusted internal activity in the same
-     * application package with a matching signature.
-     * @param activity The activity to check.
-     * @return True if the calling package is the application itself and signatures match, false otherwise.
+     * Builder to construct new SearchInfo with proper app origin.
+     * @param applicationId The application that request the search.
+     * @param webDomain URL requested by a browser.
+     * @param webScheme Scheme of the URL (optional).
+     * @param manualSelection Force a manual selection even if entries are recognized.
      */
-    fun isTrustedInternalActivity(activity: Activity): Boolean {
-        val callingPackage = activity.callingPackage
-        val appPackage = activity.applicationContext.packageName
-        return callingPackage != null && callingPackage == appPackage && try {
-            val packageManager = activity.applicationContext.packageManager
-            val ourPackageInfo = packageManager.retrievePackageInfo(appPackage)
-            val callingPackageInfo = packageManager.retrievePackageInfo(callingPackage)
-            val ourSignatures = ourPackageInfo.getAllFingerprints()
-            val callingSignatures = callingPackageInfo.getAllFingerprints()
-            ourSignatures.isNullOrEmpty()
-                    || callingSignatures.isNullOrEmpty()
-                    || ourSignatures.intersect(callingSignatures).isNotEmpty()
-        } catch (e: Exception) {
-            Log.e("EntrySelectionHelper", "Error verifying calling package signature", e)
-            false
-        }
-    }
-
-    /**
-     * Checks whether an activity invocation originates from a trusted caller activity matching
-     * known privileged app allowlists
-     * @param activity The activity to check.
-     * @return True if the caller is a verified privileged app, false otherwise.
-     */
-    fun isTrustedCallerActivity(activity: Activity): Boolean {
-        val callerPackage = activity.callingPackage
-        return if (callerPackage != null) {
-            val callerPrivilegedApp = buildAndroidPrivilegedApp(
-                activity.applicationContext.packageManager,
-                callerPackage
-            )
-            retrieveAllPrivilegedApps(activity.applicationContext).any {
-                it.packageName == callerPrivilegedApp?.packageName
-                        && it.fingerprints.containsAll(callerPrivilegedApp.fingerprints)
+    fun Context.buildSearchInfo(
+        applicationId: String?,
+        webDomain: String?,
+        webScheme: String? = null,
+        manualSelection: Boolean? = null
+    ): SearchInfo {
+        return SearchInfo().apply {
+            this.applicationId = applicationId
+            this.applicationId?.let { pkg ->
+                // Important part to get the signature if not a browser
+                this.appOrigin = getAppOrigin(
+                    packageName = pkg,
+                    isBrowser = webDomain != null
+                )
             }
-        } else false
-    }
-
-    /**
-     * Checks whether an activity invocation is trusted, either as an internal activity or a trusted caller.
-     * @param activity The activity to check.
-     * @return True if trusted, false otherwise.
-     */
-    fun isTrustedActivity(activity: Activity): Boolean {
-        return isTrustedInternalActivity(activity) // Too much trust if isTrustedCallerActivity(activity)
-    }
-
-    /**
-     * Set the screenshot mode for the window
-     * @param window The window to set the screenshot mode for
-     * @param isEnabled True if the screenshot mode is enabled
-     */
-    fun setScreenshotMode(window: Window?, isEnabled: Boolean) {
-        window?.let {
-            if (isEnabled) {
-                it.clearFlags(FLAG_SECURE)
-            } else {
-                it.setFlags(FLAG_SECURE, FLAG_SECURE)
+            this.webDomain = webDomain
+            webScheme?.let {
+                this.webScheme = it
+            }
+            manualSelection?.let {
+                this.manualSelection = it
             }
         }
     }
@@ -322,21 +289,17 @@ object AppUtil {
 
     /**
      * Create a new SearchInfo according to the browser package and blocklists
+     * @param context Context to retrieve blocklists
      */
     fun SearchInfo.withoutBrowserOrAppBlocked(context: Context): SearchInfo? {
         val searchInfo = SearchInfo(this)
         val applicationId = searchInfo.applicationId
-        val isWebBrowser = if (!applicationId.isNullOrEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            getInstalledBrowsersWithSignatures(context, withCredentialServices = false).any {
-                it.packageName == applicationId
-            }
-        } else false
 
-        if (isWebBrowser
-            || !isElementAllowed(
+        if (!isElementAllowed(
                 applicationId,
                 PreferencesUtil.applicationIdBlocklist(context))) {
             searchInfo.applicationId = null
+            searchInfo.webDomain = null
         }
         if (!isElementAllowed(
                 searchInfo.webDomain,
@@ -345,6 +308,119 @@ object AppUtil {
         }
         return if (searchInfo.applicationId == null && searchInfo.webDomain == null) null
         else searchInfo
+    }
+
+    /**
+     * Checks whether an action invocation originates from a safe internal package in the same
+     * application with a matching signature.
+     * @param callingPackage The package that request the action.
+     * @return True if the calling package is the application itself and signatures match, false otherwise.
+     */
+    private fun Context.isPotentialSafeInternalCall(
+        callingPackage: String?
+    ): Boolean {
+        val appPackage = applicationContext.packageName
+        return callingPackage != null && callingPackage == appPackage && try {
+            val packageManager = applicationContext.packageManager
+            val ourPackageInfo = packageManager.retrievePackageInfo(appPackage)
+            val callingPackageInfo = packageManager.retrievePackageInfo(callingPackage)
+            val ourSignatures = ourPackageInfo.getAllFingerprints()
+            val callingSignatures = callingPackageInfo.getAllFingerprints()
+            ourSignatures.isNullOrEmpty()
+                    || callingSignatures.isNullOrEmpty()
+                    || ourSignatures.intersect(callingSignatures).isNotEmpty()
+        } catch (e: Exception) {
+            Log.e("EntrySelectionHelper", "Error verifying calling package signature", e)
+            false
+        }
+    }
+
+    /**
+     * Checks whether an action invocation originates from a safe caller matching
+     * known privileged app allowlists.
+     * @param callingPackage The package that request the action.
+     * @return True if the caller is a verified privileged app, false otherwise.
+     */
+    private fun Context.isPotentialSafePrivilegedCall(
+        callingPackage: String?
+    ): Boolean {
+        return if (callingPackage != null) {
+            val callerPrivilegedApp = buildAndroidPrivilegedApp(
+                applicationContext.packageManager,
+                callingPackage
+            )
+            retrieveAllPrivilegedApps(applicationContext).any {
+                it.packageName == callerPrivilegedApp?.packageName
+                        && it.fingerprints.containsAll(callerPrivilegedApp.fingerprints)
+            }
+        } else false
+    }
+
+    /**
+     * Checks whether an action invocation originates from a safe caller.
+     * WARNING Currently, an app that is not browser-based is considered safe
+     * because signature verification is performed on-the-fly.
+     * @param callingPackage The package that request the action.
+     * @return True if it's not a browser or if the browser is a verified privileged app, false otherwise.
+     */
+    private fun Context.isPotentialSafeCall(
+        callingPackage: String?,
+        isBrowser: Boolean
+    ): Boolean {
+        return isPotentialSafeInternalCall(
+            callingPackage = callingPackage
+        ) || !isBrowser || isPotentialSafePrivilegedCall(
+            callingPackage = callingPackage
+        )
+    }
+
+    /**
+     * Checks whether an action invocation originates from a safe caller.
+     * WARNING Currently, an app that is not browser-based and not in the blocklist
+     * is considered safe because signature verification is performed on-the-fly.
+     * @param searchInfo The searchInfo that request the action.
+     * @return True if it's not a browser or if the browser is a verified privileged app, false otherwise.
+     */
+    fun Context.isSafeCall(searchInfo: SearchInfo?): Boolean {
+        val applicationId = searchInfo?.applicationId
+        return applicationId != null
+                && isPotentialSafeCall(
+                    callingPackage = applicationId,
+                    isBrowser = searchInfo.webDomain != null
+                )
+                && isElementAllowed(
+            applicationId,
+            PreferencesUtil.applicationIdBlocklist(this)
+                )
+                && isElementAllowed(
+            searchInfo.webDomain,
+            PreferencesUtil.webDomainBlocklist(this)
+                )
+    }
+
+    /**
+     * Checks whether an activity invocation is trusted, either as an internal activity or a trusted caller.
+     * @return True if trusted, false otherwise.
+     */
+    fun Activity.isTrusted(): Boolean {
+        return isPotentialSafeInternalCall(
+            callingPackage = callingPackage
+        )
+    }
+
+    /**
+     * Set the screenshot mode for the window
+     * @param window The window to set the screenshot mode for
+     * @param isEnabled True if the screenshot mode is enabled
+     */
+    fun setScreenshotMode(window: Window?, isEnabled: Boolean) {
+        window?.let {
+            if (isEnabled) {
+                it.clearFlags(FLAG_SECURE)
+            } else {
+                it.setFlags(FLAG_SECURE, FLAG_SECURE)
+            }
+        }
     }
 
     /**

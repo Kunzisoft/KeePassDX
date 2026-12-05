@@ -312,7 +312,10 @@ open class EntryInfo : NodeInfo {
                 customFieldsAllowed
             )
         } ?: searchInfo.applicationId?.let { applicationId ->
-            setApplicationId(applicationId)
+            val signature = searchInfo.appOrigin?.androidOrigins?.firstOrNull { origin ->
+                origin.packageName == applicationId
+            }?.fingerprint
+            setApplicationId(applicationId, signature)
         }
         if (title.isEmpty()) {
             title = searchInfo.toString().toTitle()
@@ -350,6 +353,12 @@ open class EntryInfo : NodeInfo {
     fun saveAppOrigin(appOrigin: AppOrigin?, customFieldsAllowed: Boolean) {
         setAppOrigin(appOrigin, customFieldsAllowed)
     }
+
+    /**
+     * Check if the entry contains an app signature
+     */
+    val isSafetySigned: Boolean
+        get() = appOrigin?.containsAndroidOriginSignature() == true
 
     /**
      * Get a visual title for the entry, fallback to URL, username or ID.
@@ -405,6 +414,21 @@ open class EntryInfo : NodeInfo {
         result = 31 * result + (appOrigin?.hashCode() ?: 0)
         result = 31 * result + template.hashCode()
         return result
+    }
+
+    /**
+     * Checks if the entry's stored app origin signature matches the caller's app origin.
+     * Returns true if the entry has no signature or if the signature matches [callerAppOrigin].
+     */
+    fun isOriginSignatureMatching(callerAppOrigin: AppOrigin?): Boolean {
+        val entryOrigin = this.appOrigin ?: return true
+        if (!entryOrigin.containsAndroidOriginSignature()) {
+            return true
+        }
+        if (callerAppOrigin == null) {
+            return false
+        }
+        return entryOrigin.isTheSameOriginThan(callerAppOrigin)
     }
 
 

@@ -45,6 +45,7 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.DrawableRes
 import androidx.appcompat.view.menu.ActionMenuItemView
 import androidx.appcompat.widget.ActionMenuView
 import androidx.appcompat.widget.Toolbar
@@ -258,6 +259,31 @@ fun View.updateButtonPaddingStart() {
 fun View.updateButtonPaddingEnd() {
     updatePaddingRelative(end = resources.getDimensionPixelSize(
         R.dimen.actionbar_button_big_size))
+}
+
+@DrawableRes
+fun safetyImageResource(isSafe: Boolean): Int {
+    return if (isSafe)
+        R.drawable.ic_safety_check_white_24dp
+    else
+        R.drawable.ic_safety_check_off_white_24dp
+}
+
+fun Context.getSafetyCheck(isSafe: Boolean): Drawable? {
+    val drawableRes = safetyImageResource(isSafe)
+    /*
+    TODO Color
+    val colorRes = if (isSafe) {
+        R.color.green
+    } else {
+        R.color.orange
+    }*/
+    ContextCompat.getDrawable(this, drawableRes)?.let { drawable ->
+        val mutated = drawable.mutate()
+        //DrawableCompat.setTint(mutated, ContextCompat.getColor(this, colorRes))
+        return mutated
+    }
+    return null
 }
 
 fun Context.toastError(e: Throwable?) {

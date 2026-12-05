@@ -83,6 +83,7 @@ import com.kunzisoft.keepass.credentialprovider.passkey.util.PasswordHelper.buil
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.element.DateInstant
 import com.kunzisoft.keepass.database.element.EntryId
+import com.kunzisoft.keepass.database.exception.AppOriginSignatureMismatchException
 import com.kunzisoft.keepass.database.exception.RegisterInReadOnlyDatabaseException
 import com.kunzisoft.keepass.database.helper.SearchHelper
 import com.kunzisoft.keepass.education.GroupActivityEducation
@@ -511,51 +512,55 @@ class GroupActivity : DatabaseLockActivity() {
                                             // Nothing here, a search is simply performed
                                         },
                                         selectionAction = { _, typeMode, searchInfo ->
-                                            when (typeMode) {
-                                                TypeMode.DEFAULT -> {}
-                                                TypeMode.MAGIKEYBOARD -> {
-                                                    if (!database.isReadOnly
-                                                        && entry.allowedToSaveSearchInfo(searchInfo)
-                                                        && PreferencesUtil.isKeyboardSaveSearchInfoEnable(
-                                                            this@GroupActivity
-                                                        )
-                                                    ) {
-                                                        updateEntryWithRegisterInfo(
-                                                            database = database,
-                                                            entry = entry,
-                                                            registerInfo = searchInfo!!.toRegisterInfo()
-                                                        )
-                                                    } else {
-                                                        entrySelectedForSelection(entry)
+                                            if (!entry.isOriginSignatureMatching(searchInfo?.appOrigin)) {
+                                                toastError(AppOriginSignatureMismatchException())
+                                            } else {
+                                                when (typeMode) {
+                                                    TypeMode.DEFAULT -> {}
+                                                    TypeMode.MAGIKEYBOARD -> {
+                                                        if (!database.isReadOnly
+                                                            && entry.allowedToSaveSearchInfo(searchInfo)
+                                                            && PreferencesUtil.isKeyboardSaveSearchInfoEnable(
+                                                                this@GroupActivity
+                                                            )
+                                                        ) {
+                                                            updateEntryWithRegisterInfo(
+                                                                database = database,
+                                                                entry = entry,
+                                                                registerInfo = searchInfo!!.toRegisterInfo()
+                                                            )
+                                                        } else {
+                                                            entrySelectedForSelection(entry)
+                                                        }
+                                                    }
+
+                                                    TypeMode.AUTOFILL -> {
+                                                        if (!database.isReadOnly
+                                                            && entry.allowedToSaveSearchInfo(searchInfo)
+                                                            && PreferencesUtil.isAutofillSaveSearchInfoEnable(
+                                                                this@GroupActivity
+                                                            )
+                                                        ) {
+                                                            updateEntryWithRegisterInfo(
+                                                                database = database,
+                                                                entry = entry,
+                                                                registerInfo = searchInfo!!.toRegisterInfo()
+                                                            )
+                                                        } else {
+                                                            entrySelectedForSelection(entry)
+                                                        }
+                                                    }
+
+                                                    TypeMode.PASSWORD -> {
+                                                        entrySelectedForPasswordSelection(entry)
+                                                    }
+
+                                                    TypeMode.PASSKEY -> {
+                                                        entrySelectedForPasskeySelection(entry)
                                                     }
                                                 }
-
-                                                TypeMode.AUTOFILL -> {
-                                                    if (!database.isReadOnly
-                                                        && entry.allowedToSaveSearchInfo(searchInfo)
-                                                        && PreferencesUtil.isAutofillSaveSearchInfoEnable(
-                                                            this@GroupActivity
-                                                        )
-                                                    ) {
-                                                        updateEntryWithRegisterInfo(
-                                                            database = database,
-                                                            entry = entry,
-                                                            registerInfo = searchInfo!!.toRegisterInfo()
-                                                        )
-                                                    } else {
-                                                        entrySelectedForSelection(entry)
-                                                    }
-                                                }
-
-                                                TypeMode.PASSWORD -> {
-                                                    entrySelectedForPasswordSelection(entry)
-                                                }
-
-                                                TypeMode.PASSKEY -> {
-                                                    entrySelectedForPasskeySelection(entry)
-                                                }
+                                                loadGroup()
                                             }
-                                            loadGroup()
                                         },
                                         registrationAction = { intentSenderMode, typeMode, registerInfo ->
                                             if (!database.isReadOnly) {

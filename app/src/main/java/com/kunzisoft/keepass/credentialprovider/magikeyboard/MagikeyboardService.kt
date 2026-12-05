@@ -74,6 +74,7 @@ import com.kunzisoft.keepass.services.KeyboardEntryNotificationService
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.utils.AppUtil
 import com.kunzisoft.keepass.utils.AppUtil.isElementAllowed
+import com.kunzisoft.keepass.utils.AppUtil.isSafeCall
 import com.kunzisoft.keepass.utils.AppUtil.withoutBrowserOrAppBlocked
 import com.kunzisoft.keepass.utils.EXTRA_PROGRESS
 import com.kunzisoft.keepass.utils.KeyboardUtil.currentDefaultKeyboard
@@ -88,6 +89,7 @@ import com.kunzisoft.keepass.utils.UPDATE_TIMEOUT_PROGRESS_ACTION
 import com.kunzisoft.keepass.utils.clear
 import com.kunzisoft.keepass.utils.registerLockReceiver
 import com.kunzisoft.keepass.utils.unregisterLockReceiver
+import com.kunzisoft.keepass.view.safetyImageResource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -110,6 +112,7 @@ class MagikeyboardService : InputMethodService(),
     private var packageText: TextView? = null
     private var appIdIcon: ImageView? = null
     private var webDomainIcon: ImageView? = null
+    private var safetyIcon: ImageView? = null
     private var keyboard: Keyboard? = null
     private var keyboardEntry: Keyboard? = null
     private var entryListView: RecyclerView? = null
@@ -203,7 +206,8 @@ class MagikeyboardService : InputMethodService(),
                                                     } else null
                                                 },
                                                 title = entry.getVisualTitle(),
-                                                subtitle = entry.username
+                                                subtitle = entry.username,
+                                                safeSource = entry.isSafetySigned
                                             )
                                         }
                                     }
@@ -253,6 +257,7 @@ class MagikeyboardService : InputMethodService(),
         packageText = root.findViewById(R.id.magikeyboard_package_text)
         appIdIcon = root.findViewById(R.id.magikeyboard_app_id_icon)
         webDomainIcon = root.findViewById(R.id.magikeyboard_web_domain_icon)
+        safetyIcon = root.findViewById(R.id.magikeyboard_safety_icon)
         keyboardView = root.findViewById(R.id.magikeyboard_view)
         screenshotModeView = root.findViewById(R.id.screenshot_mode_banner)
         timeoutProgressBar = root.findViewById(R.id.magikeyboard_timeout_progress)
@@ -331,6 +336,7 @@ class MagikeyboardService : InputMethodService(),
             packageText?.text = searchString
             containerPackageText?.visibility = VISIBLE
             containerShareText?.visibility = GONE
+            safetyIcon?.setImageResource(safetyImageResource(isSafeCall(searchInfo)))
         } else {
             containerPackageText?.visibility = GONE
             shareBrowserText?.text = _shareBrowser.value?.let {
@@ -381,9 +387,6 @@ class MagikeyboardService : InputMethodService(),
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        addSearchInfo(application, SearchInfo().apply {
-            applicationId = info.packageName
-        }, TypeMode.MAGIKEYBOARD)
         assignKeyboardView()
         setScreenshotMode()
     }

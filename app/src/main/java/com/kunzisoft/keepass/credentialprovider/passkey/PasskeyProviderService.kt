@@ -62,6 +62,7 @@ import com.kunzisoft.keepass.database.exception.RegisterInReadOnlyDatabaseExcept
 import com.kunzisoft.keepass.database.helper.SearchHelper
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.settings.PreferencesUtil.isPasskeyAutoSelectEnable
+import com.kunzisoft.keepass.utils.AppUtil.buildSearchInfo
 import com.kunzisoft.keepass.view.toastError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -210,10 +211,10 @@ class PasskeyProviderService : CredentialProviderService() {
                     context = applicationContext
                 ) { appOrigin ->
                     withContext(Dispatchers.Main) {
-                        callback.invoke(SearchInfo().apply {
-                            this.applicationId = appOrigin.androidOrigins.firstOrNull()?.packageName
-                            this.webDomain = appOrigin.webOrigins.firstOrNull()?.origin
-                        })
+                        callback.invoke(buildSearchInfo(
+                            applicationId = appOrigin.androidOrigins.firstOrNull()?.packageName,
+                            webDomain = appOrigin.webOrigins.firstOrNull()?.origin
+                        ))
                     }
                 }
             }

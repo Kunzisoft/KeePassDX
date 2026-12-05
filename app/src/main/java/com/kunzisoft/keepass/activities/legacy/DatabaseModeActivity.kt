@@ -18,6 +18,7 @@ import com.kunzisoft.keepass.credentialprovider.TypeMode
 import com.kunzisoft.keepass.model.RegisterInfo
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.settings.PreferencesUtil
+import com.kunzisoft.keepass.utils.AppUtil.isSafeCall
 import com.kunzisoft.keepass.view.ToolbarSpecial
 
 
@@ -131,12 +132,16 @@ abstract class DatabaseModeActivity : DatabaseActivity() {
 
         performModeAction()
         val registerInfo: RegisterInfo? = intent.retrieveRegisterInfo()
-        val searchInfo: SearchInfo? = registerInfo?.searchInfo
-            ?: intent.retrieveSearchInfo()
+        val searchInfo: SearchInfo? = registerInfo?.searchInfo ?: intent.retrieveSearchInfo()
 
         // To show the selection mode
         mToolbarSpecial = findViewById(R.id.special_mode_view)
         mToolbarSpecial?.apply {
+            setSafetyCheck(
+                mTypeMode == TypeMode.PASSKEY
+                    || mSpecialMode == SpecialMode.REGISTRATION
+                    || isSafeCall(searchInfo)
+            )
             // Populate title
             val selectionModeStringId = when (mSpecialMode) {
                 SpecialMode.DEFAULT, // Not important because hidden
