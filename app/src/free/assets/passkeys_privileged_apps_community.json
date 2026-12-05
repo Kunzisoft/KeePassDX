@@ -103,22 +103,6 @@
           }
         ]
       }
-    },
-    {
-      "type": "android",
-      "info": {
-        "package_name": "com.android.credentialmanager",
-        "signatures": [
-          {
-            "build": "release",
-            "cert_fingerprint_sha256": "7E:AB:EB:DD:52:0D:E1:A6:37:C5:5E:5D:7D:5D:D6:C7:60:EA:F4:83:EE:1A:5C:C4:2F:97:B4:73:B9:C2:BB:87"
-          },
-          {
-            "build": "userdebug",
-            "cert_fingerprint_sha256": "5F:23:91:27:7B:1D:BD:48:90:00:46:7E:4C:2F:A6:AF:80:24:30:08:04:57:DC:E2:F6:18:99:2E:9D:FB:54:02"
-          }
-        ]
-      }
     }
   ]
 }
