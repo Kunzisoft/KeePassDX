@@ -75,6 +75,7 @@ import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.utils.AppUtil
 import com.kunzisoft.keepass.utils.AppUtil.isElementAllowed
 import com.kunzisoft.keepass.utils.AppUtil.isSafeCall
+import com.kunzisoft.keepass.utils.AppUtil.isWebSafeCall
 import com.kunzisoft.keepass.utils.AppUtil.withoutBrowserOrAppBlocked
 import com.kunzisoft.keepass.utils.EXTRA_PROGRESS
 import com.kunzisoft.keepass.utils.KeyboardUtil.currentDefaultKeyboard
@@ -207,7 +208,7 @@ class MagikeyboardService : InputMethodService(),
                                                 },
                                                 title = entry.getVisualTitle(),
                                                 subtitle = entry.username,
-                                                safeSource = entry.isSafetySigned
+                                                safeSource = entry.isSafetySigned(isWebSafeCall(_searchInfo.value))
                                             )
                                         }
                                     }
@@ -440,10 +441,7 @@ class MagikeyboardService : InputMethodService(),
             KEY_ENTRY -> {
                 // Filter browser and app blocked to prevent unwanted auto save
                 actionKeyEntry(
-                    (_searchInfo.value?.withoutBrowserOrAppBlocked(this)
-                        ?: SearchInfo()).apply {
-                        manualSelection = true
-                    }
+                    _searchInfo.value?.withoutBrowserOrAppBlocked(this) ?: SearchInfo()
                 )
             }
             KEY_ENTRY_ALT -> {

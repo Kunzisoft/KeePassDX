@@ -286,8 +286,6 @@ open class EntryInfo : NodeInfo {
     ): Boolean {
         if (searchInfo == null || searchInfo.toString().isEmpty())
             return false
-        if (searchInfo.manualSelection)
-            return true
         return !(this.containsSearchInfo(searchInfo))
     }
 
@@ -357,10 +355,11 @@ open class EntryInfo : NodeInfo {
     }
 
     /**
-     * Check if the entry contains an app signature
+     * Check if the entry contains an app signature or is implicitly safe because the web context is safe
      */
-    val isSafetySigned: Boolean
-        get() = appOrigin?.containsAndroidOriginSignature() == true
+    fun isSafetySigned(webSafe: Boolean): Boolean {
+        return webSafe || appOrigin?.containsAndroidOriginSignature() == true
+    }
 
     /**
      * Get a visual title for the entry, fallback to URL, username or ID.

@@ -399,6 +399,13 @@ object AppUtil {
     }
 
     /**
+     * Checks if the call is safe for a Web action
+     */
+    fun Context.isWebSafeCall(searchInfo: SearchInfo?): Boolean {
+        return searchInfo?.webDomain != null && isSafeCall(searchInfo)
+    }
+
+    /**
      * Checks whether an activity invocation is trusted, either as an internal activity or a trusted caller.
      * @return True if trusted, false otherwise.
      */
