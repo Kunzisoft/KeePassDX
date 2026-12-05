@@ -286,7 +286,7 @@
     <string name="back_to_previous_keyboard">Aldatu aurreko teklatura</string>
     <string name="backspace">Atzera egin</string>
     <string name="autofill_block">Blokeatu betetze automatikoa</string>
-    <string name="autofill_web_domain_blocklist_summary">Web domeinuen betetze automatikoa saihesten duen blokeo zerrenda</string>
+    <string name="web_domain_blocklist_summary">Web domeinuen betetze automatikoa saihesten duen blokeo zerrenda</string>
     <string name="enable_keep_screen_on_summary">Mantendu pantaila piztuta sarrera ikustean</string>
     <string name="enable_education_screens_title">Hezkuntza-pistak</string>
     <string name="keyboard_notification_entry_content_title">%1$s eskuragarri dago Magikeyboarden</string>
@@ -382,7 +382,7 @@
     <string name="database_version_title">Datu-basearen bertsioa</string>
     <string name="text_appearance">Testua</string>
     <string name="enable_auto_save_database_title">Gorde datu-basea automatikoki</string>
-    <string name="autofill_web_domain_blocklist_title">Web domeinuen blokeo zerrenda</string>
+    <string name="web_domain_blocklist_title">Web domeinuen blokeo zerrenda</string>
     <string name="autofill_inline_suggestions_keyboard">Betetze automatikorako iradokizunak gehituta.</string>
     <string name="allow_no_password_title">Ez baimendu gako nagusiak</string>
     <string name="delete_entered_password_summary">Ezabatu sartutako pasahitza datu-base baterako konexio saiakera baten ondoren</string>
@@ -391,7 +391,7 @@
     <string name="memory_usage_explanation">Gakoaren eratorpen funtzioak erabiliko duen memoria kopurua.</string>
     <string name="autofill_ask_to_save_data_summary">Datuak gordetzeko eskatu formulario bat betetzean</string>
     <string name="education_select_database_summary">Ireki zure aurreko datu-base fitxategia zure fitxategi kudeatzailetik erabiltzen jarraitzeko.</string>
-    <string name="autofill_application_id_blocklist_title">Aplikazioen blokeo zerrenda</string>
+    <string name="application_id_blocklist_title">Aplikazioen blokeo zerrenda</string>
     <string name="keyboard_previous_fill_in_title">Tekla automatikoaren akzioa</string>
     <string name="keyboard_previous_database_credentials_summary">Aldatu automatikoki aurreko teklatura datu-basearen kredentzialen pantailan</string>
     <string name="keyboard_previous_database_credentials_title">Datu-basearen kredentzialen pantaila</string>
@@ -457,7 +457,7 @@
     <string name="autofill_close_database_summary">Itxi datu-basea betetze automatiko hautaketaren ondoren</string>
     <string name="autofill_save_search_info_summary">Saiatu bilaketa informazioa gordetzen sarreren eskuzko aukeraketa egitean etorkizuneko erabilerak errazteko</string>
     <string name="autofill_ask_to_save_data_title">Datuak gordetzeko eskatu</string>
-    <string name="autofill_application_id_blocklist_summary">Betetze automatikoa gaitzen ez duten aplikazioen zerrenda</string>
+    <string name="application_id_blocklist_summary">Betetze automatikoa gaitzen ez duten aplikazioen zerrenda</string>
     <string name="enable_auto_save_database_summary">Gorde datu-basea akzio oso garrantzisuen ondoren (\"Aldagarri\" moduan)</string>
     <string name="enable_screenshot_mode_summary">Baimendu beste aplikazioek pantaila grabatu edo pantaila irudiak harrapa ditzaten</string>
     <string name="enable_education_screens_summary">Nabarmendu elementuak aplikazioak nola funtzionatzen duen ikasteko</string>

@@ -424,10 +424,10 @@
     <string name="autofill_block_restart">Перезапустите приложение, содержащее форму, чтобы активировать отключение.</string>
     <string name="autofill_block">Отключить автозаполнение</string>
     <string name="error_string_type">Текст не соответствует запрошенному элементу.</string>
-    <string name="autofill_web_domain_blocklist_summary">Список доменов, для которых функция автозаполнения не применяется</string>
-    <string name="autofill_web_domain_blocklist_title">Чёрный список доменов</string>
-    <string name="autofill_application_id_blocklist_summary">Список приложений, для которых функция автозаполнения не применяется</string>
-    <string name="autofill_application_id_blocklist_title">Чёрный список приложений</string>
+    <string name="web_domain_blocklist_summary">Список доменов, для которых функция автозаполнения не применяется</string>
+    <string name="web_domain_blocklist_title">Чёрный список доменов</string>
+    <string name="application_id_blocklist_summary">Список приложений, для которых функция автозаполнения не применяется</string>
+    <string name="application_id_blocklist_title">Чёрный список приложений</string>
     <string name="filter">Фильтр</string>
     <string name="content_description_add_item">Добавить элемент</string>
     <string name="keyboard_previous_database_credentials_title">Экран ввода главного пароля</string>
@@ -702,9 +702,9 @@
     <string name="passkeys_preference_title">Настройки ключей доступа</string>
     <string name="passkeys_close_database_title">Закрывать базу</string>
     <string name="passkeys_close_database_summary">Закрывать базу после выбора ключа доступа</string>
-    <string name="passkeys_privileged_apps_title">Привилегированные приложения</string>
-    <string name="passkeys_privileged_apps_summary">Управление пользовательским списком привилегированных приложений</string>
-    <string name="passkeys_privileged_apps_explanation">ВНИМАНИЕ: привилегированное приложение действует как шлюз для получения информации о происхождении аутентификации. Убедитесь в его легитимности, чтобы избежать проблем с безопасностью.</string>
+    <string name="privileged_apps_title">Привилегированные приложения</string>
+    <string name="privileged_apps_summary">Управление пользовательским списком привилегированных приложений</string>
+    <string name="privileged_apps_explanation">ВНИМАНИЕ: привилегированное приложение действует как шлюз для получения информации о происхождении аутентификации. Убедитесь в его легитимности, чтобы избежать проблем с безопасностью.</string>
     <string name="passkeys_privileged_apps_ask_title">Приложение не распознано</string>
     <string name="passkeys_privileged_apps_ask_message">%1$s пытается взаимодействовать с ключом доступа.\n\nДобавить его в список привилегированных приложений?</string>
     <string name="passkeys_missing_signature_app_ask_title">Отсутствует подпись</string>

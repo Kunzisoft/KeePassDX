@@ -25,10 +25,6 @@
             android:title="@string/passkeys_close_database_title"
             android:summary="@string/passkeys_close_database_summary"
             android:defaultValue="@bool/passkeys_close_database_default"/>
-        <com.kunzisoft.keepass.settings.preference.DialogListExplanationPreference
-            android:key="@string/passkeys_privileged_apps_key"
-            android:title="@string/passkeys_privileged_apps_title"
-            android:summary="@string/passkeys_privileged_apps_summary"/>
         <SwitchPreferenceCompat
             android:key="@string/passkeys_auto_select_key"
             android:title="@string/passkeys_auto_select_title"

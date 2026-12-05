@@ -416,10 +416,10 @@
     <string name="filter">Filtre</string>
     <string name="autofill_block_restart">Engellemeyi etkinleştirmek için formu içeren uygulamayı yeniden başlatın.</string>
     <string name="autofill_block">Otomatik doldurmayı engelle</string>
-    <string name="autofill_web_domain_blocklist_summary">Web etki alanlarının otomatik olarak doldurulmasını engelleme listesi</string>
-    <string name="autofill_web_domain_blocklist_title">Web etki alanı engelleme listesi</string>
-    <string name="autofill_application_id_blocklist_summary">Uygulamaların otomatik olarak doldurulmasını engelleme listesi</string>
-    <string name="autofill_application_id_blocklist_title">Uygulama engelleme listesi</string>
+    <string name="web_domain_blocklist_summary">Web etki alanlarının otomatik olarak doldurulmasını engelleme listesi</string>
+    <string name="web_domain_blocklist_title">Web etki alanı engelleme listesi</string>
+    <string name="application_id_blocklist_summary">Uygulamaların otomatik olarak doldurulmasını engelleme listesi</string>
+    <string name="application_id_blocklist_title">Uygulama engelleme listesi</string>
     <string name="subdomain_search_summary">Web etki alanlarını alt alan kısıtlamaları ile arayın</string>
     <string name="subdomain_search_title">Alt etki alanı arama</string>
     <string name="error_string_type">Bu metin istenen ögeyle eşleşmiyor.</string>
@@ -689,9 +689,9 @@
     <string name="warning_overwrite_data_description">Bu işlem, girdideki var olan verileri değiştirecektir. Geçmiş etkinleştirildiyse eski verileri geri alabilirsiniz.</string>
     <string name="credential_provider">Kimlik bilgisi sağlayıcısı</string>
     <string name="passkeys_close_database_title">Veri tabanını kapat</string>
-    <string name="passkeys_privileged_apps_title">Ayrıcalıklı uygulamalar</string>
-    <string name="passkeys_privileged_apps_summary">Ayrıcalıklı uygulamaların özel listesindeki tarayıcıları yönetin</string>
-    <string name="passkeys_privileged_apps_explanation">UYARI: Ayrıcalıklı bir uygulama, kimlik doğrulamanın kaynağını almak için bir ağ geçidi görevi görür. Güvenlik sorunlarını önlemek için uygulamanın doğruluğundan emin olun.</string>
+    <string name="privileged_apps_title">Ayrıcalıklı uygulamalar</string>
+    <string name="privileged_apps_summary">Ayrıcalıklı uygulamaların özel listesindeki tarayıcıları yönetin</string>
+    <string name="privileged_apps_explanation">UYARI: Ayrıcalıklı bir uygulama, kimlik doğrulamanın kaynağını almak için bir ağ geçidi görevi görür. Güvenlik sorunlarını önlemek için uygulamanın doğruluğundan emin olun.</string>
     <string name="passkeys_privileged_apps_ask_title">Uygulama tanınmıyor</string>
     <string name="passkeys_missing_signature_app_ask_title">İmza eksik</string>
     <string name="passkeys_auto_select_title">Otomatik seç</string>

@@ -460,9 +460,9 @@
     <string name="passkeys_preference_title">Raktų sistemų nustatymai</string>
     <string name="passkeys_close_database_title">Uždaryti duomenų bazę</string>
     <string name="passkeys_close_database_summary">Uždaryti duomenų bazę po raktų sistemos pasirinkimo</string>
-    <string name="passkeys_privileged_apps_title">Privilegijuotos programos</string>
-    <string name="passkeys_privileged_apps_summary">Valdyti naršykles privilegijuotų programų sąraše</string>
-    <string name="passkeys_privileged_apps_explanation">ĮSPĖJIMAS: Privilegijuota programa veikia kaip vartai autentifikacijos šaltinio gavimui. Užtikrinkite jos teisėtumą, kad išvengtumėte saugumo problemų.</string>
+    <string name="privileged_apps_title">Privilegijuotos programos</string>
+    <string name="privileged_apps_summary">Valdyti naršykles privilegijuotų programų sąraše</string>
+    <string name="privileged_apps_explanation">ĮSPĖJIMAS: Privilegijuota programa veikia kaip vartai autentifikacijos šaltinio gavimui. Užtikrinkite jos teisėtumą, kad išvengtumėte saugumo problemų.</string>
     <string name="passkeys_privileged_apps_ask_title">Programa neatpažinta</string>
     <string name="passkeys_privileged_apps_ask_message">%1$s bando atlikti prieigos rakto veiksmą.\n\nPridėti jį prie privilegijuotų programų sąrašo?</string>
     <string name="passkeys_missing_signature_app_ask_title">Parašas trūksta</string>
@@ -581,10 +581,10 @@
     <string name="autofill_save_search_info_summary">Bandyti išsaugoti paieškos informaciją atliekant rankinį įrašo pasirinkimą, kad būtų lengviau naudoti ateityje</string>
     <string name="autofill_ask_to_save_data_title">Klausti apie duomenų išsaugojimą</string>
     <string name="autofill_ask_to_save_data_summary">Klausti apie duomenų išsaugojimą, kai formos pildymas užbaigiamas</string>
-    <string name="autofill_application_id_blocklist_title">Programų blokavimo sąrašas</string>
-    <string name="autofill_application_id_blocklist_summary">Blokavimo sąrašas, kuris neleidžia automatiškai pildyti programų</string>
-    <string name="autofill_web_domain_blocklist_title">Žiniatinklio domenų blokavimo sąrašas</string>
-    <string name="autofill_web_domain_blocklist_summary">Blokavimo sąrašas, kuris neleidžia automatiškai pildyti žiniatinklio domenų</string>
+    <string name="application_id_blocklist_title">Programų blokavimo sąrašas</string>
+    <string name="application_id_blocklist_summary">Blokavimo sąrašas, kuris neleidžia automatiškai pildyti programų</string>
+    <string name="web_domain_blocklist_title">Žiniatinklio domenų blokavimo sąrašas</string>
+    <string name="web_domain_blocklist_summary">Blokavimo sąrašas, kuris neleidžia automatiškai pildyti žiniatinklio domenų</string>
     <string name="autofill_block">Blokuoti automatinį pildymą</string>
     <string name="autofill_block_restart">Paleiskite iš naujo programą, kurioje yra forma, kad aktyvuotumėte blokavimą.</string>
     <string name="error_save_read_only">Duomenų išsaugojimas neleidžiamas duomenų bazei, atidarytai tik skaitymui.</string>

@@ -427,10 +427,10 @@
     <string name="education_add_attachment_summary">Carregar um anexo em sua entrada para salvar dados externos importantes.</string>
     <string name="education_add_attachment_title">Adicionar anexo</string>
     <string name="autofill_block">Bloquear preenchimento automático</string>
-    <string name="autofill_web_domain_blocklist_summary">Lista de bloqueio para impedir o preenchimento automático em domínios da web</string>
-    <string name="autofill_web_domain_blocklist_title">Lista de bloqueio de domínio da web</string>
-    <string name="autofill_application_id_blocklist_summary">Lista de bloqueio para prevenir preenchimento automático em aplicativos</string>
-    <string name="autofill_application_id_blocklist_title">Lista de bloqueio de aplicativos</string>
+    <string name="web_domain_blocklist_summary">Lista de bloqueio para impedir o preenchimento automático em domínios da web</string>
+    <string name="web_domain_blocklist_title">Lista de bloqueio de domínio da web</string>
+    <string name="application_id_blocklist_summary">Lista de bloqueio para prevenir preenchimento automático em aplicativos</string>
+    <string name="application_id_blocklist_title">Lista de bloqueio de aplicativos</string>
     <string name="keyboard_previous_database_credentials_summary">Volte automaticamente para o teclado anterior na tela de credenciais do banco de dados</string>
     <string name="keyboard_previous_database_credentials_title">Tela de credenciais do banco de dados</string>
     <string name="keyboard_change">Mudar de teclado</string>
@@ -697,8 +697,8 @@
     <string name="warning_overwrite_data_title">Sobrescrever dados existentes?</string>
     <string name="warning_overwrite_data_description">Esta ação irá substituir os dados existentes na entrada, você pode recuperar os dados antigos se o histórico estiver habilitado.</string>
     <string name="credential_provider">Provedor de credencial</string>
-    <string name="passkeys_privileged_apps_summary">Gerencie navegadores na lista customizada de aplicações privilegiadas</string>
-    <string name="passkeys_privileged_apps_explanation">AVISO: Um aplicativo privilegiado age como portão para obter a origem de uma autenticação. Certifique sua legitimidade para evitar problemas de segurança.</string>
+    <string name="privileged_apps_summary">Gerencie navegadores na lista customizada de aplicações privilegiadas</string>
+    <string name="privileged_apps_explanation">AVISO: Um aplicativo privilegiado age como portão para obter a origem de uma autenticação. Certifique sua legitimidade para evitar problemas de segurança.</string>
     <string name="passkeys_privileged_apps_ask_title">App não reconhecido</string>
     <string name="passkeys_privileged_apps_ask_message">%1$s tenta fazer uma ação de Passkey.\n\nAdicionar à lista de aplicativos privilegiados?</string>
     <string name="passkeys_missing_signature_app_ask_title">Assinatura faltando</string>
@@ -717,7 +717,7 @@
     <string name="passkeys_preference_title">Configurações de chaves de acesso</string>
     <string name="passkeys_close_database_title">Fechar banco de dados</string>
     <string name="passkeys_close_database_summary">Fechar o banco de dados após selecionar uma chave de acesso</string>
-    <string name="passkeys_privileged_apps_title">Aplicativos privilegiados</string>
+    <string name="privileged_apps_title">Aplicativos privilegiados</string>
     <string name="passkeys_backup_state_summary">Indica quando as credenciais estiverem armazenadas e protegidas contra a perda de um dispositivo</string>
     <string name="credential_provider_service_subtitle">Chaves de acesso, preenchimento automático provedor de credenciais</string>
     <string name="passkey_creation_description">Salvar chave de acesso na nova entrada</string>

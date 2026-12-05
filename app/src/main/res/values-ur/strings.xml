@@ -129,9 +129,9 @@
     <string name="passkeys_preference_title">پاس کیز کی ترتیبات</string>
     <string name="passkeys_close_database_title">ڈیٹا بیس بند کریں</string>
     <string name="passkeys_close_database_summary">پاس کی منتخب کرنے کے بعد ڈیٹا بیس بند کر دیں</string>
-    <string name="passkeys_privileged_apps_title">مراعات یافتہ ایپس</string>
-    <string name="passkeys_privileged_apps_summary">مراعات یافتہ ایپس کی حسب ضرورت فہرست میں براؤزرز کا انتظام کریں</string>
-    <string name="passkeys_privileged_apps_explanation">انتباہ: ایک مراعات یافتہ ایپ تصدیق کے ماخذ کو حاصل کرنے کے لیے گیٹ وے کے طور پر کام کرتی ہے۔ سیکیورٹی مسائل سے بچنے کے لیے اس کی قانونی حیثیت کو یقینی بنائیں۔</string>
+    <string name="privileged_apps_title">مراعات یافتہ ایپس</string>
+    <string name="privileged_apps_summary">مراعات یافتہ ایپس کی حسب ضرورت فہرست میں براؤزرز کا انتظام کریں</string>
+    <string name="privileged_apps_explanation">انتباہ: ایک مراعات یافتہ ایپ تصدیق کے ماخذ کو حاصل کرنے کے لیے گیٹ وے کے طور پر کام کرتی ہے۔ سیکیورٹی مسائل سے بچنے کے لیے اس کی قانونی حیثیت کو یقینی بنائیں۔</string>
     <string name="passkeys_privileged_apps_ask_title">ایپ کی شناخت نہیں ہوئی</string>
     <string name="passkeys_privileged_apps_ask_message">%1$s پاس کی کی کارروائی انجام دینے کی کوشش کر رہی ہے۔\n\nکیا اسے مراعات یافتہ ایپس کی فہرست میں شامل کیا جائے؟</string>
     <string name="passkeys_missing_signature_app_ask_title">دستخط غائب ہیں</string>
@@ -298,10 +298,10 @@
     <string name="autofill_save_search_info_summary">مستقبل میں آسان استعمال کے لیے دستی اندراج کا انتخاب کرتے وقت تلاش کی معلومات محفوظ کرنے کی کوشش کریں</string>
     <string name="autofill_ask_to_save_data_title">ڈیٹا محفوظ کرنے کا پوچھیں</string>
     <string name="autofill_ask_to_save_data_summary">فارم پُر ہونے پر ڈیٹا محفوظ کرنے کے لیے پوچھیں</string>
-    <string name="autofill_application_id_blocklist_title">ایپلیکیشن بلاک لسٹ</string>
-    <string name="autofill_application_id_blocklist_summary">بلاک لسٹ جو ایپس کو خودکار پُر ہونے سے روکتی ہے</string>
-    <string name="autofill_web_domain_blocklist_title">ویب ڈومین بلاک لسٹ</string>
-    <string name="autofill_web_domain_blocklist_summary">بلاک لسٹ جو ویب ڈومینز کو خودکار پُر ہونے سے روکتی ہے</string>
+    <string name="application_id_blocklist_title">ایپلیکیشن بلاک لسٹ</string>
+    <string name="application_id_blocklist_summary">بلاک لسٹ جو ایپس کو خودکار پُر ہونے سے روکتی ہے</string>
+    <string name="web_domain_blocklist_title">ویب ڈومین بلاک لسٹ</string>
+    <string name="web_domain_blocklist_summary">بلاک لسٹ جو ویب ڈومینز کو خودکار پُر ہونے سے روکتی ہے</string>
     <string name="autofill_block">آٹو فل بلاک کریں</string>
     <string name="autofill_block_restart">بلاکنگ کو فعال کرنے کے لیے فارم پر مشتمل ایپ کو دوبارہ شروع کریں۔</string>
     <string name="error_save_read_only">صرف پڑھنے کے لیے کھولے گئے ڈیٹا بیس میں ڈیٹا محفوظ کرنے کی اجازت نہیں ہے۔</string>

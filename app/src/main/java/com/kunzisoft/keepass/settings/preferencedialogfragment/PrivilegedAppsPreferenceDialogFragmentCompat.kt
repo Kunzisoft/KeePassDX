@@ -19,10 +19,8 @@
  */
 package com.kunzisoft.keepass.settings.preferencedialogfragment
 
-import android.os.Build
 import android.os.Bundle
 import android.view.View
-import androidx.annotation.RequiresApi
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -32,27 +30,26 @@ import androidx.recyclerview.widget.RecyclerView
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.credentialprovider.passkey.data.AndroidPrivilegedApp
 import com.kunzisoft.keepass.settings.preferencedialogfragment.adapter.ListSelectionItemAdapter
-import com.kunzisoft.keepass.settings.preferencedialogfragment.viewmodel.PasskeysPrivilegedAppsViewModel
+import com.kunzisoft.keepass.settings.preferencedialogfragment.viewmodel.PrivilegedAppsViewModel
 import kotlinx.coroutines.launch
 
-@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-class PasskeysPrivilegedAppsPreferenceDialogFragmentCompat
+class PrivilegedAppsPreferenceDialogFragmentCompat
     : InputPreferenceDialogFragmentCompat() {
 
     private var mAdapter = ListSelectionItemAdapter<AndroidPrivilegedApp>()
-    private val passkeysPrivilegedAppsViewModel : PasskeysPrivilegedAppsViewModel by activityViewModels()
+    private val privilegedAppsViewModel : PrivilegedAppsViewModel by activityViewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         lifecycleScope.launch {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                passkeysPrivilegedAppsViewModel.retrievePrivilegedAppsToSelect()
+                privilegedAppsViewModel.retrievePrivilegedAppsToSelect()
 
-                passkeysPrivilegedAppsViewModel.uiState.collect { uiState ->
+                privilegedAppsViewModel.uiState.collect { uiState ->
                     when(uiState) {
-                        is PasskeysPrivilegedAppsViewModel.UiState.Loading -> {}
-                        is PasskeysPrivilegedAppsViewModel.UiState.OnPrivilegedAppsToSelectRetrieved -> {
+                        is PrivilegedAppsViewModel.UiState.Loading -> {}
+                        is PrivilegedAppsViewModel.UiState.OnPrivilegedAppsToSelectRetrieved -> {
                             mAdapter.apply {
                                 setItems(uiState.privilegedApps)
                                 selectedItems = uiState.selected.toMutableList()
@@ -66,7 +63,7 @@ class PasskeysPrivilegedAppsPreferenceDialogFragmentCompat
 
     override fun onBindDialogView(view: View) {
         super.onBindDialogView(view)
-        setExplanationText(R.string.passkeys_privileged_apps_explanation)
+        setExplanationText(R.string.privileged_apps_explanation)
         view.findViewById<RecyclerView>(R.id.pref_dialog_list).apply {
             layoutManager = LinearLayoutManager(context)
             adapter = mAdapter
@@ -75,14 +72,14 @@ class PasskeysPrivilegedAppsPreferenceDialogFragmentCompat
 
     override fun onDialogClosed(positiveResult: Boolean) {
         if (positiveResult) {
-            passkeysPrivilegedAppsViewModel.saveSelectedPrivilegedApp(mAdapter.selectedItems)
+            privilegedAppsViewModel.saveSelectedPrivilegedApp(mAdapter.selectedItems)
         }
     }
 
     companion object {
 
-        fun newInstance(key: String): PasskeysPrivilegedAppsPreferenceDialogFragmentCompat {
-            val fragment = PasskeysPrivilegedAppsPreferenceDialogFragmentCompat()
+        fun newInstance(key: String): PrivilegedAppsPreferenceDialogFragmentCompat {
+            val fragment = PrivilegedAppsPreferenceDialogFragmentCompat()
             val bundle = Bundle(1)
             bundle.putString(ARG_KEY, key)
             fragment.arguments = bundle

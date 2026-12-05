@@ -412,10 +412,10 @@
     <string name="encryption_explanation">Алгоритм шифрування бази даних, що застосовується до всіх даних</string>
     <string name="autofill_block_restart">Перезапустіть застосунок із формою, щоб блокування набуло чинності.</string>
     <string name="autofill_block">Заблокувати автозаповнення</string>
-    <string name="autofill_web_domain_blocklist_summary">Список вебдоменів, для яких автозаповнення заборонено</string>
-    <string name="autofill_web_domain_blocklist_title">Список блокування вебдоменів</string>
-    <string name="autofill_application_id_blocklist_summary">Список застосунків, для яких автозаповнення заборонено</string>
-    <string name="autofill_application_id_blocklist_title">Список блокування застосунків</string>
+    <string name="web_domain_blocklist_summary">Список вебдоменів, для яких автозаповнення заборонено</string>
+    <string name="web_domain_blocklist_title">Список блокування вебдоменів</string>
+    <string name="application_id_blocklist_summary">Список застосунків, для яких автозаповнення заборонено</string>
+    <string name="application_id_blocklist_title">Список блокування застосунків</string>
     <string name="subdomain_search_summary">Шукати вебдомени з урахуванням піддоменів</string>
     <string name="subdomain_search_title">Пошук у піддоменах</string>
     <string name="error_string_type">Цей текст не відповідає запитаному елементу.</string>
@@ -683,9 +683,9 @@
     <string name="passkeys_preference_title">Налаштування ключів доступу</string>
     <string name="passkeys_close_database_title">Закривати базу даних</string>
     <string name="passkeys_close_database_summary">Закривати базу даних після вибору ключа доступу</string>
-    <string name="passkeys_privileged_apps_title">Довірені застосунки</string>
-    <string name="passkeys_privileged_apps_summary">Керувати браузерами у власному списку довірених застосунків</string>
-    <string name="passkeys_privileged_apps_explanation">ПОПЕРЕДЖЕННЯ: довірений застосунок слугує посередником для отримання джерела автентифікації. Переконайтеся в його справжності, щоб уникнути проблем із безпекою.</string>
+    <string name="privileged_apps_title">Довірені застосунки</string>
+    <string name="privileged_apps_summary">Керувати браузерами у власному списку довірених застосунків</string>
+    <string name="privileged_apps_explanation">ПОПЕРЕДЖЕННЯ: довірений застосунок слугує посередником для отримання джерела автентифікації. Переконайтеся в його справжності, щоб уникнути проблем із безпекою.</string>
     <string name="passkeys_privileged_apps_ask_title">Застосунок не розпізнано</string>
     <string name="passkeys_privileged_apps_ask_message">%1$s намагається виконати дію з ключем доступу.\n\nДодати його до списку довірених застосунків?</string>
     <string name="passkeys_missing_signature_app_ask_title">Підпис відсутній</string>

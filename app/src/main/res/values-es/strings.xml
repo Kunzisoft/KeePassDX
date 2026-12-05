@@ -464,10 +464,10 @@
     <string name="education_device_unlock_title">Desbloqueo de la base de datos de los dispositivos</string>
     <string name="error_save_read_only">No se permite guardar datos en una base de datos abierta como de solo lectura.</string>
     <string name="autofill_block_restart">Reinicia la aplicación que contiene el formulario para activar el bloqueo.</string>
-    <string name="autofill_web_domain_blocklist_summary">Lista de dominios web en los que se impide el autocompletado</string>
-    <string name="autofill_web_domain_blocklist_title">Lista de bloqueo de dominios web</string>
-    <string name="autofill_application_id_blocklist_summary">Lista de aplicaciones en las que se impide el autocompletado</string>
-    <string name="autofill_application_id_blocklist_title">Lista de bloqueo de aplicaciones</string>
+    <string name="web_domain_blocklist_summary">Lista de dominios web en los que se impide el autocompletado</string>
+    <string name="web_domain_blocklist_title">Lista de bloqueo de dominios web</string>
+    <string name="application_id_blocklist_summary">Lista de aplicaciones en las que se impide el autocompletado</string>
+    <string name="application_id_blocklist_title">Lista de bloqueo de aplicaciones</string>
     <string name="autofill_ask_to_save_data_summary">Pregunta si se desea guardar los datos al completar un formulario</string>
     <string name="autofill_ask_to_save_data_title">Preguntar para guardar los datos</string>
     <string name="autofill_save_search_info_summary">Intenta guardar la información de búsqueda al seleccionar manualmente un apunte para facilitar su uso en el futuro</string>
@@ -689,9 +689,9 @@
     <string name="passkeys_preference_title">Configuración de claves de acceso</string>
     <string name="passkeys_close_database_title">Cerrar base de datos</string>
     <string name="passkeys_close_database_summary">Cerrar la base de datos después de seleccionar una clave de acceso</string>
-    <string name="passkeys_privileged_apps_summary">Administrar navegadores en la lista personalizada de aplicaciones privilegiadas</string>
-    <string name="passkeys_privileged_apps_explanation">ADVERTENCIA: Una aplicación privilegiada actúa como puerta de enlace para recuperar el origen de una autenticación. Asegúrese de su legitimidad para evitar problemas de seguridad.</string>
-    <string name="passkeys_privileged_apps_title">Aplicaciones privilegiadas</string>
+    <string name="privileged_apps_summary">Administrar navegadores en la lista personalizada de aplicaciones privilegiadas</string>
+    <string name="privileged_apps_explanation">ADVERTENCIA: Una aplicación privilegiada actúa como puerta de enlace para recuperar el origen de una autenticación. Asegúrese de su legitimidad para evitar problemas de seguridad.</string>
+    <string name="privileged_apps_title">Aplicaciones privilegiadas</string>
     <string name="passkeys_privileged_apps_ask_title">Aplicación no reconocida</string>
     <string name="passkeys_privileged_apps_ask_message">%1$s intenta realizar una acción de claves de acceso.\n\n¿Añadirlo a la lista de aplicaciones con privilegios?</string>
     <string name="passkeys_missing_signature_app_ask_title">Falta la firma</string>

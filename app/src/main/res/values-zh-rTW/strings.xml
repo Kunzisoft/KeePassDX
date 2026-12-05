@@ -45,8 +45,8 @@
     <string name="auto_focus_search_summary">開啟資料庫時就開始搜尋</string>
     <string name="auto_focus_search_title">快速搜尋</string>
     <string name="autofill">自動填入</string>
-    <string name="autofill_application_id_blocklist_summary">禁止應用程式自動填充的黑名單</string>
-    <string name="autofill_application_id_blocklist_title">應用程式黑名單</string>
+    <string name="application_id_blocklist_summary">禁止應用程式自動填充的黑名單</string>
+    <string name="application_id_blocklist_title">應用程式黑名單</string>
     <string name="autofill_ask_to_save_data_summary">填寫完表格后詢問是否保存數據</string>
     <string name="autofill_ask_to_save_data_title">詢問是否保存資料</string>
     <string name="autofill_block">阻止自動填入</string>
@@ -65,8 +65,8 @@
     <string name="autofill_save_search_info_title">保存搜尋資訊</string>
     <string name="autofill_select_entry">選擇項目…</string>
     <string name="autofill_sign_in_prompt">用 KeePassDX 登入</string>
-    <string name="autofill_web_domain_blocklist_summary">禁止在下列域名中自動填充憑證</string>
-    <string name="autofill_web_domain_blocklist_title">網域名稱黑名單</string>
+    <string name="web_domain_blocklist_summary">禁止在下列域名中自動填充憑證</string>
+    <string name="web_domain_blocklist_title">網域名稱黑名單</string>
     <string name="back_to_previous_keyboard">回到之前的鍵盤</string>
     <string name="backspace">後退鍵</string>
     <string name="bank">銀行</string>
@@ -699,9 +699,9 @@
     <string name="passkey_backup_state">通行金鑰備份狀態</string>
     <string name="clipboard_otp_notifications_title">OTP 通知</string>
     <string name="clipboard_otp_notifications_summary">打開通知即可從自動填充或魔法鍵盤填充的條目中複製 OTP</string>
-    <string name="passkeys_privileged_apps_title">特權應用</string>
-    <string name="passkeys_privileged_apps_summary">管理自訂特權應用程式清單中的瀏覽器</string>
-    <string name="passkeys_privileged_apps_explanation">警告：特權應用充當檢索身份驗證來源的閘道。請確保其合法性以避免安全問題。</string>
+    <string name="privileged_apps_title">特權應用</string>
+    <string name="privileged_apps_summary">管理自訂特權應用程式清單中的瀏覽器</string>
+    <string name="privileged_apps_explanation">警告：特權應用充當檢索身份驗證來源的閘道。請確保其合法性以避免安全問題。</string>
     <string name="passkeys_privileged_apps_ask_message">%1$s 嘗試執行通行密鑰操作。\n\n是否將其添加到特權應用列表？</string>
     <string name="passkeys_missing_signature_app_ask_explanation">警告：通行密鑰是從其他客戶端創建的，或者簽名已被刪除。請確保您要驗證的應用屬於同一服務並且合法，以避免安全問題。\n如果應用是瀏覽器，請勿將其簽名添加到條目中，而是添加到設定中的特權應用列表中。</string>
     <string name="passkeys_missing_signature_app_ask_question">是否將應用簽名添加到通行金鑰條目？</string>

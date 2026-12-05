@@ -212,7 +212,7 @@ class PasskeyLauncherActivity : AuthenticationLauncherActivity() {
                     )
                 )
                 .append("\n\n")
-                .append(getString(R.string.passkeys_privileged_apps_explanation))
+                .append(getString(R.string.privileged_apps_explanation))
                 .toString()
             )
             setPositiveButton(android.R.string.ok) { _, _ ->

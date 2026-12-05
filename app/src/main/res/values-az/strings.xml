@@ -549,10 +549,10 @@
     <string name="autofill_save_search_info_summary">Gələcəkdə daha asan istifadələr üçün əllə şifrə seçimi edərkən axtarış məlumatlarını yadda saxlamağa çalış</string>
     <string name="autofill_ask_to_save_data_title">Məlumatları yadda saxlamaq üçün sorğula</string>
     <string name="autofill_ask_to_save_data_summary">Anket doldurma prossesi tamamlandığında məlumatları yadda saxlamaq üçün sorğula</string>
-    <string name="autofill_application_id_blocklist_title">Tətbiqin bloklama siyahısı</string>
-    <string name="autofill_application_id_blocklist_summary">Tətbiqlərin avtomatik olaraq doldurulmasını əngəlləyən bloklama siyahısı</string>
-    <string name="autofill_web_domain_blocklist_title">Veb domen bloklama siyahısı</string>
-    <string name="autofill_web_domain_blocklist_summary">Veb domenlərin avtomatik olaraq doldurulmasını əngəlləyən bloklama siyahısı</string>
+    <string name="application_id_blocklist_title">Tətbiqin bloklama siyahısı</string>
+    <string name="application_id_blocklist_summary">Tətbiqlərin avtomatik olaraq doldurulmasını əngəlləyən bloklama siyahısı</string>
+    <string name="web_domain_blocklist_title">Veb domen bloklama siyahısı</string>
+    <string name="web_domain_blocklist_summary">Veb domenlərin avtomatik olaraq doldurulmasını əngəlləyən bloklama siyahısı</string>
     <string name="autofill_block">Avtomatik doldurmanı blokla</string>
     <string name="autofill_block_restart">Bloklamanı aktiv etmək üçün anketin daxil olduğu tətbiqi yenidən başladın.</string>
     <string name="error_save_read_only">Yazma-qorumalı (dəyişməz) olaraq açılan məlumat bazasında yeni məlumatları yadda saxlamağa icazə verilmir.</string>

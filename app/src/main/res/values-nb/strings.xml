@@ -535,10 +535,10 @@
     <string name="autofill_manual_selection_title">Manuellt utvalg</string>
     <string name="autofill_manual_selection_summary">Vis alternativ for å la brukeren velge databaseoppføring</string>
     <string name="keyboard_previous_fill_in_title">Bytt tilbake</string>
-    <string name="autofill_application_id_blocklist_title">Programsvarteliste</string>
-    <string name="autofill_application_id_blocklist_summary">Svartelisten som forhindrer automatisk innfylling i programmer</string>
-    <string name="autofill_web_domain_blocklist_title">Svarteliste for vev-domene</string>
-    <string name="autofill_web_domain_blocklist_summary">Svarteliste som forhindrer automatisk innfylling av vev-domener</string>
+    <string name="application_id_blocklist_title">Programsvarteliste</string>
+    <string name="application_id_blocklist_summary">Svartelisten som forhindrer automatisk innfylling i programmer</string>
+    <string name="web_domain_blocklist_title">Svarteliste for vev-domene</string>
+    <string name="web_domain_blocklist_summary">Svarteliste som forhindrer automatisk innfylling av vev-domener</string>
     <string name="autofill_ask_to_save_data_summary">Be om å lagre data når utfylling av et skjema er fullført</string>
     <string name="education_add_attachment_summary">Last opp et vedlegg til din oppføring for å lagre viktig ekstern data.</string>
     <string name="education_setup_OTP_summary">Sett opp engangspassordhåndtering (HOTP/TOTP) for å generere et symbol forespurt for to-faktoridentitetsbekreftelse (2FA).</string>
@@ -691,9 +691,9 @@
     <string name="passkeys_preference_title">Passnøkkel-innstillinger</string>
     <string name="passkeys_close_database_title">Lukk database</string>
     <string name="passkeys_close_database_summary">Lukk databasen etter å ha valgt en passnøkkel</string>
-    <string name="passkeys_privileged_apps_title">Privilegerte apper</string>
-    <string name="passkeys_privileged_apps_summary">Håndter nettlesere i den brukerdefinerte listen over privilegerte apper</string>
-    <string name="passkeys_privileged_apps_explanation">ADVARSEL: En priveligert app fungerer som mellommann for å hente opphavet til en autentisering. Bekreft at den er legitim for å unngå sikkerhetsproblemer.</string>
+    <string name="privileged_apps_title">Privilegerte apper</string>
+    <string name="privileged_apps_summary">Håndter nettlesere i den brukerdefinerte listen over privilegerte apper</string>
+    <string name="privileged_apps_explanation">ADVARSEL: En priveligert app fungerer som mellommann for å hente opphavet til en autentisering. Bekreft at den er legitim for å unngå sikkerhetsproblemer.</string>
     <string name="passkeys_privileged_apps_ask_title">App kjennes ikke igjen</string>
     <string name="passkeys_privileged_apps_ask_message">%1$s prøver i gjøre noe med en passnøkkel.\n\nLegg den til listen over privilegerte apper?</string>
     <string name="passkeys_missing_signature_app_ask_title">Mangler signatur</string>

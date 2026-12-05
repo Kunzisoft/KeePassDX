@@ -424,10 +424,10 @@
     <string name="education_add_attachment_title">Προσθήκη συνημμένου</string>
     <string name="autofill_block_restart">Επανεκκινήστε την εφαρμογή που περιέχει τη φόρμα για να ενεργοποιήσετε τον αποκλεισμό.</string>
     <string name="autofill_block">Αποκλεισμός αυτόματης συμπλήρωσης</string>
-    <string name="autofill_web_domain_blocklist_summary">Λίστα αποκλεισμού που αποτρέπει την αυτόματη συμπλήρωση τομέων ιστού</string>
-    <string name="autofill_web_domain_blocklist_title">Λίστα αποκλεισμού τομέα Ιστού</string>
-    <string name="autofill_application_id_blocklist_title">Λίστα αποκλεισμού Εφαρμογών</string>
-    <string name="autofill_application_id_blocklist_summary">Λίστα αποκλεισμού που αποτρέπει την αυτόματη συμπλήρωση εφαρμογών</string>
+    <string name="web_domain_blocklist_summary">Λίστα αποκλεισμού που αποτρέπει την αυτόματη συμπλήρωση τομέων ιστού</string>
+    <string name="web_domain_blocklist_title">Λίστα αποκλεισμού τομέα Ιστού</string>
+    <string name="application_id_blocklist_title">Λίστα αποκλεισμού Εφαρμογών</string>
+    <string name="application_id_blocklist_summary">Λίστα αποκλεισμού που αποτρέπει την αυτόματη συμπλήρωση εφαρμογών</string>
     <string name="keyboard_previous_fill_in_title">Γυρίστε πίσω</string>
     <string name="keyboard_previous_fill_in_summary">Επιστρέψτε αυτόματα στο προηγούμενο πληκτρολόγιο μετά την εκτέλεση της ενέργειας του \"Αυτόματου πλήκτρου\"</string>
     <string name="keyboard_previous_database_credentials_summary">Επιστρέψτε αυτόματα στο προηγούμενο πληκτρολόγιο στην οθόνη διαπιστευτηρίων βάσης δεδομένων</string>
@@ -712,9 +712,9 @@
     <string name="save_success">Η αποθήκευση ολοκληρώθηκε επιτυχημένα</string>
     <string name="credential_provider">Πάροχος διαπιστευτηρίων</string>
     <string name="passkeys_close_database_title">Κλείσιμο βάσης δεδομένων</string>
-    <string name="passkeys_privileged_apps_title">Προνομιούχες εφαρμογές</string>
-    <string name="passkeys_privileged_apps_summary">Διαχειριστείτε τους φυλλομετρητές στην προσαρμοσμένη λίστα προνομιούχων εφαρμογών</string>
-    <string name="passkeys_privileged_apps_explanation">ΠΡΟΕΙΔΟΠΟΙΗΣΗ: Μία προνομιούχα εφαρμογή λειτουργεί ως πύλη για την παραλαβή της προέλευσης μιας πιστοποίησης. Εξασφαλίστε τη γνησιότητα για να αποφύγετε θέματα ασφαλείας.</string>
+    <string name="privileged_apps_title">Προνομιούχες εφαρμογές</string>
+    <string name="privileged_apps_summary">Διαχειριστείτε τους φυλλομετρητές στην προσαρμοσμένη λίστα προνομιούχων εφαρμογών</string>
+    <string name="privileged_apps_explanation">ΠΡΟΕΙΔΟΠΟΙΗΣΗ: Μία προνομιούχα εφαρμογή λειτουργεί ως πύλη για την παραλαβή της προέλευσης μιας πιστοποίησης. Εξασφαλίστε τη γνησιότητα για να αποφύγετε θέματα ασφαλείας.</string>
     <string name="passkeys_privileged_apps_ask_title">Η εφαρμογή δεν αναγνωρίστηκε</string>
     <string name="passkeys_missing_signature_app_ask_title">Λείπει η υπογραφή</string>
     <string name="passkeys_auto_select_title">Αυτόματη επιλογή</string>

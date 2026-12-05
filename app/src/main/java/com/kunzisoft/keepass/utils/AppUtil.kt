@@ -11,7 +11,6 @@ import android.os.Build
 import android.util.Log
 import android.view.Window
 import android.view.WindowManager.LayoutParams.FLAG_SECURE
-import androidx.annotation.RequiresApi
 import androidx.core.net.toUri
 import com.kunzisoft.encrypt.Signature.getAllFingerprints
 import com.kunzisoft.encrypt.Signature.getApplicationFingerprints
@@ -124,7 +123,6 @@ object AppUtil {
             false
         }
 
-    @RequiresApi(Build.VERSION_CODES.P)
     fun getInstalledBrowsersWithSignatures(
         context: Context,
         withCredentialServices: Boolean = true
@@ -142,9 +140,12 @@ object AppUtil {
                 intent,
                 PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_ALL.toLong())
             )
-        } else {
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             @Suppress("DEPRECATION")
             packageManager.queryIntentActivities(intent, PackageManager.MATCH_ALL)
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.queryIntentActivities(intent, 0)
         }
 
         val processedPackageNames = mutableSetOf<String>()

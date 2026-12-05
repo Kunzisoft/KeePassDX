@@ -581,10 +581,10 @@
     <string name="autofill_save_search_info_title">บันทึกข้อมูลการค้นหา</string>
     <string name="autofill_save_search_info_summary">พยายามบันทึกข้อมูลการค้นหาเมื่อเลือกรายการด้วยตนเองเพื่อใช้งานในอนาคตง่ายขึ้น</string>
     <string name="autofill_ask_to_save_data_summary">ถามเพื่อบันทึกข้อมูลเมื่อการกรอกข้อมูลในฟอร์มเสร็จสมบูรณ์</string>
-    <string name="autofill_application_id_blocklist_title">รายการแอปพลิเคชั่นที่บล็อก</string>
-    <string name="autofill_web_domain_blocklist_title">รายการโดเมนเว็บที่บล็อก</string>
-    <string name="autofill_application_id_blocklist_summary">รายการที่บล็อกเพื่อกันไม่ให้กรอกข้อมูลในแอปอัตโนมัติ</string>
-    <string name="autofill_web_domain_blocklist_summary">รายการที่บล็อกเพื่อกันไม่ให้กรอกข้อมูลในเว็บอัตโนมัติ</string>
+    <string name="application_id_blocklist_title">รายการแอปพลิเคชั่นที่บล็อก</string>
+    <string name="web_domain_blocklist_title">รายการโดเมนเว็บที่บล็อก</string>
+    <string name="application_id_blocklist_summary">รายการที่บล็อกเพื่อกันไม่ให้กรอกข้อมูลในแอปอัตโนมัติ</string>
+    <string name="web_domain_blocklist_summary">รายการที่บล็อกเพื่อกันไม่ให้กรอกข้อมูลในเว็บอัตโนมัติ</string>
     <string name="biometric_delete_all_key_summary">ลบกุญแจเข้ารหัสทั้งหมดที่เกี่ยวข้องกับการปลดล็อกด้วยอุปกรณ์</string>
     <string name="error_save_read_only">การบันทึกฐานข้อมูลไม่อนุญาตสำหรับฐานข้อมูลที่อ่านอย่างเดียว</string>
     <string name="autofill_block_restart">เปิดแอปที่แบบฟอร์มนั้นขึ้นมาใหม่เพื่อใช้งานการบล็อก</string>
@@ -661,9 +661,9 @@
     <string name="warning_overwrite_data_title">เขียนทับข้อมูลที่มีอยู่?</string>
     <string name="warning_overwrite_data_description">การดำเนินการนี้จะแทนที่ข้อมูลที่มีอยู่เดิมในรายการ คุณสามารถเรียกดูข้อมูลเดิมได้หากเปิดใช้งานประวัติไว้</string>
     <string name="passkeys">พาสคีย์</string>
-    <string name="passkeys_privileged_apps_title">เเอปที่มีสิทธิ์พิเศษ</string>
-    <string name="passkeys_privileged_apps_summary">จัดการเบราว์เซอร์ในรายการแอปที่มีสิทธิ์พิเศษที่กำหนดเอง</string>
-    <string name="passkeys_privileged_apps_explanation">คำเตือน: แอปพลิเคชันที่มีสิทธิ์พิเศษทำหน้าที่เป็นช่องทางในการดึงข้อมูลแหล่งที่มาของการตรวจสอบสิทธิ์ โปรดตรวจสอบความถูกต้องของแอปพลิเคชันดังกล่าวเพื่อหลีกเลี่ยงปัญหาด้านความปลอดภัย</string>
+    <string name="privileged_apps_title">เเอปที่มีสิทธิ์พิเศษ</string>
+    <string name="privileged_apps_summary">จัดการเบราว์เซอร์ในรายการแอปที่มีสิทธิ์พิเศษที่กำหนดเอง</string>
+    <string name="privileged_apps_explanation">คำเตือน: แอปพลิเคชันที่มีสิทธิ์พิเศษทำหน้าที่เป็นช่องทางในการดึงข้อมูลแหล่งที่มาของการตรวจสอบสิทธิ์ โปรดตรวจสอบความถูกต้องของแอปพลิเคชันดังกล่าวเพื่อหลีกเลี่ยงปัญหาด้านความปลอดภัย</string>
     <string name="passkeys_privileged_apps_ask_title">ไม่รู้จักแอป</string>
     <string name="passkeys_privileged_apps_ask_message">%1$s พยายามดำเนินการกับพาสคีย์\n\nเพิ่มลงในรายการแอปที่มีสิทธิ์พิเศษหรือไม่?</string>
     <string name="passkeys_missing_signature_app_ask_title">ลายเซ็นไม่ถูกต้อง</string>

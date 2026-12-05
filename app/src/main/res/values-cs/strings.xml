@@ -422,10 +422,10 @@
     <string name="error_label_exists">Tento štítek už existuje.</string>
     <string name="autofill_block_restart">Aktivovat zamezení restartováním aplikace obsahující formulář.</string>
     <string name="autofill_block">Zamezit samovyplnění</string>
-    <string name="autofill_web_domain_blocklist_summary">Seznam domén, pro něž se zamezí samovyplnění</string>
-    <string name="autofill_web_domain_blocklist_title">Seznam blokovaných webových domén</string>
-    <string name="autofill_application_id_blocklist_summary">Seznam aplikací, v nichž se zamezí samovyplnění</string>
-    <string name="autofill_application_id_blocklist_title">Seznam blokovaných aplikací</string>
+    <string name="web_domain_blocklist_summary">Seznam domén, pro něž se zamezí samovyplnění</string>
+    <string name="web_domain_blocklist_title">Seznam blokovaných webových domén</string>
+    <string name="application_id_blocklist_summary">Seznam aplikací, v nichž se zamezí samovyplnění</string>
+    <string name="application_id_blocklist_title">Seznam blokovaných aplikací</string>
     <string name="filter">Vytřídit</string>
     <string name="subdomain_search_summary">Hledat ve webových doménách s omezením subdomén</string>
     <string name="subdomain_search_title">Hledat v subdoméně</string>
@@ -703,9 +703,9 @@
     <string name="passkeys_preference_title">Nastavení přístupových klíčů</string>
     <string name="passkeys_close_database_title">Zavřít databázi</string>
     <string name="passkeys_close_database_summary">Zavřít databázi po výběru přístupového klíče</string>
-    <string name="passkeys_privileged_apps_title">Privilegované aplikace</string>
-    <string name="passkeys_privileged_apps_summary">Spravovat prohlížeče ve vlastním seznamu privilegovaných aplikací</string>
-    <string name="passkeys_privileged_apps_explanation">VAROVÁNÍ: Privilegovaná aplikace funguje jako brána k získání původu autentifikace. Ujistěte se, že se jedná o důvěryhodnou aplikaci, pro zabránění bezpečnostním problémům.</string>
+    <string name="privileged_apps_title">Privilegované aplikace</string>
+    <string name="privileged_apps_summary">Spravovat prohlížeče ve vlastním seznamu privilegovaných aplikací</string>
+    <string name="privileged_apps_explanation">VAROVÁNÍ: Privilegovaná aplikace funguje jako brána k získání původu autentifikace. Ujistěte se, že se jedná o důvěryhodnou aplikaci, pro zabránění bezpečnostním problémům.</string>
     <string name="passkeys_privileged_apps_ask_title">Aplikace nerozpoznána</string>
     <string name="passkeys_privileged_apps_ask_message">%1$s se pokouší provést akci přísupového klíče.\n\nChcete ji přidat do seznamu privilegovaných aplikací?</string>
     <string name="passkeys_missing_signature_app_ask_title">Chybějící podpis</string>

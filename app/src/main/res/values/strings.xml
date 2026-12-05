@@ -441,9 +441,9 @@
     <string name="passkeys_preference_title">Passkeys settings</string>
     <string name="passkeys_close_database_title">Close database</string>
     <string name="passkeys_close_database_summary">Close the database after a passkey selection</string>
-    <string name="passkeys_privileged_apps_title">Privileged apps</string>
-    <string name="passkeys_privileged_apps_summary">Manage browsers in the custom list of privileged apps</string>
-    <string name="passkeys_privileged_apps_explanation">WARNING: A privileged app acts as a gateway to retrieve the origin of an authentication. Ensure its legitimacy to avoid security issues.</string>
+    <string name="privileged_apps_title">Privileged apps</string>
+    <string name="privileged_apps_summary">Manage browsers in the custom list of privileged apps</string>
+    <string name="privileged_apps_explanation">WARNING: A privileged app acts as a gateway to retrieve the origin of an authentication. Ensure its legitimacy to avoid security issues.</string>
     <string name="passkeys_privileged_apps_ask_title">App not recognized</string>
     <string name="passkeys_privileged_apps_ask_message">%1$s attempts to perform a Passkey action.\n\nAdd it to the list of privileged apps?</string>
     <string name="passkeys_missing_signature_app_ask_title">Signature missing</string>
@@ -610,10 +610,10 @@
     <string name="autofill_save_search_info_summary">Try to save search information when making a manual entry selection for easier future uses</string>
     <string name="autofill_ask_to_save_data_title">Ask to save data</string>
     <string name="autofill_ask_to_save_data_summary">Ask for saving data when filling of a form is completed</string>
-    <string name="autofill_application_id_blocklist_title">Application blocklist</string>
-    <string name="autofill_application_id_blocklist_summary">Blocklist that prevents auto filling of apps</string>
-    <string name="autofill_web_domain_blocklist_title">Web domain blocklist</string>
-    <string name="autofill_web_domain_blocklist_summary">Blocklist that prevents auto filling of web domains</string>
+    <string name="application_id_blocklist_title">App blocklist</string>
+    <string name="application_id_blocklist_summary">Blocklist that prevents auto filling of apps</string>
+    <string name="web_domain_blocklist_title">Web domain blocklist</string>
+    <string name="web_domain_blocklist_summary">Blocklist that prevents auto filling of web domains</string>
     <string name="autofill_block">Block autofill</string>
     <string name="autofill_block_restart">Restart the app containing the form to activate the blocking.</string>
     <string name="error_save_read_only">Data save is not allowed for a database opened as read-only.</string>

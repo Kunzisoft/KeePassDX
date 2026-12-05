@@ -22,11 +22,8 @@ package com.kunzisoft.keepass.settings
 import android.os.Build
 import android.os.Bundle
 import androidx.annotation.RequiresApi
-import androidx.fragment.app.DialogFragment
-import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.kunzisoft.keepass.R
-import com.kunzisoft.keepass.settings.preferencedialogfragment.PasskeysPrivilegedAppsPreferenceDialogFragmentCompat
 
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 class PasskeysSettingsFragment : PreferenceFragmentCompat() {
@@ -34,29 +31,5 @@ class PasskeysSettingsFragment : PreferenceFragmentCompat() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         // Load the preferences from an XML resource
         setPreferencesFromResource(R.xml.preferences_passkeys, rootKey)
-    }
-
-    @Suppress("DEPRECATION")
-    override fun onDisplayPreferenceDialog(preference: Preference) {
-        var dialogFragment: DialogFragment? = null
-
-        when (preference.key) {
-            getString(R.string.passkeys_privileged_apps_key) -> {
-                dialogFragment = PasskeysPrivilegedAppsPreferenceDialogFragmentCompat.newInstance(preference.key)
-            }
-            else -> {}
-        }
-
-        if (dialogFragment != null) {
-            dialogFragment.setTargetFragment(this, 0)
-            dialogFragment.show(parentFragmentManager, TAG_PASSKEYS_PREF_FRAGMENT)
-        } else {
-            super.onDisplayPreferenceDialog(preference)
-        }
-    }
-
-    companion object {
-
-        private const val TAG_PASSKEYS_PREF_FRAGMENT = "TAG_PASSKEYS_PREF_FRAGMENT"
     }
 }

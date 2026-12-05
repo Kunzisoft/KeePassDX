@@ -467,9 +467,9 @@
     <string name="passkeys_preference_title">Pääsyavainten asetukset</string>
     <string name="passkeys_close_database_title">Sulje tietokanta</string>
     <string name="passkeys_close_database_summary">Sulje tietokanta pääsyavaimen valitsemisen jälkeen</string>
-    <string name="passkeys_privileged_apps_title">Luotetut sovellukset</string>
-    <string name="passkeys_privileged_apps_summary">Hallinnoi selaimia luotettujen sovellustesi listassa</string>
-    <string name="passkeys_privileged_apps_explanation">VAROITUS: Luotettu sovellus toimii porttina tunnistautumisen alkuperän selvittämiseen. Varmista sen aitous välttääksesi tietoturvaongelmia.</string>
+    <string name="privileged_apps_title">Luotetut sovellukset</string>
+    <string name="privileged_apps_summary">Hallinnoi selaimia luotettujen sovellustesi listassa</string>
+    <string name="privileged_apps_explanation">VAROITUS: Luotettu sovellus toimii porttina tunnistautumisen alkuperän selvittämiseen. Varmista sen aitous välttääksesi tietoturvaongelmia.</string>
     <string name="passkeys_privileged_apps_ask_title">Sovellusta ei tunnistettu</string>
     <string name="passkeys_privileged_apps_ask_message">%1$s yrittää pääsyavaintoimintoa.\n\nLisätäänkö se luotettujen sovellusten listaan?</string>
     <string name="passkeys_missing_signature_app_ask_title">Allekirjoitus puuttuu</string>

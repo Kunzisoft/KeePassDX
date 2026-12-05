@@ -436,10 +436,10 @@
     <string name="error_label_exists">Diese Bezeichnung existiert bereits.</string>
     <string name="autofill_block_restart">Die das Formular enthaltende App neu starten, um die Sperrung zu aktivieren.</string>
     <string name="autofill_block">Automatisches Ausfüllen sperren</string>
-    <string name="autofill_web_domain_blocklist_summary">Domain-Liste, für die automatisches Ausfüllen verhindert wird</string>
-    <string name="autofill_web_domain_blocklist_title">Webdomain-Sperrliste</string>
-    <string name="autofill_application_id_blocklist_summary">App-Liste, für die automatisches Ausfüllen verhindert wird</string>
-    <string name="autofill_application_id_blocklist_title">App-Sperrliste</string>
+    <string name="web_domain_blocklist_summary">Domain-Liste, für die automatisches Ausfüllen verhindert wird</string>
+    <string name="web_domain_blocklist_title">Webdomain-Sperrliste</string>
+    <string name="application_id_blocklist_summary">App-Liste, für die automatisches Ausfüllen verhindert wird</string>
+    <string name="application_id_blocklist_title">App-Sperrliste</string>
     <string name="subdomain_search_summary">Webdomains mit Subdomain-Beschränkungen durchsuchen</string>
     <string name="subdomain_search_title">Subdomain-Suche</string>
     <string name="error_string_type">Dieser Text stimmt nicht mit dem angeforderten Element überein.</string>
@@ -699,7 +699,7 @@
     <string name="passkeys">Passkeys</string>
     <string name="passkeys_preference_title">Passkeys-Einstellungen</string>
     <string name="passkeys_close_database_title">Datenbank schließen</string>
-    <string name="passkeys_privileged_apps_title">Vertrauliche Apps</string>
+    <string name="privileged_apps_title">Vertrauliche Apps</string>
     <string name="passkeys_missing_signature_app_ask_title">Signatur fehlt</string>
     <string name="passkeys_auto_select_title">Automatische Auswahl</string>
     <string name="passkeys_backup_eligibility_title">Backup-Erlaubnis</string>
@@ -717,8 +717,8 @@
     <string name="passkeys_close_database_summary">Datenbank nach der Passkey-Auswahl schließen</string>
     <string name="credential_provider">Anmeldeinformationsanbieter</string>
     <string name="passkeys_explanation_summary">Passkeys für eine schnelle und sichere Anmeldung ohne Passwort konfigurieren</string>
-    <string name="passkeys_privileged_apps_summary">Browser in der benutzerdefinierten Liste privilegierter Apps verwalten</string>
-    <string name="passkeys_privileged_apps_explanation">WARNUNG: Eine privilegierte App fungiert als Gateway, um die Herkunft einer Authentifizierung abzurufen. Zur Vermeidung von Sicherheitsproblemen ist ihre Legitimität sicherzustellen.</string>
+    <string name="privileged_apps_summary">Browser in der benutzerdefinierten Liste privilegierter Apps verwalten</string>
+    <string name="privileged_apps_explanation">WARNUNG: Eine privilegierte App fungiert als Gateway, um die Herkunft einer Authentifizierung abzurufen. Zur Vermeidung von Sicherheitsproblemen ist ihre Legitimität sicherzustellen.</string>
     <string name="passkeys_privileged_apps_ask_message">%1$s versucht, eine Passkey-Aktion auszuführen.\n\nZur Liste der privilegierten Apps hinzufügen?</string>
     <string name="passkeys_missing_signature_app_ask_explanation">WARNUNG: Der Passkey wurde von einem anderen Client erstellt oder die Signatur wurde gelöscht. Um Sicherheitsrisiken zu vermeiden, sollte die zu authentifizierende App zum selben Dienst gehören und legitimiert sein.\nWenn es sich bei der App um einen Browser handelt, dann die Signatur nicht zum Eintrag, sondern zur Liste der privilegierten Apps in den Einstellungen hinzufügen.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s wird nicht erkannt und versucht, sich mit einem vorhandenen Passkey zu authentifizieren.</string>

@@ -300,7 +300,7 @@
     <string name="keyboard_previous_database_credentials_title">Skenë kredencialesh baze të dhënash</string>
     <string name="custom_fields">Fusha vetjake</string>
     <string name="select_entry">Përzgjidhni zë</string>
-    <string name="autofill_application_id_blocklist_title">Listë bllokimi aplikacionesh</string>
+    <string name="application_id_blocklist_title">Listë bllokimi aplikacionesh</string>
     <string name="allow_no_password_title">Mos lejo kyç të përgjithshëm</string>
     <string name="delete_entered_password_title">Fshije fjalëkalimin</string>
     <string name="enable_auto_save_database_title">Vetëruaj bazë të dhënash</string>
@@ -353,8 +353,8 @@
     <string name="backspace">Tasti “Backspace”</string>
     <string name="autofill_ask_to_save_data_title">Pyet të ruhen të dhënat</string>
     <string name="autofill_ask_to_save_data_summary">Pyet për ruajtje të dhënash, kur plotësohet mbushja e një formulari</string>
-    <string name="autofill_application_id_blocklist_summary">Listë bllokimesh që pengon vetëplotësim nga aplikacione</string>
-    <string name="autofill_web_domain_blocklist_title">Listë bllokimesh përkatësish Web</string>
+    <string name="application_id_blocklist_summary">Listë bllokimesh që pengon vetëplotësim nga aplikacione</string>
+    <string name="web_domain_blocklist_title">Listë bllokimesh përkatësish Web</string>
     <string name="style_name_classic">Klasik</string>
     <string name="style_name_simple">E thjeshtë</string>
     <string name="style_name_reply">Përgjigju</string>
@@ -544,7 +544,7 @@
     <string name="keyboard_auto_go_action_title"/>
     <string name="keyboard_key_vibrate_title">Shtypje tastesh me dridhje</string>
     <string name="autofill_save_search_info_title">Ruaj hollësi kërkimi</string>
-    <string name="autofill_web_domain_blocklist_summary">Listë bllokimesh që pengon vetëplotësim përkatësish web</string>
+    <string name="web_domain_blocklist_summary">Listë bllokimesh që pengon vetëplotësim përkatësish web</string>
     <string name="enable_keep_screen_on_title">Mbaje ekranin ndezur</string>
     <string name="enable_education_screens_title">Ndihmëza edukative</string>
     <string name="education_search_summary">Jepni titull, emër përdoruesi, ose lëndë fushash të tjera, për të marrë fjalëkalimet tuaja.</string>
@@ -654,9 +654,9 @@
     <string name="passkeys_preference_title">Rregullime kyçkalimi</string>
     <string name="passkeys_close_database_title">Mbylle bazën e të dhënave</string>
     <string name="passkeys_close_database_summary">Mbylle bazën e të dhënave, pas një përzgjedhjeje kyçkalimi</string>
-    <string name="passkeys_privileged_apps_title">Aplikacione të privilegjuar</string>
-    <string name="passkeys_privileged_apps_summary">Administroni shfletues te lista vetjake e aplikacioneve të privilegjuar</string>
-    <string name="passkeys_privileged_apps_explanation">KUJDES: Një aplikacion i privilegjuar është një portë për të marrë origjinën e një mirëfilltësimi. Sigurohuni për legjitimitetin e tij, që të shmangni probleme sigurie.</string>
+    <string name="privileged_apps_title">Aplikacione të privilegjuar</string>
+    <string name="privileged_apps_summary">Administroni shfletues te lista vetjake e aplikacioneve të privilegjuar</string>
+    <string name="privileged_apps_explanation">KUJDES: Një aplikacion i privilegjuar është një portë për të marrë origjinën e një mirëfilltësimi. Sigurohuni për legjitimitetin e tij, që të shmangni probleme sigurie.</string>
     <string name="passkeys_privileged_apps_ask_title">Aplikacion që s’njihet</string>
     <string name="passkeys_privileged_apps_ask_message">%1$s rreket të kryejë një veprim kyçkalimi.\n\nTë shtohet te lista e aplikacioneve të privilegjuara?</string>
     <string name="passkeys_missing_signature_app_ask_title">Mungon nënshkrim</string>

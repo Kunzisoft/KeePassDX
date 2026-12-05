@@ -514,10 +514,10 @@
     <string name="education_sort_title">Objektide järjestus</string>
     <string name="warning_exact_alarm">Kuna sa pole lubanud rakendusel kasutada täpset äratust, siis kõik äratustest sõltuvad ajalised funktsionaalsused saavad toimuma ebatäpselt.</string>
     <string name="unavailable_feature_text">Seda funktsionaalsust ei õnnestunud käivitada.</string>
-    <string name="autofill_application_id_blocklist_summary">Selles loendis olevad rakendused ei tohi kasutada automaattäite teenust</string>
+    <string name="application_id_blocklist_summary">Selles loendis olevad rakendused ei tohi kasutada automaattäite teenust</string>
     <string name="autofill_block">Keela automaattäite teenus</string>
     <string name="autofill_ask_to_save_data_summary">Küsi peale sisestusvormi täitmist, kas vormi andmed peaks salvestama</string>
-    <string name="autofill_application_id_blocklist_title">Keelatud rakenduste loend</string>
+    <string name="application_id_blocklist_title">Keelatud rakenduste loend</string>
     <string name="autofill_block_restart">Keelamise jõustamiseks käivita antud sisendvormiga rakendus uuesti.</string>
     <string name="autofill_inline_suggestions_keyboard">Automaattäite soovitused on lisatud.</string>
     <string name="error_save_read_only">Kui andmebaas on avatud ainult lugemiseks, siis andmete salvestamine pole võimalik.</string>
@@ -532,8 +532,8 @@
     <string name="autofill_save_search_info_title">Salvesta otsingud</string>
     <string name="autofill_save_search_info_summary">Hilisema mugavama kasutamise nimel proovi käsitsi valiku puhul salvestada otsinguteavet</string>
     <string name="autofill_ask_to_save_data_title">Küsi, kas salvestada andmeid</string>
-    <string name="autofill_web_domain_blocklist_title">Keelatud veebidomeenide loend</string>
-    <string name="autofill_web_domain_blocklist_summary">Selles loendis olevad domeenid ei tohi kasutada automaattäite teenust</string>
+    <string name="web_domain_blocklist_title">Keelatud veebidomeenide loend</string>
+    <string name="web_domain_blocklist_summary">Selles loendis olevad domeenid ei tohi kasutada automaattäite teenust</string>
     <string name="allow_no_password_title">Ära kasuta peavõtit</string>
     <string name="allow_no_password_summary">Kui kasutajanimi või salasõna pole valitud, siis võimaldab klõpsida „Ava“ nuppu</string>
     <string name="delete_entered_password_title">Kustuta salasõna</string>
@@ -662,9 +662,9 @@
     <string name="passkeys_explanation_summary">Seadista WebAuthn pääsuvõtmed, mis võimaldavad kiiret ja turvalist salasõnadeta ligipääsu</string>
     <string name="passkeys_preference_title">Pääsuvõtmete seadistused</string>
     <string name="passkeys_close_database_summary">Peale pääsuvõtme valimist sulge andmebaas</string>
-    <string name="passkeys_privileged_apps_title">Eesõigustega rakendused</string>
-    <string name="passkeys_privileged_apps_summary">Halda brausereid sinu loodud eesõigustega rakenduste loendis</string>
-    <string name="passkeys_privileged_apps_explanation">HOIATUS: Eesõigustega rakendus toimib lüüsina autentimise algallikaga suhtlemisel. Turvaprobleemide vältimiseks palun taga, et kasutad õiget rakendust.</string>
+    <string name="privileged_apps_title">Eesõigustega rakendused</string>
+    <string name="privileged_apps_summary">Halda brausereid sinu loodud eesõigustega rakenduste loendis</string>
+    <string name="privileged_apps_explanation">HOIATUS: Eesõigustega rakendus toimib lüüsina autentimise algallikaga suhtlemisel. Turvaprobleemide vältimiseks palun taga, et kasutad õiget rakendust.</string>
     <string name="passkeys_privileged_apps_ask_message">%1$s kaset pääsuvõtmega autentimiseks.\n\nKas lisame ta eesõigustega rakenduste loendisse?</string>
     <string name="passkeys_missing_signature_app_ask_title">Allkiri on puudu</string>
     <string name="passkeys_missing_signature_app_ask_explanation">HOIATUS: See pääsuluba on loodud teise kliendi poolt või on allkiri kustutatud. Turvaprobleemide vältimiseks palun kontrolli, et rakendus, mida soovid autentida on osa samast teenusest ning legitiimne.\n\nKui rakendus on veebibrauser, siis ära lisa allkirja kirje juurde vaid seadistustes leiduva eesõigustega rakenduste loendisse.</string>

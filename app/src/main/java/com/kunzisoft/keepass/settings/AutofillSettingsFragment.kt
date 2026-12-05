@@ -22,13 +22,9 @@ package com.kunzisoft.keepass.settings
 import android.os.Build
 import android.os.Bundle
 import androidx.annotation.RequiresApi
-import androidx.fragment.app.DialogFragment
-import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.TwoStatePreference
 import com.kunzisoft.keepass.R
-import com.kunzisoft.keepass.settings.preferencedialogfragment.AutofillBlocklistAppIdPreferenceDialogFragmentCompat
-import com.kunzisoft.keepass.settings.preferencedialogfragment.AutofillBlocklistWebDomainPreferenceDialogFragmentCompat
 
 @RequiresApi(Build.VERSION_CODES.O)
 class AutofillSettingsFragment : PreferenceFragmentCompat() {
@@ -46,34 +42,5 @@ class AutofillSettingsFragment : PreferenceFragmentCompat() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
             autofillAskSaveDataPreference?.isVisible = false
         }
-    }
-
-    override fun onDisplayPreferenceDialog(preference: Preference) {
-        var dialogFragment: DialogFragment? = null
-
-        when (preference.key) {
-            getString(R.string.autofill_application_id_blocklist_key) -> {
-                dialogFragment = AutofillBlocklistAppIdPreferenceDialogFragmentCompat.newInstance(preference.key)
-            }
-            getString(R.string.autofill_web_domain_blocklist_key) -> {
-                dialogFragment = AutofillBlocklistWebDomainPreferenceDialogFragmentCompat.newInstance(preference.key)
-            }
-            else -> {}
-        }
-
-        if (dialogFragment != null) {
-            @Suppress("DEPRECATION")
-            dialogFragment.setTargetFragment(this, 0)
-            dialogFragment.show(parentFragmentManager, TAG_AUTOFILL_PREF_FRAGMENT)
-        }
-        // Could not be handled here. Try with the super method.
-        else {
-            super.onDisplayPreferenceDialog(preference)
-        }
-    }
-
-    companion object {
-
-        private const val TAG_AUTOFILL_PREF_FRAGMENT = "TAG_AUTOFILL_PREF_FRAGMENT"
     }
 }

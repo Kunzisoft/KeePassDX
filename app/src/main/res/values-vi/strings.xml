@@ -543,10 +543,10 @@
     <string name="autofill_save_search_info_summary">Cố gắng lưu thông tin tìm kiếm khi thực hiện lựa chọn mục nhập thủ công để sử dụng dễ dàng hơn trong tương lai</string>
     <string name="autofill_ask_to_save_data_title">Yêu cầu được lưu dữ liệu</string>
     <string name="autofill_ask_to_save_data_summary">Yêu cầu lưu dữ liệu khi điền xong biểu mẫu</string>
-    <string name="autofill_application_id_blocklist_title">Danh sách chặn ứng dụng</string>
-    <string name="autofill_application_id_blocklist_summary">Danh sách chặn ngăn việc tự động điền ứng dụng</string>
-    <string name="autofill_web_domain_blocklist_title">Danh sách chặn tên miền web</string>
-    <string name="autofill_web_domain_blocklist_summary">Danh sách chặn ngăn việc tự động điền tên miền web</string>
+    <string name="application_id_blocklist_title">Danh sách chặn ứng dụng</string>
+    <string name="application_id_blocklist_summary">Danh sách chặn ngăn việc tự động điền ứng dụng</string>
+    <string name="web_domain_blocklist_title">Danh sách chặn tên miền web</string>
+    <string name="web_domain_blocklist_summary">Danh sách chặn ngăn việc tự động điền tên miền web</string>
     <string name="autofill_block">Chặn tính năng tự động điền</string>
     <string name="autofill_block_restart">Khởi động lại ứng dụng chứa biểu mẫu để kích hoạt tính năng chặn.</string>
     <string name="error_save_read_only">Không cho phép lưu dữ liệu đối với dữ liệu được mở ở dạng chỉ được phép đọc.</string>
@@ -741,9 +741,9 @@
     <string name="credential_provider">Nhà cung cấp thông tin</string>
     <string name="passkeys">Khóa truy cập</string>
     <string name="passkeys_explanation_summary">Thiết lập khóa truy cập để đăng nhập nhanh và bảo mật</string>
-    <string name="passkeys_privileged_apps_title">Ứng dụng có quyền hạn cao</string>
-    <string name="passkeys_privileged_apps_summary">Quản lý trình duyệt trong danh sách các ứng dụng có quyền hạn cao</string>
-    <string name="passkeys_privileged_apps_explanation">CẢNH BÁO: Một ứng dụng có quyền hạn cao đóng vai trò như một vật thể có thể ghi chép nguồn gốc của một bộ xác thực. Hãy đảm bảo rằng chúng đáng tin để tránh các rủi ro bảo mật.</string>
+    <string name="privileged_apps_title">Ứng dụng có quyền hạn cao</string>
+    <string name="privileged_apps_summary">Quản lý trình duyệt trong danh sách các ứng dụng có quyền hạn cao</string>
+    <string name="privileged_apps_explanation">CẢNH BÁO: Một ứng dụng có quyền hạn cao đóng vai trò như một vật thể có thể ghi chép nguồn gốc của một bộ xác thực. Hãy đảm bảo rằng chúng đáng tin để tránh các rủi ro bảo mật.</string>
     <string name="passkeys_privileged_apps_ask_title">Không thể nhận dạng ứng dụng</string>
     <string name="passkeys_privileged_apps_ask_message">%1$s đang cố sử dụng khóa truy cập.\n\nThêm nó vào danh sách các ứng dụng có quyền hạn cao?</string>
     <string name="passkeys_missing_signature_app_ask_title">Thiếu chữ ký</string>
