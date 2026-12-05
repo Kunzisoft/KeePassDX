@@ -439,7 +439,12 @@ class MagikeyboardService : InputMethodService(),
             }
             KEY_ENTRY -> {
                 // Filter browser and app blocked to prevent unwanted auto save
-                actionKeyEntry(_searchInfo.value?.withoutBrowserOrAppBlocked(this) ?: SearchInfo())
+                actionKeyEntry(
+                    (_searchInfo.value?.withoutBrowserOrAppBlocked(this)
+                        ?: SearchInfo()).apply {
+                        manualSelection = true
+                    }
+                )
             }
             KEY_ENTRY_ALT -> {
                 actionKeyEntry(SearchInfo())

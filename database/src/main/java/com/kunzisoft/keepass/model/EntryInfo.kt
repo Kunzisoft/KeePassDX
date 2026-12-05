@@ -286,6 +286,8 @@ open class EntryInfo : NodeInfo {
     ): Boolean {
         if (searchInfo == null || searchInfo.toString().isEmpty())
             return false
+        if (searchInfo.manualSelection)
+            return true
         return !(this.containsSearchInfo(searchInfo))
     }
 
