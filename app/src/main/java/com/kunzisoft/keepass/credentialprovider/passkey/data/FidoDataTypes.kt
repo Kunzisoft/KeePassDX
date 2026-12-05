@@ -258,10 +258,24 @@ data class AuthenticationExtensionsPRFValues(
         private const val FIRST = "first"
         private const val SECOND = "second"
 
-        fun JSONObject.getAuthenticationExtensionsPRFValues(): AuthenticationExtensionsPRFValues {
+        fun JSONObject.getAuthenticationExtensionsPRFValues(alreadyHashed: Boolean = false): AuthenticationExtensionsPRFValues {
+            fun decodeSalt(key: String): ByteArray {
+                val encoded = if (alreadyHashed) {
+                    val value = get(key)
+                    require(value is String) { "Expected a string for prehashed PRF salt: $key" }
+                    value
+                } else {
+                    getString(key)
+                }
+                // A 32-byte digest occupies 43 base64url characters, or 44 with padding.
+                require(!alreadyHashed || encoded.length in 43..44) { "Invalid prehashed PRF salt length: $key" }
+                val salt = Base64Helper.b64Decode(encoded)
+                require(!alreadyHashed || salt.size == 32) { "Invalid prehashed PRF salt length: $key" }
+                return salt
+            }
             return AuthenticationExtensionsPRFValues(
-                Base64Helper.b64Decode(getString(FIRST)),
-                if (has(SECOND) && !isNull(SECOND)) Base64Helper.b64Decode(getString(SECOND)) else null
+                decodeSalt(FIRST),
+                if (has(SECOND) && !isNull(SECOND)) decodeSalt(SECOND) else null
             )
         }
     }
@@ -269,15 +283,16 @@ data class AuthenticationExtensionsPRFValues(
 
 data class AuthenticationExtensionsPRFInputs(
     val eval: AuthenticationExtensionsPRFValues? = null,
-    val evalByCredential: Map<String, AuthenticationExtensionsPRFValues>? = null
+    val evalByCredential: Map<String, AuthenticationExtensionsPRFValues>? = null,
+    val alreadyHashed: Boolean = false
 ) {
     companion object {
         private const val EVAL = "eval"
         private const val EVAL_BY_CREDENTIAL = "evalByCredential"
 
-        fun JSONObject.getAuthenticationExtensionsPRFInputs(): AuthenticationExtensionsPRFInputs {
+        fun JSONObject.getAuthenticationExtensionsPRFInputs(alreadyHashed: Boolean = false): AuthenticationExtensionsPRFInputs {
             val eval = optJSONObject(EVAL)?.let {
-                AuthenticationExtensionsPRFValues.run { it.getAuthenticationExtensionsPRFValues() }
+                AuthenticationExtensionsPRFValues.run { it.getAuthenticationExtensionsPRFValues(alreadyHashed) }
             }
             val evalByCredentialJson = optJSONObject(EVAL_BY_CREDENTIAL)
             val evalByCredential = evalByCredentialJson?.let {
@@ -286,14 +301,14 @@ data class AuthenticationExtensionsPRFInputs(
                     if (!it.isNull(key)) {
                         it.optJSONObject(key)?.let { evalJson ->
                             map[key] = AuthenticationExtensionsPRFValues.run {
-                                evalJson.getAuthenticationExtensionsPRFValues()
+                                evalJson.getAuthenticationExtensionsPRFValues(alreadyHashed)
                             }
                         }
                     }
                 }
                 map.toMap()
             }
-            return AuthenticationExtensionsPRFInputs(eval, evalByCredential)
+            return AuthenticationExtensionsPRFInputs(eval, evalByCredential, alreadyHashed)
         }
     }
 }
@@ -308,12 +323,17 @@ data class AuthenticationExtensionsClientInputs(
             parameterName: String
         ): AuthenticationExtensionsClientInputs {
             val extensionsJson = optJSONObject(parameterName) ?: return AuthenticationExtensionsClientInputs()
-            val prfJson = extensionsJson.optJSONObject(PRF)
-            val prf = if (prfJson != null) {
-                AuthenticationExtensionsPRFInputs.run { prfJson.getAuthenticationExtensionsPRFInputs() }
-            } else if (extensionsJson.has(PRF)) {
-                AuthenticationExtensionsPRFInputs()
-            } else null
+            fun parsePrf(key: String, alreadyHashed: Boolean): AuthenticationExtensionsPRFInputs? {
+                return when (val value = extensionsJson.opt(key)) {
+                    null, JSONObject.NULL, false -> null
+                    is JSONObject -> AuthenticationExtensionsPRFInputs.run {
+                        value.getAuthenticationExtensionsPRFInputs(alreadyHashed)
+                    }
+                    else -> AuthenticationExtensionsPRFInputs(alreadyHashed = alreadyHashed)
+                }
+            }
+            val prf = parsePrf(PRF, alreadyHashed = false)
+                ?: parsePrf("prfAlreadyHashed", alreadyHashed = true)
             return AuthenticationExtensionsClientInputs(prf)
         }
     }
