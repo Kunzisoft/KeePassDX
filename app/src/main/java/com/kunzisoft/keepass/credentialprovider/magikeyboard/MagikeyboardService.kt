@@ -76,7 +76,7 @@ import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.utils.AppUtil
 import com.kunzisoft.keepass.utils.AppUtil.isElementAllowed
 import com.kunzisoft.keepass.utils.AppUtil.isSafeCall
-import com.kunzisoft.keepass.utils.AppUtil.isWebSafeCall
+import com.kunzisoft.keepass.utils.AppUtil.isSafeWebCall
 import com.kunzisoft.keepass.utils.AppUtil.withoutBrowserOrAppBlocked
 import com.kunzisoft.keepass.utils.EXTRA_PROGRESS
 import com.kunzisoft.keepass.utils.KeyboardUtil.currentDefaultKeyboard
@@ -190,11 +190,8 @@ class MagikeyboardService : InputMethodService(),
             }
         }
 
-        fun updateEntries(
-            entryIdList: List<UUID>?,
-            searchInfo: SearchInfo?
-        ) {
-            entryIdList?.let {
+        fun updateEntries() {
+            _entryUUIDList.value?.let { entryIdList ->
                 if (entryIdList.isNotEmpty()) {
                     entriesAdapter?.setEntries(
                         entryIdList.mapNotNull {
@@ -211,7 +208,7 @@ class MagikeyboardService : InputMethodService(),
                                     },
                                     title = entry.getVisualTitle(),
                                     subtitle = entry.username,
-                                    safeSource = entry.isSafetySigned(isWebSafeCall(searchInfo))
+                                    safeSource = entry.isSafetySigned(_safeWebCall.value)
                                 )
                             }
                         }
@@ -226,13 +223,18 @@ class MagikeyboardService : InputMethodService(),
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    _entryUUIDList.collect { entryIdList ->
-                        updateEntries(entryIdList, _searchInfo.value)
+                    _entryUUIDList.collect {
+                        updateEntries()
                     }
                 }
                 launch {
-                    _searchInfo.collect { searchInfo ->
-                        updateEntries(_entryUUIDList.value, searchInfo)
+                    _searchInfo.collect {
+                        updateEntries()
+                    }
+                }
+                launch {
+                    _safeWebCall.collect {
+                        updateEntries()
                     }
                 }
             }
@@ -347,6 +349,7 @@ class MagikeyboardService : InputMethodService(),
             containerPackageText?.visibility = VISIBLE
             containerShareText?.visibility = GONE
             safetyIcon?.setImageDrawable(safetyImageDrawable(isSafeCall(searchInfo), defaultBackground = false))
+            checkPrivilegedApps(this)
         } else {
             containerPackageText?.visibility = GONE
             shareBrowserText?.text = _shareBrowser.value?.let {
@@ -675,6 +678,7 @@ class MagikeyboardService : InputMethodService(),
         const val KEY_FIELDS = 530
 
         private val _searchInfo = MutableStateFlow<SearchInfo?>(null)
+        private val _safeWebCall = MutableStateFlow(false)
         private val _shareBrowser = MutableStateFlow<String?>(null)
         private val _entryUUIDList = MutableStateFlow<List<UUID>?>(null)
 
@@ -687,6 +691,10 @@ class MagikeyboardService : InputMethodService(),
         fun removeEntry(context: Context) {
             removeEntryInfo()
             context.sendBroadcast(Intent(REMOVE_ENTRY_MAGIKEYBOARD_ACTION))
+        }
+
+        fun checkPrivilegedApps(context: Context) {
+            _safeWebCall.value = context.isSafeWebCall(_searchInfo.value)
         }
 
         /**
@@ -724,11 +732,13 @@ class MagikeyboardService : InputMethodService(),
                         PreferencesUtil.applicationIdBlocklist(context)))
                     value.applicationId else null
             }
+            checkPrivilegedApps(context)
         }
 
         fun removeSearchInfo() {
             this.onlyAllowedFromMagikeyboard = false
             _searchInfo.value = null
+            _safeWebCall.value = false
         }
 
         private fun preventAutoFill() {

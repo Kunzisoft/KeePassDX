@@ -54,7 +54,7 @@ import com.kunzisoft.keepass.settings.AutofillSettingsActivity
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.utils.AppUtil.buildSearchInfo
 import com.kunzisoft.keepass.utils.AppUtil.isSafeCall
-import com.kunzisoft.keepass.utils.AppUtil.isWebSafeCall
+import com.kunzisoft.keepass.utils.AppUtil.isSafeWebCall
 import com.kunzisoft.keepass.utils.AppUtil.randomRequestCode
 import com.kunzisoft.keepass.utils.getParcelableCompat
 import com.kunzisoft.keepass.utils.getParcelableExtraCompat
@@ -462,7 +462,7 @@ object AutofillHelper {
             webDomain = parseResult.webDomain
         )
         val isGlobalSafeCall = context.isSafeCall(searchInfo)
-        val webSafe = context.isWebSafeCall(searchInfo)
+        val webSafe = context.isSafeWebCall(searchInfo)
         // Add Header
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val packageName = context.packageName

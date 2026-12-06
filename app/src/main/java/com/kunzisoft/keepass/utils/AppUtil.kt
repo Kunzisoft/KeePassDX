@@ -402,7 +402,7 @@ object AppUtil {
     /**
      * Checks if the call is safe for a Web action
      */
-    fun Context.isWebSafeCall(searchInfo: SearchInfo?): Boolean {
+    fun Context.isSafeWebCall(searchInfo: SearchInfo?): Boolean {
         return searchInfo?.webDomain != null && isSafeCall(searchInfo)
     }
 
