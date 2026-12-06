@@ -687,7 +687,7 @@
     <string name="privileged_apps_title">Aplicații privilegiate</string>
     <string name="privileged_apps_summary">Gestionează browser-ele din lista personalizată de aplicații privilegiate</string>
     <string name="privileged_apps_explanation">AVERTISMENT: O aplicație privilegiată acționează ca o poartă de acces pentru a determina originea unei autentificări. Asigură-te că este legitimă pentru a evita probleme de securitate.</string>
-    <string name="passkeys_privileged_apps_ask_title">Aplicație nerecunoscută</string>
+    <string name="privileged_apps_ask_title">Aplicație nerecunoscută</string>
     <string name="passkeys_missing_signature_app_ask_title">Lipsește semnătura</string>
     <string name="passkeys_auto_select_title">Selectare automată</string>
     <string name="passkeys_auto_select_summary">Selectare automată dacă există o singură intrare și baza de date este deschisă, doar dacă aplicația solicitantă este compatibilă</string>
@@ -703,7 +703,7 @@
     <string name="passkeys_preference_title">Setări pentru cheile de acces</string>
     <string name="passkeys_close_database_title">Închide baza de date</string>
     <string name="passkeys_close_database_summary">Închide baza de date după selectarea cheii de acces</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s încearcă să efectueze o acțiune cu cheia de acces.\n\nO adaugi în lista de aplicații privilegiate?</string>
+    <string name="privileged_apps_ask_message">%1$s încearcă să efectueze o acțiune cu cheia de acces.\n\nO adaugi în lista de aplicații privilegiate?</string>
     <string name="passkeys_missing_signature_app_ask_explanation">AVERTISMENT: Cheia de acces a fost creată de un alt client sau semnătura a fost ștearsă. Asigură-te că aplicația pe care dorești să o autentifici face parte din același serviciu și este legitimă pentru a evita problemele de securitate.\nDacă aplicația este un browser, nu adăuga semnătura acesteia la intrare, ci la lista de aplicații privilegiate din setări.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s este nerecunoscută și încearcă să se autentifice cu o cheie de acces existentă.</string>
     <string name="passkeys_missing_signature_app_ask_question">Adaugi semnătura aplicației la intrarea cheii de acces?</string>

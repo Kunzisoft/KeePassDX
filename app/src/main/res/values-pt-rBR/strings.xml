@@ -699,8 +699,8 @@
     <string name="credential_provider">Provedor de credencial</string>
     <string name="privileged_apps_summary">Gerencie navegadores na lista customizada de aplicações privilegiadas</string>
     <string name="privileged_apps_explanation">AVISO: Um aplicativo privilegiado age como portão para obter a origem de uma autenticação. Certifique sua legitimidade para evitar problemas de segurança.</string>
-    <string name="passkeys_privileged_apps_ask_title">App não reconhecido</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s tenta fazer uma ação de Passkey.\n\nAdicionar à lista de aplicativos privilegiados?</string>
+    <string name="privileged_apps_ask_title">App não reconhecido</string>
+    <string name="privileged_apps_ask_message">%1$s tenta fazer uma ação de Passkey.\n\nAdicionar à lista de aplicativos privilegiados?</string>
     <string name="passkeys_missing_signature_app_ask_title">Assinatura faltando</string>
     <string name="passkeys_missing_signature_app_ask_explanation">AVISO: A chave de acesso foi criada a partir de outro cliente ou a assinatura foi excluída. Certifique-se de que o aplicativo que você deseja autenticar faz parte do mesmo serviço e é legítimo para evitar problemas de segurança.\nSe o aplicativo for um navegador, não adicione sua assinatura à entrada, mas à lista de aplicativos privilegiados nas configurações.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s não é reconhecido e tenta autenticar com uma passkey existente.</string>

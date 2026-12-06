@@ -194,7 +194,7 @@ object AppUtil {
      * @param packageName The package name of the application.
      * @return The [AndroidPrivilegedApp], or null if an error occurs.
      */
-    private fun buildAndroidPrivilegedApp(
+    fun buildAndroidPrivilegedApp(
         packageManager: PackageManager,
         packageName: String
     ): AndroidPrivilegedApp? {

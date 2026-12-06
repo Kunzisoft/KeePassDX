@@ -699,8 +699,8 @@
     <string name="privileged_apps_title">Privilegované aplikácie</string>
     <string name="privileged_apps_summary">Spravovať prehliadače vo vlastnom zozname privilegovaných aplikácií</string>
     <string name="privileged_apps_explanation">UPOZORNENIE: Privilegovaná aplikácia slúži ako brána na zistenie pôvodu overenia. Overte si jej dôveryhodnosť, aby ste predišli bezpečnostným rizikám.</string>
-    <string name="passkeys_privileged_apps_ask_title">Aplikácia nerozpoznaná</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s sa pokúša vykonať činosť prísupového kľúča.\n\nChcete ju pridať do zoznamu privilegovaných aplikácií?</string>
+    <string name="privileged_apps_ask_title">Aplikácia nerozpoznaná</string>
+    <string name="privileged_apps_ask_message">%1$s sa pokúša vykonať činosť prísupového kľúča.\n\nChcete ju pridať do zoznamu privilegovaných aplikácií?</string>
     <string name="passkeys_missing_signature_app_ask_title">Chýbajúci podpis</string>
     <string name="passkeys_missing_signature_app_ask_explanation">UPOZORNENIE: Prístupový kľúč bol vytvorený z iného klienta alebo bol podpis odstránený. Aby ste predišli bezpečnostným problémom, uistite sa, že aplikácia, ktorú chcete overiť, patrí do tej istej služby a je legitímna.\nAk ide o prehliadač, nepridávajte jeho podpis do záznamu, ale do zoznamu privilegovaných aplikácií v nastaveniach.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s nie je rozpoznaný a pokúša sa o overenie pomocou existujúceho prístupového kľúča.</string>

@@ -726,8 +726,8 @@
     <string name="credential_provider_service_name">KeePassDX 凭据提供程序</string>
     <string name="credential_provider_service_subtitle">通行密钥、自动填充凭据提供程序</string>
     <string name="privileged_apps_summary">管理自定义特权应用列表中的浏览器</string>
-    <string name="passkeys_privileged_apps_ask_title">应用未被识别</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s 尝试执行通行密钥操作。\n\n是否将其添加到特权应用列表？</string>
+    <string name="privileged_apps_ask_title">应用未被识别</string>
+    <string name="privileged_apps_ask_message">%1$s 尝试执行凭据操作。\n\n是否将其添加到特权应用列表？</string>
     <string name="privileged_apps_explanation">警告：特权应用充当检索身份验证来源的网关。请确保其合法性以避免安全问题。</string>
     <string name="passkeys_auto_select_summary">仅当请求的应用兼容时，如果只有一个条目且数据库打开，则自动选择</string>
     <string name="passkeys_backup_eligibility_summary">在创建时确定是否允许备份公钥凭据来源</string>

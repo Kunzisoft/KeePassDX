@@ -47,6 +47,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.appcompat.view.menu.ActionMenuItemView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.ActionMenuView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
@@ -61,6 +62,7 @@ import androidx.core.view.updatePaddingRelative
 import com.google.android.material.appbar.CollapsingToolbarLayout
 import com.google.android.material.snackbar.Snackbar
 import com.kunzisoft.keepass.R
+import com.kunzisoft.keepass.credentialprovider.passkey.data.AndroidPrivilegedApp
 import com.kunzisoft.keepass.database.exception.LocalizedException
 import com.kunzisoft.keepass.database.helper.getLocalizedMessage
 import com.kunzisoft.keepass.settings.PreferencesUtil
@@ -486,4 +488,39 @@ fun View.applyWindowInsets(positions: EnumSet<WindowInsetPosition>) {
 enum class WindowInsetPosition {
     TOP_MARGINS, BOTTOM_MARGINS, START_MARGINS, END_MARGINS,
     TOP_PADDING, BOTTOM_PADDING, START_PADDING, END_PADDING,
+}
+
+/**
+ * Display a dialog that asks the user to add an app to the list of privileged apps.
+ */
+fun Activity.showAppPrivilegedDialog(
+    temptingApp: AndroidPrivilegedApp,
+    onAccept: () -> Unit,
+    onCancel: () -> Unit
+) {
+    AlertDialog.Builder(this).apply {
+        setTitle(getString(R.string.privileged_apps_ask_title))
+        setMessage(
+            StringBuilder()
+                .append(
+                    getString(
+                        R.string.privileged_apps_ask_message,
+                        temptingApp.toString()
+                    )
+                )
+                .append("\n\n")
+                .append(getString(R.string.privileged_apps_explanation))
+                .toString()
+        )
+        setPositiveButton(android.R.string.ok) { _, _ ->
+            onAccept()
+        }
+        setNegativeButton(android.R.string.cancel) { _, _ ->
+            onCancel()
+        }
+        setOnCancelListener {
+            onCancel()
+        }
+        show()
+    }
 }

@@ -666,8 +666,8 @@
     <string name="privileged_apps_title">Прывілейныя праграмы</string>
     <string name="privileged_apps_summary">Кіраваць браўзерамі ва ўласным спісе прывілейных праграм</string>
     <string name="privileged_apps_explanation">ПАПЯРЭДЖАННЕ: Прывілеяваная праграма дзейнічае як шлюз для атрымання інфармацыі пра паходжанне аўтэнтыфікацыі. Пераканайцеся ў яе легітымнасці, каб пазбегнуць праблем з бяспекай.</string>
-    <string name="passkeys_privileged_apps_ask_title">Праграма не распазнаная</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s спрабуе выканаць дзеянне з ключом доступу.\n\nДадаць гэта да спісу прывілеяваных праграм?</string>
+    <string name="privileged_apps_ask_title">Праграма не распазнаная</string>
+    <string name="privileged_apps_ask_message">%1$s спрабуе выканаць дзеянне з ключом доступу.\n\nДадаць гэта да спісу прывілеяваных праграм?</string>
     <string name="passkeys_missing_signature_app_ask_title">Адсутнічае подпіс</string>
     <string name="passkeys_missing_signature_app_ask_explanation">ПАПЯРЭДЖАННЕ: Ключ доступу быў створаны ў іншым кліенце альбо подпіс быў выдалены. Пераканайцеся, што праграма, якую вы хочаце аўтэнтыфікаваць, з\'яўляецца часткай той жа службы і легітымная, каб пазбегнуць праблем з бяспекай.\nКалі гэта праграма з\'яўляецца браўзерам, дадавайце яе подпіс не да запісу, а да спісу прывілеяваных праграм у наладах.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s не распазнанае і спрабуе аўтэтыфікавацца з дапамогай наяўнага ключа доступа.</string>

@@ -654,7 +654,7 @@
     <string name="error_otp_secret_length">Salavõti peab olema vähemalt %1$d tähemärki pikk.</string>
     <string name="entry_application_id">Rakenduse tunnus</string>
     <string name="passkeys_close_database_title">Sulge andmebaas</string>
-    <string name="passkeys_privileged_apps_ask_title">Rakendust ei õnnestu tuvastada</string>
+    <string name="privileged_apps_ask_title">Rakendust ei õnnestu tuvastada</string>
     <string name="warning_overwrite_data_title">Kas soovid olemasolevad andmed üle kirjutada?</string>
     <string name="warning_overwrite_data_description">Selle toiminguga asendad kirje olemasolevad andmed, aga kui ajaloo logimine on kasutusel, siis saad vanu kirjeid ka hiljem näha.</string>
     <string name="credential_provider">kasutajanime/salasõna automaattäite teenus</string>
@@ -665,7 +665,7 @@
     <string name="privileged_apps_title">Eesõigustega rakendused</string>
     <string name="privileged_apps_summary">Halda brausereid sinu loodud eesõigustega rakenduste loendis</string>
     <string name="privileged_apps_explanation">HOIATUS: Eesõigustega rakendus toimib lüüsina autentimise algallikaga suhtlemisel. Turvaprobleemide vältimiseks palun taga, et kasutad õiget rakendust.</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s kaset pääsuvõtmega autentimiseks.\n\nKas lisame ta eesõigustega rakenduste loendisse?</string>
+    <string name="privileged_apps_ask_message">%1$s kaset pääsuvõtmega autentimiseks.\n\nKas lisame ta eesõigustega rakenduste loendisse?</string>
     <string name="passkeys_missing_signature_app_ask_title">Allkiri on puudu</string>
     <string name="passkeys_missing_signature_app_ask_explanation">HOIATUS: See pääsuluba on loodud teise kliendi poolt või on allkiri kustutatud. Turvaprobleemide vältimiseks palun kontrolli, et rakendus, mida soovid autentida on osa samast teenusest ning legitiimne.\n\nKui rakendus on veebibrauser, siis ära lisa allkirja kirje juurde vaid seadistustes leiduva eesõigustega rakenduste loendisse.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s on antud kontekstis tundmatu ja mittetunnustatud ning ta proovib autentimist olemasoleva pääsuvõtmega.</string>

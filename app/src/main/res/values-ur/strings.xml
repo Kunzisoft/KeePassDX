@@ -132,8 +132,8 @@
     <string name="privileged_apps_title">مراعات یافتہ ایپس</string>
     <string name="privileged_apps_summary">مراعات یافتہ ایپس کی حسب ضرورت فہرست میں براؤزرز کا انتظام کریں</string>
     <string name="privileged_apps_explanation">انتباہ: ایک مراعات یافتہ ایپ تصدیق کے ماخذ کو حاصل کرنے کے لیے گیٹ وے کے طور پر کام کرتی ہے۔ سیکیورٹی مسائل سے بچنے کے لیے اس کی قانونی حیثیت کو یقینی بنائیں۔</string>
-    <string name="passkeys_privileged_apps_ask_title">ایپ کی شناخت نہیں ہوئی</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s پاس کی کی کارروائی انجام دینے کی کوشش کر رہی ہے۔\n\nکیا اسے مراعات یافتہ ایپس کی فہرست میں شامل کیا جائے؟</string>
+    <string name="privileged_apps_ask_title">ایپ کی شناخت نہیں ہوئی</string>
+    <string name="privileged_apps_ask_message">%1$s پاس کی کی کارروائی انجام دینے کی کوشش کر رہی ہے۔\n\nکیا اسے مراعات یافتہ ایپس کی فہرست میں شامل کیا جائے؟</string>
     <string name="passkeys_missing_signature_app_ask_title">دستخط غائب ہیں</string>
     <string name="passkeys_missing_signature_app_ask_explanation">انتباہ: پاس کی کسی دوسرے کلائنٹ سے بنائی گئی تھی یا دستخط حذف کر دیے گئے ہیں۔ سیکیورٹی مسائل سے بچنے کے لیے یقینی بنائیں کہ جس ایپ کی آپ تصدیق کرنا چاہتے ہیں وہ اسی سروس کا حصہ ہے اور جائز ہے۔\nاگر ایپ براؤزر ہے، تو اس کے دستخط اندراج میں شامل نہ کریں، بلکہ ترتیبات میں مراعات یافتہ ایپس کی فہرست میں شامل کریں۔</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s غیر شناخت شدہ ہے اور موجودہ پاس کی کے ساتھ تصدیق کرنے کی کوشش کر رہی ہے۔</string>

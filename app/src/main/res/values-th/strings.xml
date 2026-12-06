@@ -664,8 +664,8 @@
     <string name="privileged_apps_title">เเอปที่มีสิทธิ์พิเศษ</string>
     <string name="privileged_apps_summary">จัดการเบราว์เซอร์ในรายการแอปที่มีสิทธิ์พิเศษที่กำหนดเอง</string>
     <string name="privileged_apps_explanation">คำเตือน: แอปพลิเคชันที่มีสิทธิ์พิเศษทำหน้าที่เป็นช่องทางในการดึงข้อมูลแหล่งที่มาของการตรวจสอบสิทธิ์ โปรดตรวจสอบความถูกต้องของแอปพลิเคชันดังกล่าวเพื่อหลีกเลี่ยงปัญหาด้านความปลอดภัย</string>
-    <string name="passkeys_privileged_apps_ask_title">ไม่รู้จักแอป</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s พยายามดำเนินการกับพาสคีย์\n\nเพิ่มลงในรายการแอปที่มีสิทธิ์พิเศษหรือไม่?</string>
+    <string name="privileged_apps_ask_title">ไม่รู้จักแอป</string>
+    <string name="privileged_apps_ask_message">%1$s พยายามดำเนินการกับพาสคีย์\n\nเพิ่มลงในรายการแอปที่มีสิทธิ์พิเศษหรือไม่?</string>
     <string name="passkeys_missing_signature_app_ask_title">ลายเซ็นไม่ถูกต้อง</string>
     <string name="passkeys_missing_signature_app_ask_explanation">คำเตือน: พาสคีย์ถูกสร้างขึ้นจากผู้ใช้อื่น หรือลายเซ็นถูกลบไปแล้ว โปรดตรวจสอบให้แน่ใจว่าแอปที่คุณต้องการตรวจสอบสิทธิ์เป็นส่วนหนึ่งของบริการเดียวกันและถูกต้องตามกฎเกฑณ์เพื่อหลีกเลี่ยงปัญหาด้านความปลอดภัย\nหากแอปเป็นเบราว์เซอร์ อย่าเพิ่มลายเซ็นของเบราว์เซอร์ลงในรายการ แต่ให้เพิ่มลงในรายการแอปที่มีสิทธิ์พิเศษในการตั้งค่าแทน</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s ไม่พบที่ถูกต้อง ระบบจะพยายามยืนยันตัวตนด้วยพาสคีย์ที่มีอยู่แล้ว</string>

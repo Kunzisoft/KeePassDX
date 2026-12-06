@@ -686,8 +686,8 @@
     <string name="privileged_apps_title">Aplicações privilegiadas</string>
     <string name="privileged_apps_summary">Gerir navegadores na lista personalizada de aplicações privilegiadas</string>
     <string name="privileged_apps_explanation">AVISO: Uma aplicação privilegiada funciona como uma porta de entrada para recuperar a origem de uma autenticação. Certifique-se da sua legitimidade para evitar problemas de segurança.</string>
-    <string name="passkeys_privileged_apps_ask_title">Aplicação não reconhecida</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s tenta executar uma acção da passkey.\n\nAdicioná-la à lista de aplicações privilegiadas?</string>
+    <string name="privileged_apps_ask_title">Aplicação não reconhecida</string>
+    <string name="privileged_apps_ask_message">%1$s tenta executar uma acção da passkey.\n\nAdicioná-la à lista de aplicações privilegiadas?</string>
     <string name="passkeys_missing_signature_app_ask_title">Assinatura em falta</string>
     <string name="passkeys_missing_signature_app_ask_explanation">AVISO: A passkey foi criada a partir de outro cliente ou a assinatura foi apagada. Certifique-se de que a aplicação que pretende autenticar faz parte do mesmo serviço e é legítima para evitar problemas de segurança.\nSe a aplicação for um navegador, não adicione a sua assinatura à entrada, mas sim à lista de aplicações privilegiadas nas definições.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s não é reconhecido e tenta autenticar com uma passkey existente.</string>

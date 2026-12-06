@@ -681,8 +681,8 @@
     <string name="privileged_apps_title">التطبيقات ذات الامتيازات</string>
     <string name="privileged_apps_summary">إدارة المتصفحات في القائمة المخصصة للتطبيقات ذات الامتيازات</string>
     <string name="privileged_apps_explanation">تحذير: يعمل تطبيق ذو صلاحيات مميزة كبوابة لاسترداد مصدر المصادقة. تأكد من شرعيته لتجنب المشاكل الأمنية.</string>
-    <string name="passkeys_privileged_apps_ask_title">التطبيق غير معروف</string>
-    <string name="passkeys_privileged_apps_ask_message">يحاول %1$s تنفيذ إجراء مفتاح المرور.\n\nهل تريد إضافته إلى قائمة التطبيقات ذات الامتيازات؟</string>
+    <string name="privileged_apps_ask_title">التطبيق غير معروف</string>
+    <string name="privileged_apps_ask_message">يحاول %1$s تنفيذ إجراء بيانات الاعتماد.\n\nهل تريد إضافته إلى قائمة التطبيقات ذات الامتيازات؟</string>
     <string name="passkeys_missing_signature_app_ask_title">التوقيع مفقود</string>
     <string name="passkeys_missing_signature_app_ask_explanation">تحذير: تم إنشاء مفتاح المرور من عميل آخر أو تم حذف التوقيع. تأكد من أن التطبيق الذي تريد المصادقة عليه جزء من نفس الخدمة وأنه تطبيق شرعي لتجنب المشاكل الأمنية.\nإذا كان التطبيق متصفحًا، فلا تضف توقيعه إلى الإدخال، بل أضفه إلى قائمة التطبيقات المصرح لها في الإعدادات.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s غير معروف ويحاول الاستيثاق باستخدام مفتاح مرور موجود.</string>

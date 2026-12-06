@@ -62,6 +62,7 @@ import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.buildIcon
 import com.kunzisoft.keepass.credentialprovider.TypeMode
 import com.kunzisoft.keepass.credentialprovider.activity.EntrySelectionLauncherActivity
 import com.kunzisoft.keepass.credentialprovider.autofill.isCredentialProviderActivated
+import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowLists
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.DatabaseTaskProvider
 import com.kunzisoft.keepass.database.element.Field
@@ -519,6 +520,12 @@ class MagikeyboardService : InputMethodService(),
         // Prevent auto entries filling to correctly get manual entry selection
         // when entries already populated
         preventAutoFill()
+        try {
+            PrivilegedAllowLists.checkPrivilegedBrowser(searchInfo, this)
+        } catch (_: PrivilegedAllowLists.PrivilegedException) {
+            launchEntrySelection(searchInfo)
+            return
+        }
         SearchHelper.checkAutoSearchInfo(
             context = this,
             database = mDatabase,

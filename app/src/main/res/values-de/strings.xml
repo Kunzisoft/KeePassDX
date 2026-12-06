@@ -704,7 +704,7 @@
     <string name="passkeys_auto_select_title">Automatische Auswahl</string>
     <string name="passkeys_backup_eligibility_title">Backup-Erlaubnis</string>
     <string name="passkeys_backup_state_title">Backup-Status</string>
-    <string name="passkeys_privileged_apps_ask_title">App nicht erkannt</string>
+    <string name="privileged_apps_ask_title">App nicht erkannt</string>
     <string name="passkey">Passkey</string>
     <string name="passkey_selection_username">Kein Passkey gefunden</string>
     <string name="passkey_creation_description">Passkey in neuem Eintrag speichern</string>
@@ -719,7 +719,7 @@
     <string name="passkeys_explanation_summary">Passkeys für eine schnelle und sichere Anmeldung ohne Passwort konfigurieren</string>
     <string name="privileged_apps_summary">Browser in der benutzerdefinierten Liste privilegierter Apps verwalten</string>
     <string name="privileged_apps_explanation">WARNUNG: Eine privilegierte App fungiert als Gateway, um die Herkunft einer Authentifizierung abzurufen. Zur Vermeidung von Sicherheitsproblemen ist ihre Legitimität sicherzustellen.</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s versucht, eine Passkey-Aktion auszuführen.\n\nZur Liste der privilegierten Apps hinzufügen?</string>
+    <string name="privileged_apps_ask_message">%1$s versucht, eine Anmeldeinformations-Aktion auszuführen.\n\nZur Liste der privilegierten Apps hinzufügen?</string>
     <string name="passkeys_missing_signature_app_ask_explanation">WARNUNG: Der Passkey wurde von einem anderen Client erstellt oder die Signatur wurde gelöscht. Um Sicherheitsrisiken zu vermeiden, sollte die zu authentifizierende App zum selben Dienst gehören und legitimiert sein.\nWenn es sich bei der App um einen Browser handelt, dann die Signatur nicht zum Eintrag, sondern zur Liste der privilegierten Apps in den Einstellungen hinzufügen.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s wird nicht erkannt und versucht, sich mit einem vorhandenen Passkey zu authentifizieren.</string>
     <string name="passkeys_missing_signature_app_ask_question">App-Signatur zum Passkey-Eintrag hinzufügen?</string>

@@ -685,8 +685,8 @@
     <string name="privileged_apps_title">Aplikasi tepercaya</string>
     <string name="privileged_apps_summary">Kelola peramban dalam daftar kustom aplikasi tepercaya</string>
     <string name="privileged_apps_explanation">PERINGATAN: Aplikasi tepercaya bertindak sebagai gerbang untuk mengambil asal autentikasi. Pastikan keabsahannya untuk menghindari masalah keamanan.</string>
-    <string name="passkeys_privileged_apps_ask_title">Aplikasi tidak dikenali</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s mencoba melakukan tindakan Passkey.\\\n\\\nTambahkan ke daftar aplikasi tepercaya?</string>
+    <string name="privileged_apps_ask_title">Aplikasi tidak dikenali</string>
+    <string name="privileged_apps_ask_message">%1$s mencoba melakukan tindakan Passkey.\\\n\\\nTambahkan ke daftar aplikasi tepercaya?</string>
     <string name="passkeys_missing_signature_app_ask_title">Tanda tangan tidak ada</string>
     <string name="passkeys_missing_signature_app_ask_explanation">PERINGATAN: Passkey dibuat dari klien lain atau tanda tangan telah dihapus. Pastikan aplikasi yang ingin Anda autentikasi adalah bagian dari layanan yang sama dan sah untuk menghindari masalah keamanan.\\\nJika aplikasi adalah peramban, jangan tambahkan tanda tangannya ke entri, tetapi ke daftar aplikasi tepercaya di pengaturan.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s tidak dikenali dan mencoba melakukan autentikasi dengan passkey yang sudah ada.</string>

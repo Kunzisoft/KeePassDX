@@ -705,8 +705,8 @@
     <string name="privileged_apps_title">Applications privilégiées</string>
     <string name="privileged_apps_summary">Gérer les navigateurs dans la liste personnalisée des applications privilégiées</string>
     <string name="privileged_apps_explanation">AVERTISSEMENT : une application privilégiée sert de passerelle pour récupérer l\'origine d\'une authentification. Assurez-vous de sa légitimité afin d\'éviter tout problème de sécurité.</string>
-    <string name="passkeys_privileged_apps_ask_title">Application non reconnue</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s tente d\'effectuer une action Passkey.\n\nL\'ajouter à la liste des applications privilégiées ?</string>
+    <string name="privileged_apps_ask_title">Application non reconnue</string>
+    <string name="privileged_apps_ask_message">%1$s tente d\'effectuer une action d\'identifiant.\n\nL\'ajouter à la liste des applications privilégiées ?</string>
     <string name="passkeys_missing_signature_app_ask_title">Signature manquante</string>
     <string name="passkeys_missing_signature_app_ask_explanation">AVERTISSEMENT : la clé d\'accès a été créée à partir d\'un autre client ou la signature a été supprimée. Assurez-vous que l\'application que vous souhaitez authentifier fait partie du même service et qu\'elle est légitime afin d\'éviter tout problème de sécurité.\nSi l\'application est un navigateur, n\'ajoutez pas sa signature à l\'entrée, mais à la liste des applications privilégiées dans les paramètres.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s n\'est pas reconnu et tente de s\'authentifier avec une clé d\'accès existante.</string>

@@ -697,8 +697,8 @@
     <string name="privileged_apps_title">特権アプリ</string>
     <string name="privileged_apps_summary">特権アプリのカスタム一覧でブラウザを管理</string>
     <string name="privileged_apps_explanation">警告: 特権アプリは認証起源を取得するためのゲートウェイとして機能します。セキュリティ上の問題回避の為に正当性を確認下さい。</string>
-    <string name="passkeys_privileged_apps_ask_title">アプリが認識されません</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s がパスキー操作を行おうとしています。\n\n特権アプリ一覧に追加しますか？</string>
+    <string name="privileged_apps_ask_title">アプリが認識されません</string>
+    <string name="privileged_apps_ask_message">%1$s が資格情報操作を行おうとしています。\n\n特権アプリ一覧に追加しますか？</string>
     <string name="passkeys_missing_signature_app_ask_title">署名がありません</string>
     <string name="passkeys_missing_signature_app_ask_explanation">警告: パスキーは別なクライアントから作成されたか署名が削除されています。セキュリティ上の問題を避ける為に認証対象のアプリが同一サービスに属した正しいものかを確認してください。\nアプリがブラウザなら、当該署名をエントリへ追加せずに、設定内の特権アプリ一覧へ追加してください。</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s が認識されなかったので既存のパスキーを使い認証を試みています。</string>

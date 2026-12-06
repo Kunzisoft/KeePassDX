@@ -657,8 +657,8 @@
     <string name="privileged_apps_title">Aplikacione të privilegjuar</string>
     <string name="privileged_apps_summary">Administroni shfletues te lista vetjake e aplikacioneve të privilegjuar</string>
     <string name="privileged_apps_explanation">KUJDES: Një aplikacion i privilegjuar është një portë për të marrë origjinën e një mirëfilltësimi. Sigurohuni për legjitimitetin e tij, që të shmangni probleme sigurie.</string>
-    <string name="passkeys_privileged_apps_ask_title">Aplikacion që s’njihet</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s rreket të kryejë një veprim kyçkalimi.\n\nTë shtohet te lista e aplikacioneve të privilegjuara?</string>
+    <string name="privileged_apps_ask_title">Aplikacion që s’njihet</string>
+    <string name="privileged_apps_ask_message">%1$s rreket të kryejë një veprim kyçkalimi.\n\nTë shtohet te lista e aplikacioneve të privilegjuara?</string>
     <string name="passkeys_missing_signature_app_ask_title">Mungon nënshkrim</string>
     <string name="passkeys_missing_signature_app_ask_explanation">KUJDES: Kyçkalimi qe krijuar nga një tjetër klient, ose nënshkrimi qe fshirë. Që të shmangni probleme sigurie, sigurohuni se aplikacioni për të cilin doni të bëhet mirëfilltësimi është pjesë e të njëjtit shërbim dhe se është i ligjshëm.\nNëse aplikacioni është një shfletues, mos shtoni te zëri nënshkrimin e tij, por te lista e aplikacioneve të privilegjuara, te rregullimet.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s është i panjohur dhe rreket të bëjë mirëfilltësimin me një kyçkalim ekzistues.</string>

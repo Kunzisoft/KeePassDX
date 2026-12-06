@@ -705,8 +705,8 @@
     <string name="privileged_apps_title">Привилегированные приложения</string>
     <string name="privileged_apps_summary">Управление пользовательским списком привилегированных приложений</string>
     <string name="privileged_apps_explanation">ВНИМАНИЕ: привилегированное приложение действует как шлюз для получения информации о происхождении аутентификации. Убедитесь в его легитимности, чтобы избежать проблем с безопасностью.</string>
-    <string name="passkeys_privileged_apps_ask_title">Приложение не распознано</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s пытается взаимодействовать с ключом доступа.\n\nДобавить его в список привилегированных приложений?</string>
+    <string name="privileged_apps_ask_title">Приложение не распознано</string>
+    <string name="privileged_apps_ask_message">%1$s пытается взаимодействовать с ключом доступа.\n\nДобавить его в список привилегированных приложений?</string>
     <string name="passkeys_missing_signature_app_ask_title">Отсутствует подпись</string>
     <string name="passkeys_missing_signature_app_ask_explanation">ВНИМАНИЕ: ключ доступа был создан в другом клиенте или подпись была удалена. Убедитесь, что приложение, которое вы хотите аутентифицировать, является частью той же службы и является легитимным, чтобы избежать проблем с безопасностью.\nЕсли приложение является браузером, добавьте его в список привилегированных приложений в настройках, но не добавляйте его подпись к записи ключа доступа.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s не распознано и пытается пройти аутентификацию с помощью существующего ключа доступа.</string>

@@ -37,6 +37,7 @@ import com.kunzisoft.keepass.credentialprovider.viewmodel.CredentialLauncherView
 import com.kunzisoft.keepass.credentialprovider.viewmodel.EntrySelectionViewModel
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.model.SearchInfo
+import com.kunzisoft.keepass.view.showAppPrivilegedDialog
 import com.kunzisoft.keepass.view.toastError
 import kotlinx.coroutines.launch
 
@@ -89,6 +90,22 @@ class EntrySelectionLauncherActivity : DatabaseModeActivity() {
                             searchInfo = uiState.searchInfo
                         )
                         finish()
+                    }
+                    is EntrySelectionViewModel.UIState.ShowAppPrivilegedDialog -> {
+                        showAppPrivilegedDialog(
+                            temptingApp = uiState.temptingApp,
+                            onAccept = {
+                                entrySelectionViewModel.saveCustomPrivilegedApp(
+                                    intent = intent,
+                                    specialMode = mSpecialMode,
+                                    database = mDatabase,
+                                    temptingApp = uiState.temptingApp
+                                )
+                            },
+                            onCancel = {
+                                entrySelectionViewModel.cancelResult()
+                            }
+                        )
                     }
                 }
             }

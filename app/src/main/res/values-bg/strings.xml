@@ -683,8 +683,8 @@
     <string name="privileged_apps_explanation">ВНИМАНИЕ: Приложенията с допълнителни права играят ролята на шлюз, от който се получава произхода на удостоверяването. За да избегнете проблеми със сигурността се уверете в неговата автентичност.</string>
     <string name="privileged_apps_title">Приложения с допълнителни права</string>
     <string name="privileged_apps_summary">Управление на мрежови четци в потребителския списък на приложения с допълнителни права</string>
-    <string name="passkeys_privileged_apps_ask_title">Неразпознато приложение</string>
-    <string name="passkeys_privileged_apps_ask_message">Приложението „%1$s“ опитва да извърши действия с ключ за достъп .\n\nДа бъде ли добавено в списъка на приложения с допълнителни права?</string>
+    <string name="privileged_apps_ask_title">Неразпознато приложение</string>
+    <string name="privileged_apps_ask_message">Приложението „%1$s“ опитва да извърши действия с ключ за достъп .\n\nДа бъде ли добавено в списъка на приложения с допълнителни права?</string>
     <string name="passkeys_missing_signature_app_ask_title">Липсващ подпис</string>
     <string name="passkeys_missing_signature_app_ask_message">Приложението „%1$s“ не е разпознато, но се опитва да извърши удостоверяване с ключ за достъп.</string>
     <string name="passkeys_missing_signature_app_ask_question">Добавяне на подпис към запис на ключ за достъп?</string>

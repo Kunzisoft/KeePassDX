@@ -683,7 +683,7 @@
     <string name="passkeys_preference_title">Passkey 設定</string>
     <string name="passkeys_close_database_title">關閉資料庫</string>
     <string name="passkeys_close_database_summary">選擇密碼後關閉資料庫</string>
-    <string name="passkeys_privileged_apps_ask_title">應用無法識別</string>
+    <string name="privileged_apps_ask_title">應用無法識別</string>
     <string name="passkeys_missing_signature_app_ask_title">簽名缺失</string>
     <string name="passkeys_auto_select_title">自動選擇</string>
     <string name="passkeys_auto_select_summary">如果只有一個條目且資料庫已打開，並且請求的應用程式相容，則自動選擇</string>
@@ -702,7 +702,7 @@
     <string name="privileged_apps_title">特權應用</string>
     <string name="privileged_apps_summary">管理自訂特權應用程式清單中的瀏覽器</string>
     <string name="privileged_apps_explanation">警告：特權應用充當檢索身份驗證來源的閘道。請確保其合法性以避免安全問題。</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s 嘗試執行通行密鑰操作。\n\n是否將其添加到特權應用列表？</string>
+    <string name="privileged_apps_ask_message">%1$s 嘗試執行通行密鑰操作。\n\n是否將其添加到特權應用列表？</string>
     <string name="passkeys_missing_signature_app_ask_explanation">警告：通行密鑰是從其他客戶端創建的，或者簽名已被刪除。請確保您要驗證的應用屬於同一服務並且合法，以避免安全問題。\n如果應用是瀏覽器，請勿將其簽名添加到條目中，而是添加到設定中的特權應用列表中。</string>
     <string name="passkeys_missing_signature_app_ask_question">是否將應用簽名添加到通行金鑰條目？</string>
     <string name="passkeys_backup_eligibility_title">備份資格</string>

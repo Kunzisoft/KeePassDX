@@ -680,7 +680,7 @@
     <string name="privileged_apps_title">Aplicacións con privilexios</string>
     <string name="privileged_apps_summary">Xestionar os navegadores na lista personalizada de aplicacións privilexiadas</string>
     <string name="privileged_apps_explanation">AVISO: Unha aplicación con privilexios actúa como pasarela para obter a orixe dunha autenticación. Asegúrese da súa lexitimidade para evitar problemas de seguridade.</string>
-    <string name="passkeys_privileged_apps_ask_title">App non recoñecida</string>
+    <string name="privileged_apps_ask_title">App non recoñecida</string>
     <string name="passkeys_missing_signature_app_ask_title">Falta a sinatura</string>
     <string name="passkeys_missing_signature_app_ask_explanation">AVISO: A clave de acceso creouse desde outro cliente ou a sinatura foi eliminada. Asegúrate de que a app coa que queres autenticarte forma parte do mesmo servizo e é lexítima para evitar problemas de seguridade.  \nSe a app é un navegador, non engadas a súa sinatura á entrada, senón á lista de aplicacións privilexiadas na configuración.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s non se recoñece e intenta autenticarse cunha chave de acceso existente.</string>
@@ -750,7 +750,7 @@
     <string name="keyboard_auto_switch_title">Cambio automático de Magickeyboard</string>
     <string name="education_validate_entry_summary">Lembra validar a entrada e gardar a base de datos.\n\nSe se activa un bloqueo automático e esqueces que estabas a facer unha modificación, corres o risco de perder os teus datos.</string>
     <string name="menu_database_settings_summary">Metadatos, papeleira, modelos, historial</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s tenta realizar unha acción de chave de acceso. \n \nEngadilo á lista de aplicacións con privilexios?</string>
+    <string name="privileged_apps_ask_message">%1$s tenta realizar unha acción de chave de acceso. \n \nEngadilo á lista de aplicacións con privilexios?</string>
     <string name="benchmarking">Avaliando o rendemento…</string>
     <string name="education_user_verification_summary">Cambia o modo de verificación de usuario para a sesión.\n\n\"Verificación de usuario activada\" verifica as accións sobre campos protexidos e configuracións da base de datos.\n\"Verificación de usuario desactivada\" permíteche modificar calquera dato da base de datos sen verificación.</string>
 </resources>

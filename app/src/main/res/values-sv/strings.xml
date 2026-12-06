@@ -589,8 +589,8 @@
     <string name="privileged_apps_title">Privilegierade appar</string>
     <string name="privileged_apps_summary">Hantera webbläsare i den anpassade listan över privilegierade appar</string>
     <string name="privileged_apps_explanation">VARNING: En privilegierad app fungerar som mellanhand för att fastställa varifrån en autentiseringsbegäran kommer. Kontrollera att appen är legitim för att undvika säkerhetsproblem.</string>
-    <string name="passkeys_privileged_apps_ask_title">Appen känns inte igen</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s försöker utföra en åtgärd med en lösenordsnyckel.\n\nLägg till appen i listan över privilegierade appar?</string>
+    <string name="privileged_apps_ask_title">Appen känns inte igen</string>
+    <string name="privileged_apps_ask_message">%1$s försöker utföra en åtgärd med en lösenordsnyckel.\n\nLägg till appen i listan över privilegierade appar?</string>
     <string name="passkeys_missing_signature_app_ask_title">Signatur saknas</string>
     <string name="passkeys_missing_signature_app_ask_explanation">VARNING: Lösenordsnyckeln skapades i en annan klient eller så har signaturen tagits bort. Kontrollera att appen som begär autentisering tillhör samma tjänst och är legitim för att undvika säkerhetsproblem.\nOm appen är en webbläsare ska du inte lägga till dess signatur i posten, utan i listan över privilegierade appar i inställningarna.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s känns inte igen och försöker autentisera med en befintlig lösenordsnyckel.</string>

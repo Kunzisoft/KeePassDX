@@ -686,8 +686,8 @@
     <string name="privileged_apps_title">Довірені застосунки</string>
     <string name="privileged_apps_summary">Керувати браузерами у власному списку довірених застосунків</string>
     <string name="privileged_apps_explanation">ПОПЕРЕДЖЕННЯ: довірений застосунок слугує посередником для отримання джерела автентифікації. Переконайтеся в його справжності, щоб уникнути проблем із безпекою.</string>
-    <string name="passkeys_privileged_apps_ask_title">Застосунок не розпізнано</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s намагається виконати дію з ключем доступу.\n\nДодати його до списку довірених застосунків?</string>
+    <string name="privileged_apps_ask_title">Застосунок не розпізнано</string>
+    <string name="privileged_apps_ask_message">%1$s намагається виконати дію з ключем доступу.\n\nДодати його до списку довірених застосунків?</string>
     <string name="passkeys_missing_signature_app_ask_title">Підпис відсутній</string>
     <string name="passkeys_missing_signature_app_ask_explanation">ПОПЕРЕДЖЕННЯ: ключ доступу створено в іншому клієнті або підпис було видалено. Переконайтеся, що застосунок, у якому ви хочете автентифікуватися, належить до тієї самої служби й є справжнім, щоб уникнути проблем із безпекою.\nЯкщо це браузер, не додавайте його підпис до запису — додайте його до списку довірених застосунків у налаштуваннях.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s не розпізнано й він намагається автентифікуватися за допомогою наявного ключа доступу.</string>

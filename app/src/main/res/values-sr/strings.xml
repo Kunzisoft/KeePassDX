@@ -414,7 +414,7 @@
     <string name="passkeys_close_database_title">Затвори базу података</string>
     <string name="passkeys_close_database_summary">Затвори базу података након одабира приступног кључа</string>
     <string name="privileged_apps_title">Привилеговане апликације</string>
-    <string name="passkeys_privileged_apps_ask_title">Апликација није препозната</string>
+    <string name="privileged_apps_ask_title">Апликација није препозната</string>
     <string name="passkeys_missing_signature_app_ask_title">Недостаје потпис</string>
     <string name="passkeys_missing_signature_app_ask_question">Додај потпис апликације у унос за приступни кључ?</string>
     <string name="passkeys_auto_select_title">Аутоматски одабир</string>

@@ -692,8 +692,8 @@
     <string name="privileged_apps_summary">Administrar navegadores en la lista personalizada de aplicaciones privilegiadas</string>
     <string name="privileged_apps_explanation">ADVERTENCIA: Una aplicación privilegiada actúa como puerta de enlace para recuperar el origen de una autenticación. Asegúrese de su legitimidad para evitar problemas de seguridad.</string>
     <string name="privileged_apps_title">Aplicaciones privilegiadas</string>
-    <string name="passkeys_privileged_apps_ask_title">Aplicación no reconocida</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s intenta realizar una acción de claves de acceso.\n\n¿Añadirlo a la lista de aplicaciones con privilegios?</string>
+    <string name="privileged_apps_ask_title">Aplicación no reconocida</string>
+    <string name="privileged_apps_ask_message">%1$s intenta realizar una acción de credenciales.\n\n¿Añadirlo a la lista de aplicaciones con privilegios?</string>
     <string name="passkeys_missing_signature_app_ask_title">Falta la firma</string>
     <string name="passkeys_missing_signature_app_ask_explanation">ADVERTENCIA: La clave de acceso se ha creado desde otro cliente o se ha eliminado la firma. Asegúrese de que la aplicación que desea autenticar forma parte del mismo servicio y es legítima para evitar problemas de seguridad.\nSi la aplicación es un navegador, no añada su firma al apunte, sino a la lista de aplicaciones privilegiadas en la configuración.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s no se reconoce e intenta autenticarse con una clave de acceso existente.</string>

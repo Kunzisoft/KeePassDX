@@ -52,6 +52,7 @@ import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.model.RegisterInfo
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.utils.AppUtil.randomRequestCode
+import com.kunzisoft.keepass.view.showAppPrivilegedDialog
 import com.kunzisoft.keepass.view.toastError
 import kotlinx.coroutines.launch
 
@@ -98,6 +99,22 @@ class AutofillLauncherActivity : DatabaseModeActivity() {
                     }
                     is AutofillLauncherViewModel.UIState.ShowAutofillSuggestionMessage -> {
                         showAutofillSuggestionMessage()
+                    }
+                    is AutofillLauncherViewModel.UIState.ShowAppPrivilegedDialog -> {
+                        showAppPrivilegedDialog(
+                            temptingApp = uiState.temptingApp,
+                            onAccept = {
+                                autofillLauncherViewModel.saveCustomPrivilegedApp(
+                                    intent = intent,
+                                    specialMode = mSpecialMode,
+                                    database = mDatabase,
+                                    temptingApp = uiState.temptingApp
+                                )
+                            },
+                            onCancel = {
+                                autofillLauncherViewModel.cancelResult()
+                            }
+                        )
                     }
                 }
             }

@@ -661,8 +661,8 @@
     <string name="passkeys_close_database_summary">கடவுத்திறவுகோலை தேர்ந்தெடுத்த பின்பு தரவுத்தளத்தை மூடவும்</string>
     <string name="privileged_apps_title">சலுகை பெற்ற செயலிகள்</string>
     <string name="privileged_apps_explanation">ஒரு சலுகைபெற்ற செயலியானது உறுதிப்பாட்டின் தோற்றத்தை மீட்டெடுக்கும் நுழைவாயிலாக செயல்படும்.</string>
-    <string name="passkeys_privileged_apps_ask_title">ஏற்பு அற்ற செயலி</string>
-    <string name="passkeys_privileged_apps_ask_message">ஒரு கடவுத்திறவுகோலின் செயலை நிகழ்த்த %1$s முயல்கிறது.\n\nஇதைச் சலுகைபெற்ற செயலிகள் பட்டியலில் சேர்க்க வேண்டுமா?</string>
+    <string name="privileged_apps_ask_title">ஏற்பு அற்ற செயலி</string>
+    <string name="privileged_apps_ask_message">ஒரு கடவுத்திறவுகோலின் செயலை நிகழ்த்த %1$s முயல்கிறது.\n\nஇதைச் சலுகைபெற்ற செயலிகள் பட்டியலில் சேர்க்க வேண்டுமா?</string>
     <string name="passkeys_missing_signature_app_ask_title">ஒப்பம் காணவில்லை</string>
     <string name="clipboard_otp_notifications_title">OTP அறிவிப்பு</string>
     <string name="clipboard_otp_notifications_summary">ஆட்டோஃபில் அல்லது மேசிக்போர்டு உள்ள உள்ளீடுகளிலிருந்து OTP ஐ நகலெடுக்க அறிவிப்பைத் திறக்கவும்</string>
