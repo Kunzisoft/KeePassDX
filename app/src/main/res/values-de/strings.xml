@@ -781,4 +781,6 @@
     <string name="invalid_db_hmac">Das Überprüfen der Datenbanksignatur ist fehlgeschlagen. Dies kann durch eine beschädigte Datei oder aufgrund Änderungen durch eine externe App verursacht worden sein.</string>
     <string name="get_keepro">KeePro-Support erhalten</string>
     <string name="html_about_get_keepro">Mit dem Kauf von &lt;strong&gt;KeePro-Support&lt;/strong&gt; unterstützt du direkt die weitere aktive Entwicklung, zukünftige Funktionen und erhältst Zugriff auf optionale visuelle Stile.</string>
+    <string name="show_database_action_messages_title">Meldungen für das Laden und Speichern anzeigen</string>
+    <string name="show_database_action_messages_summary">Eine Meldung anzeigen, wenn die Datenbank geladen, gespeichert, zusammengeführt oder neu geladen wird</string>
 </resources>

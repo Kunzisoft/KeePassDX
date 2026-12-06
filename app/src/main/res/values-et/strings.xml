@@ -741,4 +741,6 @@
     <string name="invalid_db_hmac">Andmebaasi allkirja õigsuse kontrollimine ei õnnestunud. See võib olla põhjustatud asjaolust, et fail on katki või välise rakenduse poolt tehtud muudatustest.</string>
     <string name="get_keepro">Osta KeePro pakett</string>
     <string name="html_about_get_keepro">Kui ostad &lt;strong&gt;KeePro Supporti&lt;/strong&gt; tugipaketi, siis rahastad otseselt tulevast arendust, uute võimaluste lisandumist ja võid kasutada täiendavaid rakenduse kujundusi.</string>
+    <string name="show_database_action_messages_title">Kuva laadimise ja salvestamise sõnumeid</string>
+    <string name="show_database_action_messages_summary">Kuva andmebaasi laadimisel, salvestamisel, mestimisel või uuestilaadimisel süsteemi teadet</string>
 </resources>

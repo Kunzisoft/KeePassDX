@@ -774,4 +774,6 @@
     <string name="invalid_db_hmac">Overenie podpisu databázy zlyhalo. Príčinou môže byť poškodenie súboru alebo úprava zo strany externej aplikácie.</string>
     <string name="get_keepro">Získajte podporu pre KeePro</string>
     <string name="html_about_get_keepro">Kúpou &lt;strong&gt;podpory KeePro&lt;/strong&gt; priamo prispievate na pokračovanie aktívneho vývoja, budúce funkcie a odomknete si voliteľné vizuálne štýly.</string>
+    <string name="show_database_action_messages_title">Zobraziť správy o načítaní a uložení</string>
+    <string name="show_database_action_messages_summary">Zobraziť upozornenie pri načítaní, uložení, zlúčení alebo opätovnom načítaní databázy</string>
 </resources>

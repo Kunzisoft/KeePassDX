@@ -764,4 +764,6 @@
     <string name="get_keepro">Få KeePro support</string>
     <string name="html_about_get_keepro">Genom att köpa &lt;strong&gt;KeePro Support&lt;/strong&gt; finansierar du direkt fortsatt aktiv utveckling och framtida funktioner, samtidigt som du låser upp valfria visuella stilar.</string>
     <string name="invalid_db_hmac">Verifiering av databassignatur misslyckades. Detta kan bero på filskada eller att en extern app har ändrat filen.</string>
+    <string name="show_database_action_messages_title">Visa meddelanden om laddning och sparning</string>
+    <string name="show_database_action_messages_summary">Visa en toast när databasen laddas, sparas, sammanfogas eller laddas om</string>
 </resources>
