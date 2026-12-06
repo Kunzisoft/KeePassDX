@@ -422,10 +422,10 @@
     <string name="error_label_exists">Etiketten findes allerede.</string>
     <string name="autofill_block_restart">Genstart appen, der indeholder formularen for at aktivere blokeringen.</string>
     <string name="autofill_block">Bloker autofyld</string>
-    <string name="autofill_web_domain_blocklist_summary">Blokeringsliste, der forhindrer automatisk udfyldning af webdomæner</string>
-    <string name="autofill_web_domain_blocklist_title">Blokeringsliste for webdomæner</string>
-    <string name="autofill_application_id_blocklist_summary">Blokeringsliste der forhindrer automatisk udfyldning af apps</string>
-    <string name="autofill_application_id_blocklist_title">Blokeringsliste for applikation</string>
+    <string name="web_domain_blocklist_summary">Blokeringsliste, der forhindrer automatisk udfyldning af webdomæner</string>
+    <string name="web_domain_blocklist_title">Blokeringsliste for webdomæner</string>
+    <string name="application_id_blocklist_summary">Blokeringsliste der forhindrer automatisk udfyldning af apps</string>
+    <string name="application_id_blocklist_title">Blokeringsliste for applikation</string>
     <string name="keyboard_previous_fill_in_summary">Skift automatisk tilbage til det forrige tastatur efter udførelse af \"Automatisk tastehandling\"</string>
     <string name="keyboard_previous_fill_in_title">Skift tilbage</string>
     <string name="keyboard_previous_database_credentials_summary">Skift automatisk tilbage til det forrige tastatur på databasens legitimationsskærm</string>

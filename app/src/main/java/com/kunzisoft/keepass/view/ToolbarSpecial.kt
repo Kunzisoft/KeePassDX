@@ -24,16 +24,16 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.util.AttributeSet
 import android.util.TypedValue
-import android.view.View
 import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
 import com.google.android.material.appbar.MaterialToolbar
 import com.kunzisoft.keepass.R
 
-class ToolbarSpecial @JvmOverloads constructor(context: Context,
-                                               attrs: AttributeSet? = null,
-                                               defStyle: Int = R.attr.toolbarSpecialStyle)
-    : MaterialToolbar(context, attrs, defStyle) {
+class ToolbarSpecial @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyle: Int = R.attr.toolbarSpecialStyle
+) : MaterialToolbar(context, attrs, defStyle) {
 
     init {
         ContextCompat.getDrawable(context, R.drawable.ic_arrow_back_white_24dp)?.let { closeDrawable ->
@@ -55,10 +55,16 @@ class ToolbarSpecial @JvmOverloads constructor(context: Context,
     var visible: Boolean = false
         set(value) {
             visibility = if (value) {
-                View.VISIBLE
+                VISIBLE
             } else {
-                View.GONE
+                GONE
             }
             field = value
         }
+
+    fun setSafetyCheck(isSafe: Boolean?) {
+        isSafe?.let {
+            logo = context.safetyImageDrawable(isSafe)
+        }
+    }
 }

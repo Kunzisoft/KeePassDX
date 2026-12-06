@@ -148,7 +148,7 @@
     <string name="auto_type">Automatické zadávanie</string>
     <string name="allow_copy_password_warning">Upozornenie: Schránku zdieľajú všetky aplikácie. Ak sa skopírujú citlivé údaje, iný softvér ich môže obnoviť.</string>
     <string name="keyboard_auto_go_action_summary">Akcia klávesy „Choď“ po stlačení klávesy „Pole“</string>
-    <string name="autofill_web_domain_blocklist_title">Zoznam blokovaných webových domén</string>
+    <string name="web_domain_blocklist_title">Zoznam blokovaných webových domén</string>
     <string name="enable_education_screens_summary">Zvýraznite prvky a zistite, ako aplikácia funguje</string>
     <string name="education_search_summary">Zadajte názov, používateľské meno alebo obsah iných polí na získanie hesiel.</string>
     <string name="html_about_contribution">Pre &lt;strong&gt;udržanie našej slobody&lt;/strong&gt;, &lt;strong&gt;opravu chýb&lt;/strong&gt;, &lt;strong&gt;pridávanie nových funkcií&lt;/strong&gt; a &lt;strong&gt;boli stále aktívny&lt;/strong&gt;, sa spoliehame na vaše &lt;strong&gt;príspevky&lt;/strong&gt;.</string>
@@ -455,8 +455,8 @@
     <string name="keyboard_key_vibrate_title">Vybrovať pri stlačení klávesy</string>
     <string name="keyboard_previous_search_summary">Automaticky prepnúť späť na predchádzajúcu klávesnicu na obrazovke vyhľadávania</string>
     <string name="keyboard_previous_fill_in_title">Prepnúť naspäť</string>
-    <string name="autofill_application_id_blocklist_summary">Blocklist, ktorý zabraňuje automatickému vypĺňaniu aplikácií</string>
-    <string name="autofill_web_domain_blocklist_summary">Blocklist, ktorý zabraňuje automatickému vypĺňaniu webových domén</string>
+    <string name="application_id_blocklist_summary">Blocklist, ktorý zabraňuje automatickému vypĺňaniu aplikácií</string>
+    <string name="web_domain_blocklist_summary">Blocklist, ktorý zabraňuje automatickému vypĺňaniu webových domén</string>
     <string name="education_lock_title">Uzamknúť databázu</string>
     <string name="html_text_dev_feature_work_hard">Usilovne pracujeme na rýchlom uvoľnení tejto funkcie.</string>
     <string name="html_text_dev_feature_upgrade">Nezabudnite udržiavať svoju aplikáciu aktualizovanú inštaláciou nových verzií.</string>
@@ -601,7 +601,7 @@
     <string name="autofill_inline_suggestions_title">Vložené návrhy</string>
     <string name="autofill_inline_suggestions_summary">Pokúste sa zobraziť návrhy automatického dopĺňania priamo z kompatibilnej klávesnice</string>
     <string name="autofill_save_search_info_title">Uložiť výsledky vyhľadávania</string>
-    <string name="autofill_application_id_blocklist_title">Zoznam blokovaných aplikácií</string>
+    <string name="application_id_blocklist_title">Zoznam blokovaných aplikácií</string>
     <string name="autofill_block">Blokovať automatické dopĺňanie</string>
     <string name="allow_no_password_title">Nepovoliť žiadny hlavný kľúč</string>
     <string name="allow_no_password_summary">Umožňuje klepnúť na tlačidlo „Otvoriť“, ak nie sú vybraté žiadne poverenia</string>
@@ -696,11 +696,11 @@
     <string name="passkeys_preference_title">Nastavenia prísupových kľúčov</string>
     <string name="passkeys_close_database_title">Zatvoriť databázu</string>
     <string name="passkeys_close_database_summary">Zatvoriť databázu po zvolení prístupového kľúča</string>
-    <string name="passkeys_privileged_apps_title">Privilegované aplikácie</string>
-    <string name="passkeys_privileged_apps_summary">Spravovať prehliadače vo vlastnom zozname privilegovaných aplikácií</string>
-    <string name="passkeys_privileged_apps_explanation">UPOZORNENIE: Privilegovaná aplikácia slúži ako brána na zistenie pôvodu overenia. Overte si jej dôveryhodnosť, aby ste predišli bezpečnostným rizikám.</string>
-    <string name="passkeys_privileged_apps_ask_title">Aplikácia nerozpoznaná</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s sa pokúša vykonať činosť prísupového kľúča.\n\nChcete ju pridať do zoznamu privilegovaných aplikácií?</string>
+    <string name="privileged_apps_title">Privilegované aplikácie</string>
+    <string name="privileged_apps_summary">Spravovať prehliadače vo vlastnom zozname privilegovaných aplikácií</string>
+    <string name="privileged_apps_explanation">UPOZORNENIE: Privilegovaná aplikácia slúži ako brána na zistenie pôvodu overenia. Overte si jej dôveryhodnosť, aby ste predišli bezpečnostným rizikám.</string>
+    <string name="privileged_apps_ask_title">Aplikácia nerozpoznaná</string>
+    <string name="privileged_apps_ask_message">%1$s sa pokúša vykonať činosť prísupového kľúča.\n\nChcete ju pridať do zoznamu privilegovaných aplikácií?</string>
     <string name="passkeys_missing_signature_app_ask_title">Chýbajúci podpis</string>
     <string name="passkeys_missing_signature_app_ask_explanation">UPOZORNENIE: Prístupový kľúč bol vytvorený z iného klienta alebo bol podpis odstránený. Aby ste predišli bezpečnostným problémom, uistite sa, že aplikácia, ktorú chcete overiť, patrí do tej istej služby a je legitímna.\nAk ide o prehliadač, nepridávajte jeho podpis do záznamu, ale do zoznamu privilegovaných aplikácií v nastaveniach.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s nie je rozpoznaný a pokúša sa o overenie pomocou existujúceho prístupového kľúča.</string>
@@ -774,4 +774,6 @@
     <string name="invalid_db_hmac">Overenie podpisu databázy zlyhalo. Príčinou môže byť poškodenie súboru alebo úprava zo strany externej aplikácie.</string>
     <string name="get_keepro">Získajte podporu pre KeePro</string>
     <string name="html_about_get_keepro">Kúpou &lt;strong&gt;podpory KeePro&lt;/strong&gt; priamo prispievate na pokračovanie aktívneho vývoja, budúce funkcie a odomknete si voliteľné vizuálne štýly.</string>
+    <string name="show_database_action_messages_title">Zobraziť správy o načítaní a uložení</string>
+    <string name="show_database_action_messages_summary">Zobraziť upozornenie pri načítaní, uložení, zlúčení alebo opätovnom načítaní databázy</string>
 </resources>

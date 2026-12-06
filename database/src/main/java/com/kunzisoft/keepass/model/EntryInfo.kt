@@ -264,15 +264,17 @@ open class EntryInfo : NodeInfo {
 
     /**
      * True if this entry contains domain or applicationId,
+     * if applicationId is present but not the signature, it's considered not present.
      * OTP is ignored and considered not present.
      * @param searchInfo Info to search for.
      * @return True if it contains search info, false otherwise.
      */
-    fun containsSearchInfo(searchInfo: SearchInfo): Boolean {
-        return searchInfo.webDomain?.let { webDomain ->
-            containsDomainOrApplicationId(webDomain)
-        } ?: searchInfo.applicationId?.let { applicationId ->
-            containsDomainOrApplicationId(applicationId)
+    private fun alreadyContainsSearchInfo(searchInfo: SearchInfo): Boolean {
+        return searchInfo.webDomain?.let { searchWebDomain ->
+            containsDomainOrApplicationId(searchWebDomain)
+        } ?: searchInfo.appOrigin?.isTheSameAndroidOriginThan(appOrigin)
+        ?: searchInfo.applicationId?.let { searchApplicationId ->
+            containsDomainOrApplicationId(searchApplicationId)
         } ?: false
     }
 
@@ -286,7 +288,7 @@ open class EntryInfo : NodeInfo {
     ): Boolean {
         if (searchInfo == null || searchInfo.toString().isEmpty())
             return false
-        return !(this.containsSearchInfo(searchInfo))
+        return !(this.alreadyContainsSearchInfo(searchInfo))
     }
 
     /**
@@ -312,7 +314,10 @@ open class EntryInfo : NodeInfo {
                 customFieldsAllowed
             )
         } ?: searchInfo.applicationId?.let { applicationId ->
-            setApplicationId(applicationId)
+            val signature = searchInfo.appOrigin?.androidOrigins?.firstOrNull { origin ->
+                origin.packageName == applicationId
+            }?.fingerprint
+            setApplicationId(applicationId, signature)
         }
         if (title.isEmpty()) {
             title = searchInfo.toString().toTitle()
@@ -349,6 +354,13 @@ open class EntryInfo : NodeInfo {
      */
     fun saveAppOrigin(appOrigin: AppOrigin?, customFieldsAllowed: Boolean) {
         setAppOrigin(appOrigin, customFieldsAllowed)
+    }
+
+    /**
+     * Check if the entry contains an app signature or is implicitly safe because the web context is safe
+     */
+    fun isSafetySigned(webSafe: Boolean): Boolean {
+        return webSafe || appOrigin?.containsAndroidOriginSignature() == true
     }
 
     /**
@@ -405,6 +417,21 @@ open class EntryInfo : NodeInfo {
         result = 31 * result + (appOrigin?.hashCode() ?: 0)
         result = 31 * result + template.hashCode()
         return result
+    }
+
+    /**
+     * Checks if the entry's stored app origin signature matches the caller's app origin.
+     * Returns true if the entry has no signature or if the signature matches [callerAppOrigin].
+     */
+    fun isOriginSignatureMatching(callerAppOrigin: AppOrigin?): Boolean {
+        val entryOrigin = this.appOrigin ?: return true
+        if (!entryOrigin.containsAndroidOriginSignature()) {
+            return true
+        }
+        if (callerAppOrigin == null) {
+            return false
+        }
+        return entryOrigin.isTheSameOriginThan(callerAppOrigin)
     }
 
 

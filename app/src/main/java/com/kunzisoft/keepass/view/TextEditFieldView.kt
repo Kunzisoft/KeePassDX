@@ -158,6 +158,7 @@ open class TextEditFieldView @JvmOverloads constructor(
                 valueView.maxLines = lines
             }
         }
+        changeProtectedValueParameters(shouldRequestFocus = false)
     }
 
     override var onRevealChanged: ((isRevealed: Boolean) -> Unit)? = null
@@ -179,11 +180,12 @@ open class TextEditFieldView @JvmOverloads constructor(
     }
 
     override fun changeProtectedValueParameters(shouldRequestFocus: Boolean) {
+        val multiLine = valueView.maxLines > 1
         if (isProtected) {
             if (isRevealed()) {
                 valueView.inputType = (valueView.inputType and InputType.TYPE_MASK_VARIATION.inv()) or
                         InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-                valueView.transformationMethod = SingleLineTransformationMethod.getInstance()
+                valueView.transformationMethod = if (multiLine) null else SingleLineTransformationMethod.getInstance()
             } else {
                 valueView.inputType = (valueView.inputType and InputType.TYPE_MASK_VARIATION.inv()) or
                         InputType.TYPE_TEXT_VARIATION_PASSWORD
@@ -191,7 +193,7 @@ open class TextEditFieldView @JvmOverloads constructor(
             }
         } else {
             valueView.inputType = valueView.inputType and InputType.TYPE_MASK_VARIATION.inv()
-            valueView.transformationMethod = if (valueView.maxLines > 1) null else SingleLineTransformationMethod.getInstance()
+            valueView.transformationMethod = if (multiLine) null else SingleLineTransformationMethod.getInstance()
         }
         if (shouldRequestFocus)
             valueView.requestFocus()

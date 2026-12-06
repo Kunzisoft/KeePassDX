@@ -271,10 +271,10 @@
     <string name="error_autofill_enable_service">ਆਪੇ-ਭਰਨ ਸੇਵਾ ਨੂੰ ਸਮਰੱਥ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ।</string>
     <string name="content_description_credentials_information">ਸਨਦ ਜਾਣਕਾਰੀ</string>
     <string name="autofill_block">ਆਪੇ-ਭਰਨ ਤੋਂ ਰੋਕ</string>
-    <string name="autofill_web_domain_blocklist_summary">ਪਾਬੰਦੀ-ਸੂਚੀ, ਜੋ ਕਿ ਵੈੱਬ ਡੋਮੇਨ ਲਈ ਆਪੇ ਭਰੇ ਜਾਣ ਤੋਂ ਰੋਕਦੀ ਹੈ</string>
-    <string name="autofill_web_domain_blocklist_title">ਵੈੱਬ ਡੋਮੇਨ ਪਾਬੰਦੀ-ਸੂਚੀ</string>
-    <string name="autofill_application_id_blocklist_summary">ਪਾਬੰਦੀ-ਸੂਚੀ, ਜੋ ਕਿ ਐਪਾਂ ਦੇ ਆਪੇ ਭਰੇ ਜਾਣ ਤੋਂ ਰੋਕਦੀ ਹੈ</string>
-    <string name="autofill_application_id_blocklist_title">ਐਪਲੀਕੇਸ਼ਨ ਪਾਬੰਦੀ-ਸੂਚੀ</string>
+    <string name="web_domain_blocklist_summary">ਪਾਬੰਦੀ-ਸੂਚੀ, ਜੋ ਕਿ ਵੈੱਬ ਡੋਮੇਨ ਲਈ ਆਪੇ ਭਰੇ ਜਾਣ ਤੋਂ ਰੋਕਦੀ ਹੈ</string>
+    <string name="web_domain_blocklist_title">ਵੈੱਬ ਡੋਮੇਨ ਪਾਬੰਦੀ-ਸੂਚੀ</string>
+    <string name="application_id_blocklist_summary">ਪਾਬੰਦੀ-ਸੂਚੀ, ਜੋ ਕਿ ਐਪਾਂ ਦੇ ਆਪੇ ਭਰੇ ਜਾਣ ਤੋਂ ਰੋਕਦੀ ਹੈ</string>
+    <string name="application_id_blocklist_title">ਐਪਲੀਕੇਸ਼ਨ ਪਾਬੰਦੀ-ਸੂਚੀ</string>
     <string name="autofill_ask_to_save_data_summary">ਜਦੋਂ ਖੇਤਰ ਦੀ ਜਾਂਚ ਹੋ ਜਾਵੇ ਤਾਂ ਡਾਟਾ ਸੰਭਾਲਣ ਲਈ ਪੁੱਛੋ</string>
     <string name="autofill_ask_to_save_data_title">ਡਾਟਾ ਸੰਭਾਲਣ ਲਈ ਪੁੱਛੋ</string>
     <string name="education_generate_password_title">ਮਜ਼ਬੂਤ ਪਾਸਵਰਡ ਬਣਾਓ</string>

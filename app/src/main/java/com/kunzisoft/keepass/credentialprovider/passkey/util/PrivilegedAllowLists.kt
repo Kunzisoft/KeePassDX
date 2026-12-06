@@ -25,6 +25,8 @@ import androidx.credentials.provider.CallingAppInfo
 import com.kunzisoft.encrypt.Signature.getAllFingerprints
 import com.kunzisoft.keepass.BuildConfig
 import com.kunzisoft.keepass.credentialprovider.passkey.data.AndroidPrivilegedApp
+import com.kunzisoft.keepass.model.SearchInfo
+import com.kunzisoft.keepass.utils.AppUtil
 import org.json.JSONObject
 import java.io.File
 import java.io.FileNotFoundException
@@ -172,13 +174,90 @@ object PrivilegedAllowLists {
     }
 
     /**
+     * Checks if the browser defined in [searchInfo] is within the privileged apps allow list.
+     * If [searchInfo] originates from a browser that is NOT in the privileged apps allow list,
+     * throws [PrivilegedException].
+     *
+     * @param searchInfo SearchInfo containing caller applicationId and webDomain.
+     * @param context Context for querying installed packages and retrieving allow lists.
+     * @throws PrivilegedException If caller is an unverified browser.
+     */
+    fun checkPrivilegedBrowser(
+        searchInfo: SearchInfo?,
+        context: Context
+    ) {
+        val callingPackage = searchInfo?.applicationId ?: return
+        val isBrowser = searchInfo.webDomain != null
+                || AppUtil.getInstalledBrowsersWithSignatures(context).any {
+                    it.packageName == callingPackage
+                }
+        if (isBrowser) {
+            val callerPrivilegedApp = AppUtil.buildAndroidPrivilegedApp(
+                context.packageManager,
+                callingPackage
+            ) ?: return
+            val allPrivileged = retrieveAllPrivilegedApps(context)
+            val isPrivileged = allPrivileged.any { privilegedApp ->
+                privilegedApp.packageName == callerPrivilegedApp.packageName
+                        && privilegedApp.fingerprints.containsAll(callerPrivilegedApp.fingerprints)
+            }
+            if (!isPrivileged) {
+                throw PrivilegedException(
+                    temptingApp = callerPrivilegedApp,
+                    message = "$callerPrivilegedApp is not in the privileged allow list"
+                )
+            }
+        }
+    }
+
+    /**
+     * Adds a list of custom AndroidPrivilegedApp objects to the existing custom privileged apps.
+     *
+     * @param context Context for file operations.
+     * @param privilegedApps The list of apps to add.
+     * @return True if saving was successful, false otherwise.
+     */
+    fun addCustomPrivilegedApps(
+        context: Context,
+        privilegedApps: List<AndroidPrivilegedApp>
+    ): Boolean {
+        val existingApps = retrieveCustomPrivilegedApps(context).toMutableList()
+        for (app in privilegedApps) {
+            val existingIndex = existingApps.indexOfFirst { it.packageName == app.packageName }
+            if (existingIndex != -1) {
+                existingApps[existingIndex] = app
+            } else {
+                existingApps.add(app)
+            }
+        }
+        return saveCustomPrivilegedApps(context, existingApps)
+    }
+
+    /**
+     * Adds a custom AndroidPrivilegedApp object to the existing custom privileged apps.
+     *
+     * @param context Context for file operations.
+     * @param privilegedApp The app to add.
+     * @return True if saving was successful, false otherwise.
+     */
+    fun addCustomPrivilegedApps(
+        context: Context,
+        privilegedApp: AndroidPrivilegedApp
+    ): Boolean {
+        return addCustomPrivilegedApps(context, listOf(privilegedApp))
+    }
+
+    /**
      * Saves a list of custom AndroidPrivilegedApp objects to a JSON file.
      *
      * @param context Context for file operations.
      * @param privilegedApps The list of apps to save.
      * @return True if saving was successful, false otherwise.
      */
-    fun saveCustomPrivilegedApps(context: Context, privilegedApps: List<AndroidPrivilegedApp>): Boolean {
+    fun saveCustomPrivilegedApps(
+        context: Context,
+        privilegedApps: List<AndroidPrivilegedApp>
+    ): Boolean {
         return try {
             val jsonToSave = AndroidPrivilegedApp.toJsonObject(privilegedApps)
             val file = File(context.filesDir, FILE_NAME_PRIVILEGED_APPS_CUSTOM)

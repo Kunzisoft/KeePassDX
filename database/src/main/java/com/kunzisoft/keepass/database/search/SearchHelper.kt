@@ -193,7 +193,13 @@ class SearchHelper {
             if (searchParameters.searchInAppIds) {
                 if (entry.getExtraFields().any { field ->
                         field.isAppId()
-                        && checkSearchQuery(field.protectedValue.charArrayValue, searchParameters)
+                        && checkSearchQuery(
+                            stringToCheck = field.protectedValue.charArrayValue,
+                            searchParameters = searchParameters,
+                            specialComparison = { stringToCheck, word ->
+                                specialAppIdComparison(searchParameters, entry, stringToCheck, word)
+                            }
+                        )
                     })
                     return true
             }
@@ -265,6 +271,32 @@ class SearchHelper {
                     return true
             }
             return false
+        }
+
+        private fun specialAppIdComparison(
+            searchParameters: SearchParameters,
+            entry: Entry,
+            stringToCheck: CharArray,
+            word: String
+        ): Boolean? {
+            return if (searchParameters.searchByAppId) {
+                val appString = String(stringToCheck)
+                val packageNames = appString
+                    .split(Regex("[\n, ]+"))
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                val packageMatch = packageNames.any { pkg -> pkg == word }
+                if (!packageMatch) {
+                    false
+                } else {
+                    val searchAppOrigin = searchParameters.searchAppOrigin
+                    val entryAppOrigin = entry.getAppOrigin()
+                    !(searchAppOrigin != null
+                            && entryAppOrigin != null
+                            && entryAppOrigin.containsAndroidOriginSignature())
+                            || entryAppOrigin.isTheSameOriginThan(searchAppOrigin)
+                }
+            } else null
         }
 
         private fun specialWebDomainComparison(

@@ -48,6 +48,7 @@
         </intent>
         <!-- Specific known packages without launcher -->
         <package android:name="${googlePlayServicesPackage}" />
+        <package android:name="${credentialManagerPackage}" />
         <!-- Files creation -->
         <intent>
             <action android:name="android.intent.action.CREATE_DOCUMENT" />
@@ -162,28 +163,36 @@
         </activity>
         <activity
             android:name="com.kunzisoft.keepass.activities.EntryActivity"
+            android:exported="false"
             android:configChanges="keyboardHidden" />
         <activity
             android:name="com.kunzisoft.keepass.activities.IconPickerActivity"
+            android:exported="false"
             android:configChanges="keyboardHidden" />
         <activity
             android:name="com.kunzisoft.keepass.activities.KeyGeneratorActivity"
+            android:exported="false"
             android:configChanges="keyboardHidden" />
         <activity
             android:name="com.kunzisoft.keepass.activities.ImageViewerActivity"
+            android:exported="false"
             android:configChanges="keyboardHidden" />
         <activity
             android:name="com.kunzisoft.keepass.activities.EntryEditActivity"
+            android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <!-- About and Settings -->
         <activity
             android:name="com.kunzisoft.keepass.activities.AboutActivity"
+            android:exported="false"
             android:launchMode="singleTask"
             android:label="@string/about" />
         <activity
-            android:name="com.kunzisoft.keepass.settings.SettingsActivity" />
+            android:name="com.kunzisoft.keepass.settings.SettingsActivity"
+            android:exported="false" />
         <activity
-            android:name="com.kunzisoft.keepass.settings.DeviceUnlockSettingsActivity" />
+            android:name="com.kunzisoft.keepass.settings.DeviceUnlockSettingsActivity"
+            android:exported="false" />
         <activity
             android:name="com.kunzisoft.keepass.settings.MagikeyboardSettingsActivity"
             android:label="@string/keyboard_setting_label"
@@ -194,12 +203,15 @@
         </activity>
         <activity
             android:name="com.kunzisoft.keepass.settings.AutofillSettingsActivity"
+            android:exported="false"
             tools:targetApi="26" />
         <activity
             android:name="com.kunzisoft.keepass.settings.PasskeysSettingsActivity"
+            android:exported="false"
             tools:targetApi="34" />
         <activity
-            android:name="com.kunzisoft.keepass.settings.AppearanceSettingsActivity" />
+            android:name="com.kunzisoft.keepass.settings.AppearanceSettingsActivity"
+            android:exported="false" />
         <activity
             android:name="com.kunzisoft.keepass.credentialprovider.activity.HardwareKeyActivity"
             android:theme="@style/Theme.Transparent"

@@ -65,6 +65,22 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:title="@string/filter">
+        <com.kunzisoft.keepass.settings.preference.DialogListExplanationPreference
+            android:key="@string/privileged_apps_key"
+            android:title="@string/privileged_apps_title"
+            android:summary="@string/privileged_apps_summary"/>
+        <com.kunzisoft.keepass.settings.preference.InputListPreference
+            android:key="@string/application_id_blocklist_key"
+            android:title="@string/application_id_blocklist_title"
+            android:summary="@string/application_id_blocklist_summary"/>
+        <com.kunzisoft.keepass.settings.preference.InputListPreference
+            android:key="@string/web_domain_blocklist_key"
+            android:title="@string/web_domain_blocklist_title"
+            android:summary="@string/web_domain_blocklist_summary"/>
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:title="@string/general">
         <SwitchPreferenceCompat
             android:key="@string/subdomain_search_key"

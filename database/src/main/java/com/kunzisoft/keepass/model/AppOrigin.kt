@@ -104,8 +104,9 @@ data class AppOrigin(
      * @param other The other [AppOrigin] to compare with.
      * @return True if they have at least one common [AndroidOrigin].
      */
-    fun isTheSameAndroidOriginThan(other: AppOrigin): Boolean {
-        return androidOriginIn(other) != null
+    fun isTheSameAndroidOriginThan(other: AppOrigin?): Boolean {
+        return (other == null && this.isEmpty())
+                || androidOriginIn(other) != null
     }
 
     /**
@@ -266,9 +267,9 @@ data class AndroidOrigin(
      * @return True if fingerprints match or share a common signature, false otherwise.
      */
     fun hasMatchingFingerprintWith(other: AndroidOrigin): Boolean {
-        if (this.fingerprint == null && other.fingerprint == null)
+        if (this.fingerprint.isNullOrEmpty())
             return true
-        if (this.fingerprint == null || other.fingerprint == null)
+        if (other.fingerprint.isNullOrEmpty())
             return false
         if (this.fingerprint == other.fingerprint)
             return true

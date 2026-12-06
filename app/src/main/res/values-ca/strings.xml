@@ -484,7 +484,7 @@
     <string name="warning_database_revoked">S\'ha revocat l\'accés al fitxer pel gestor de fitxers, tanqueu la base de dades i torneu-la a obrir des de la seva ubicació.</string>
     <string name="warning_permission">Cal el permís de notificació per a utilitzar la característica de notificació del porta-retalls.</string>
     <string name="device_credential">Credencial del dispositiu</string>
-    <string name="autofill_web_domain_blocklist_summary">Llista que impedeix l\'emplenament automàtic de determinats dominis web</string>
+    <string name="web_domain_blocklist_summary">Llista que impedeix l\'emplenament automàtic de determinats dominis web</string>
     <string name="autofill_block">Bloqueja l\'emplenament automàtic</string>
     <string name="biometric_auto_open_prompt_title">Obre la petició automàticament</string>
     <string name="keyboard_notification_entry_summary">Mostra una notificació quan hi hagi una entrada disponible</string>
@@ -505,7 +505,7 @@
     <string name="keyboard_keys_category">Tecles</string>
     <string name="keyboard_previous_fill_in_title">Torna enrere</string>
     <string name="autofill_manual_selection_title">Selecció manual</string>
-    <string name="autofill_application_id_blocklist_summary">Llista que impedeix l\'emplenament automàtic en determinades aplicacions</string>
+    <string name="application_id_blocklist_summary">Llista que impedeix l\'emplenament automàtic en determinades aplicacions</string>
     <string name="education_search_title">Cerca a través de les entrades</string>
     <string name="menu_merge_database">Fusiona les dades</string>
     <string name="menu_keystore_remove_key">Suprimeix la clau de desbloqueig del dispositiu</string>
@@ -542,7 +542,7 @@
     <string name="backspace">Retrocés</string>
     <string name="enter">Introdueix</string>
     <string name="autofill_save_search_info_summary">Això intenta desar la informació de cerca en fer una selecció d\'entrada manual per a usos futurs més fàcils</string>
-    <string name="autofill_web_domain_blocklist_title">Llista de bloqueig de dominis web</string>
+    <string name="web_domain_blocklist_title">Llista de bloqueig de dominis web</string>
     <string name="autofill_block_restart">Reinicieu l\'aplicació que conté el formulari per activar el bloqueig.</string>
     <string name="enable_keep_screen_on_summary">Manté la pantalla activada en veure o editar una entrada</string>
     <string name="education_create_database_title">Creeu el fitxer de la base de dades</string>
@@ -567,7 +567,7 @@
     <string name="device_unlock_delete_all_key_warning">Voleu suprimir totes les claus de xifratge relacionades amb el reconeixement de desbloqueig del dispositiu?</string>
     <string name="biometric_unlock_enable_title">Desbloqueig biomètric</string>
     <string name="biometric_unlock_enable_summary">Us permet escanejar la vostra biomètrica per obrir la base de dades</string>
-    <string name="autofill_application_id_blocklist_title">Llista de bloqueig d\'aplicacions</string>
+    <string name="application_id_blocklist_title">Llista de bloqueig d\'aplicacions</string>
     <string name="enable_screenshot_mode_title">Mode captura de pantalla</string>
     <string name="search_mode">Mode de cerca</string>
     <string name="save_mode">Desa el mode</string>
@@ -692,11 +692,11 @@
     <string name="passkeys_preference_title">Configuració de Passkeys</string>
     <string name="passkeys_close_database_title">Tanca la base de dades</string>
     <string name="passkeys_close_database_summary">Tanca la base de dades després de triar una passkey</string>
-    <string name="passkeys_privileged_apps_title">Aplicacions privilegiades</string>
-    <string name="passkeys_privileged_apps_summary">Gestiona els navegadors en la llista personalitzada d\'aplicacions privilegiades</string>
-    <string name="passkeys_privileged_apps_explanation">ALERTA: Una aplicació privilegiada fa de passareŀla per recuperar l\'origen d\'una autenticació. Assegura\'n la legitimitat per evitar incidències de seguretat.</string>
-    <string name="passkeys_privileged_apps_ask_title">No s\'ha reconegut l\'aplicació</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s intents per fer una acció Passkey.\n\nVols afegir-la a la llista d\'apps privilegiades?</string>
+    <string name="privileged_apps_title">Aplicacions privilegiades</string>
+    <string name="privileged_apps_summary">Gestiona els navegadors en la llista personalitzada d\'aplicacions privilegiades</string>
+    <string name="privileged_apps_explanation">ALERTA: Una aplicació privilegiada fa de passareŀla per recuperar l\'origen d\'una autenticació. Assegura\'n la legitimitat per evitar incidències de seguretat.</string>
+    <string name="privileged_apps_ask_title">No s\'ha reconegut l\'aplicació</string>
+    <string name="privileged_apps_ask_message">%1$s intents per fer una acció Passkey.\n\nVols afegir-la a la llista d\'apps privilegiades?</string>
     <string name="passkeys_missing_signature_app_ask_title">No té signatura</string>
     <string name="passkeys_missing_signature_app_ask_explanation">ALERTA: Aquesta passkey es va crear en un altre client o se n\'ha esborrat la signatura. Assegura\'t que l\'aplicació que vols autenticar és part del mateix servei i que és legítima, per tal d\'evitar incidències de seguretat.\nSi l\'aplicació és un navegador, no n\'afegeixis la signatura a l\'entrada, sinó a la llista d\'aplicacions privilegiades, a la configuració.</string>
     <string name="passkeys_missing_signature_app_ask_message">No s\'ha reconegut %1$s i intenta autenticar-se amb una passkey existent.</string>

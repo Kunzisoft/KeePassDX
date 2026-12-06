@@ -1,0 +1,5 @@
+ * Ajout PRF avec prfAlreadyHashed pour la liaison inter-appareils Passkeys #2815 #2816 (@hermannsorgel)
+ * Ajout des vérifications pour les signatures des applications et des entrées dans le flux du gestionnaire d'identification (@xcyraxx)
+ * Ajout de retour visuel sur la présence de signatures pour les applications et les entrées
+ * Correction des gabarits sans index #2779 #2817 (@abdul-karim-mia)
+ * Correction des retours à la ligne dans les multilignes #2826 #2828 (@abdul-karim-mia)

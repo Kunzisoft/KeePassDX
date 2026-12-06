@@ -48,4 +48,12 @@
             android:ellipsize="end"
             android:textColor="@color/white_grey"/>
     </androidx.constraintlayout.widget.ConstraintLayout>
+    <ImageView
+        android:id="@+id/magikeyboard_entry_safety_icon"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginStart="4dp"
+        android:layout_gravity="center"
+        android:contentDescription="@string/about"
+        android:src="@drawable/ic_safety_check_off_white_24dp"/>
 </LinearLayout>

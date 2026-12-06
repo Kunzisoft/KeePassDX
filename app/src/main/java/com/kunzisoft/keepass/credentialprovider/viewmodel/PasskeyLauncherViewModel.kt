@@ -51,7 +51,6 @@ import com.kunzisoft.keepass.credentialprovider.passkey.util.PasskeyHelper.retri
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PasskeyHelper.retrievePasskeyCreationRequestParameters
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PasskeyHelper.retrievePasskeyUsageRequestParameters
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowLists
-import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowLists.saveCustomPrivilegedApps
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.database.exception.RegisterInReadOnlyDatabaseException
@@ -109,27 +108,6 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
         nodeId: EntryId
     ) {
         mUiState.value = UIState.ShowAppSignatureDialog(temptingApp, nodeId)
-    }
-
-    fun saveCustomPrivilegedApp(
-        intent: Intent,
-        specialMode: SpecialMode,
-        database: ContextualDatabase?,
-        temptingApp: AndroidPrivilegedApp
-    ) {
-        viewModelScope.launch(CoroutineExceptionHandler { _, e ->
-            showError(e)
-        }) {
-            saveCustomPrivilegedApps(
-                context = getApplication(),
-                privilegedApps = listOf(temptingApp)
-            )
-            launchAction(
-                intent = intent,
-                specialMode = specialMode,
-                database = database
-            )
-        }
     }
 
     fun saveAppSignature(

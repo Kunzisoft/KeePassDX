@@ -843,7 +843,7 @@ object PreferencesUtil {
 
     fun applicationIdBlocklist(context: Context): Set<String> {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getStringSet(context.getString(R.string.autofill_application_id_blocklist_key),
+        return prefs.getStringSet(context.getString(R.string.application_id_blocklist_key),
             getDefaultApplicationIdBlocklist(context.resources))
             ?: emptySet()
     }
@@ -858,7 +858,7 @@ object PreferencesUtil {
 
     fun webDomainBlocklist(context: Context): Set<String> {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getStringSet(context.getString(R.string.autofill_web_domain_blocklist_key),
+        return prefs.getStringSet(context.getString(R.string.web_domain_blocklist_key),
             getDefaultWebDomainBlocklist(context.resources))
             ?: emptySet()
     }
@@ -869,7 +869,7 @@ object PreferencesUtil {
         setItems.add(applicationId)
         prefs.edit {
             putStringSet(
-                context.getString(R.string.autofill_application_id_blocklist_key),
+                context.getString(R.string.application_id_blocklist_key),
                 setItems
             )
         }
@@ -880,7 +880,7 @@ object PreferencesUtil {
         val setItems: MutableSet<String> = webDomainBlocklist(context).toMutableSet()
         setItems.add(webDomain)
         prefs.edit {
-            putStringSet(context.getString(R.string.autofill_web_domain_blocklist_key), setItems)
+            putStringSet(context.getString(R.string.web_domain_blocklist_key), setItems)
         }
     }
 
@@ -977,8 +977,8 @@ object PreferencesUtil {
                 context.getString(R.string.autofill_share_magikeyboard_key) -> editor.putBoolean(name, value.toBoolean())
                 context.getString(R.string.autofill_save_search_info_key) -> editor.putBoolean(name, value.toBoolean())
                 context.getString(R.string.autofill_ask_to_save_data_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.autofill_application_id_blocklist_key) -> editor.putStringSet(name, getStringSetFromProperties(value))
-                context.getString(R.string.autofill_web_domain_blocklist_key) -> editor.putStringSet(name, getStringSetFromProperties(value))
+                context.getString(R.string.application_id_blocklist_key) -> editor.putStringSet(name, getStringSetFromProperties(value))
+                context.getString(R.string.web_domain_blocklist_key) -> editor.putStringSet(name, getStringSetFromProperties(value))
 
                 context.getString(R.string.setting_style_key) -> setStyle(context, value)
                 context.getString(R.string.setting_style_brightness_key) -> editor.putString(name, value)

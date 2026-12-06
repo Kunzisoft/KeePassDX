@@ -37,6 +37,8 @@ import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.RegisterInfo
 import com.kunzisoft.keepass.model.SearchInfo
+import com.kunzisoft.keepass.utils.AppUtil.isExported
+import com.kunzisoft.keepass.utils.AppUtil.isTrusted
 import com.kunzisoft.keepass.utils.LOCK_ACTION
 import com.kunzisoft.keepass.utils.getEnum
 import com.kunzisoft.keepass.utils.getEnumExtra
@@ -304,8 +306,21 @@ object EntrySelectionHelper {
                 )
     }
 
+    fun Activity.checkSafetyActionMode(): Boolean {
+        val specialMode = intent.retrieveSpecialMode()
+        if (isExported
+            && !isTrusted()
+            && callingPackage != null
+            && specialMode == SpecialMode.SELECTION) {
+                intent.removeModes()
+                intent.removeInfo()
+                return false
+        }
+        return true
+    }
+
     fun doSpecialAction(
-        intent: Intent,
+        activity: Activity,
         defaultAction: () -> Unit,
         searchAction: (searchInfo: SearchInfo) -> Unit,
         selectionAction: (
@@ -319,6 +334,11 @@ object EntrySelectionHelper {
             registerInfo: RegisterInfo?
         ) -> Unit
     ) {
+        if (!activity.checkSafetyActionMode()) {
+            defaultAction.invoke()
+            return
+        }
+        val intent = activity.intent
         when (val specialMode = intent.retrieveSpecialMode()) {
             SpecialMode.DEFAULT -> {
                 intent.removeModes()

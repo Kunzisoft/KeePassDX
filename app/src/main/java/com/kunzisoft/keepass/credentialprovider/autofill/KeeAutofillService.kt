@@ -61,7 +61,10 @@ import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.services.ClipboardEntryNotificationService
 import com.kunzisoft.keepass.settings.AutofillSettingsActivity
 import com.kunzisoft.keepass.settings.PreferencesUtil
+import com.kunzisoft.keepass.utils.AppUtil.buildSearchInfo
+import com.kunzisoft.keepass.utils.AppUtil.isSafeCall
 import com.kunzisoft.keepass.utils.AppUtil.randomRequestCode
+import com.kunzisoft.keepass.view.safetyImageBitmap
 import org.joda.time.DateTime
 import org.joda.time.Instant
 
@@ -125,11 +128,11 @@ class KeeAutofillService : AutofillService() {
         StructureParser(latestStructure).parse(saveValue = false)?.let { parseResult ->
 
             // Build the search info from the parser
-            val searchInfo = SearchInfo().apply {
-                applicationId = parseResult.applicationId
-                webScheme = parseResult.webScheme
+            val searchInfo = buildSearchInfo(
+                applicationId = parseResult.applicationId,
+                webScheme = parseResult.webScheme,
                 webDomain = parseResult.webDomain
-            }
+            )
             // Add the search info to the magikeyboard service
             MagikeyboardService.addSearchInfo(
                 context = application,
@@ -237,12 +240,23 @@ class KeeAutofillService : AutofillService() {
                                     R.id.autofill_web_domain_text,
                                     parseResult.webDomain
                                 )
+                                setImageViewBitmap(
+                                    R.id.autofill_web_domain_safety_icon,
+                                    safetyImageBitmap(isSafeCall(searchInfo), defaultBackground = false)
+                                )
                             }
                         } else if (!parseResult.applicationId.isNullOrEmpty()) {
-                            RemoteViews(packageName, R.layout.item_autofill_unlock_app_id).apply {
+                            RemoteViews(
+                                packageName,
+                                R.layout.item_autofill_unlock_app_id
+                            ).apply {
                                 setTextViewText(
                                     R.id.autofill_app_id_text,
                                     parseResult.applicationId
+                                )
+                                setImageViewBitmap(
+                                    R.id.autofill_app_id_safety_icon,
+                                    safetyImageBitmap(isSafeCall(searchInfo), defaultBackground = false)
                                 )
                             }
                         } else {
@@ -258,6 +272,10 @@ class KeeAutofillService : AutofillService() {
                                     R.id.autofill_web_domain_text,
                                     parseResult.webDomain
                                 )
+                                setImageViewBitmap(
+                                    R.id.autofill_web_domain_safety_icon,
+                                    safetyImageBitmap(isSafeCall(searchInfo), defaultBackground = false)
+                                )
                             }
                         } else if (!parseResult.applicationId.isNullOrEmpty()) {
                             RemoteViews(
@@ -267,6 +285,10 @@ class KeeAutofillService : AutofillService() {
                                 setTextViewText(
                                     R.id.autofill_app_id_text,
                                     parseResult.applicationId
+                                )
+                                setImageViewBitmap(
+                                    R.id.autofill_app_id_safety_icon,
+                                    safetyImageBitmap(isSafeCall(searchInfo), defaultBackground = false)
                                 )
                             }
                         } else {
@@ -349,6 +371,13 @@ class KeeAutofillService : AutofillService() {
                                                 ).apply {
                                                     setTintBlendMode(BlendMode.DST)
                                                 })
+                                            setEndIcon(
+                                                Icon.createWithBitmap(
+                                                    safetyImageBitmap(isSafeCall(searchInfo))
+                                                ).apply {
+                                                    setTintBlendMode(BlendMode.DST)
+                                                }
+                                            )
                                         }.build().slice, inlinePresentationSpec, false
                                     )
                                 }
@@ -434,11 +463,11 @@ class KeeAutofillService : AutofillService() {
                     }
 
                     // Show UI to save data
-                    val searchInfo = SearchInfo().apply {
-                        applicationId = parseResult.applicationId
-                        webDomain = parseResult.webDomain
+                    val searchInfo = buildSearchInfo(
+                        applicationId = parseResult.applicationId,
+                        webDomain = parseResult.webDomain,
                         webScheme = parseResult.webScheme
-                    }
+                    )
                     val registerInfo = RegisterInfo(
                         searchInfo = searchInfo,
                         username = parseResult.usernameValue?.textValue?.toString(),

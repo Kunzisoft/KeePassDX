@@ -47,7 +47,7 @@ class AuthenticatorAttestationResponse(
     }
 
     private fun buildAuthData(): ByteArray {
-        val prfAuthData = clientExtensionResults?.toAuthDataCbor(isRegistration = true)
+        val extensionAuthData = clientExtensionResults?.toAuthDataCbor(isRegistration = true)
         val authData = AuthenticatorData.buildAuthenticatorData(
             relyingPartyId = requestOptions.relyingPartyEntity.id.toByteArray(),
             userPresent = userPresent,
@@ -55,14 +55,14 @@ class AuthenticatorAttestationResponse(
             backupEligibility = backupEligibility,
             backupState = backupState,
             attestedCredentialData = true,
-            extensionsPresent = prfAuthData != null
+            extensionsPresent = extensionAuthData != null
         ) + AAGUID +
             //credIdLen
             byteArrayOf((credentialId.size shr 8).toByte(), credentialId.size.toByte()) +
             credentialId +
             credentialPublicKey
-        return if (prfAuthData != null) {
-            authData + Cbor().encode(prfAuthData)
+        return if (extensionAuthData != null) {
+            authData + Cbor().encode(extensionAuthData)
         } else {
             authData
         }

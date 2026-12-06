@@ -422,10 +422,10 @@
     <string name="error_label_exists">Tento štítek už existuje.</string>
     <string name="autofill_block_restart">Aktivovat zamezení restartováním aplikace obsahující formulář.</string>
     <string name="autofill_block">Zamezit samovyplnění</string>
-    <string name="autofill_web_domain_blocklist_summary">Seznam domén, pro něž se zamezí samovyplnění</string>
-    <string name="autofill_web_domain_blocklist_title">Seznam blokovaných webových domén</string>
-    <string name="autofill_application_id_blocklist_summary">Seznam aplikací, v nichž se zamezí samovyplnění</string>
-    <string name="autofill_application_id_blocklist_title">Seznam blokovaných aplikací</string>
+    <string name="web_domain_blocklist_summary">Seznam domén, pro něž se zamezí samovyplnění</string>
+    <string name="web_domain_blocklist_title">Seznam blokovaných webových domén</string>
+    <string name="application_id_blocklist_summary">Seznam aplikací, v nichž se zamezí samovyplnění</string>
+    <string name="application_id_blocklist_title">Seznam blokovaných aplikací</string>
     <string name="filter">Vytřídit</string>
     <string name="subdomain_search_summary">Hledat ve webových doménách s omezením subdomén</string>
     <string name="subdomain_search_title">Hledat v subdoméně</string>
@@ -703,11 +703,11 @@
     <string name="passkeys_preference_title">Nastavení přístupových klíčů</string>
     <string name="passkeys_close_database_title">Zavřít databázi</string>
     <string name="passkeys_close_database_summary">Zavřít databázi po výběru přístupového klíče</string>
-    <string name="passkeys_privileged_apps_title">Privilegované aplikace</string>
-    <string name="passkeys_privileged_apps_summary">Spravovat prohlížeče ve vlastním seznamu privilegovaných aplikací</string>
-    <string name="passkeys_privileged_apps_explanation">VAROVÁNÍ: Privilegovaná aplikace funguje jako brána k získání původu autentifikace. Ujistěte se, že se jedná o důvěryhodnou aplikaci, pro zabránění bezpečnostním problémům.</string>
-    <string name="passkeys_privileged_apps_ask_title">Aplikace nerozpoznána</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s se pokouší provést akci přísupového klíče.\n\nChcete ji přidat do seznamu privilegovaných aplikací?</string>
+    <string name="privileged_apps_title">Privilegované aplikace</string>
+    <string name="privileged_apps_summary">Spravovat prohlížeče ve vlastním seznamu privilegovaných aplikací</string>
+    <string name="privileged_apps_explanation">VAROVÁNÍ: Privilegovaná aplikace funguje jako brána k získání původu autentifikace. Ujistěte se, že se jedná o důvěryhodnou aplikaci, pro zabránění bezpečnostním problémům.</string>
+    <string name="privileged_apps_ask_title">Aplikace nerozpoznána</string>
+    <string name="privileged_apps_ask_message">%1$s se pokouší provést akci přísupového klíče.\n\nChcete ji přidat do seznamu privilegovaných aplikací?</string>
     <string name="passkeys_missing_signature_app_ask_title">Chybějící podpis</string>
     <string name="passkeys_missing_signature_app_ask_explanation">VAROVÁNÍ: Přístupový klíč byl vytvořen z jiného klienta nebo byl vymazán podpis. Ujistěte se, že aplikace, kterou chcete autentifikovat, je součástí stejné služby a že je legitimní pro zabránění bezpečnostním problémům.\nPokud je aplikace prohlížeč, nepřidávejte její podpis do záznamu, ale do seznamu privilegovaných aplikací v nastavení.</string>
     <string name="passkeys_missing_signature_app_ask_message">Aplikace %1$s je nerozpoznaná a pokouší se o autentifikaci s existujícím přístupovým klíčem.</string>
@@ -783,4 +783,6 @@
     <string name="invalid_db_hmac">Ověření podpisu databáze selhalo. To může být způsobeno poškozením souboru nebo modifikací externí aplikací.</string>
     <string name="get_keepro">Získejte podporu KeePro</string>
     <string name="html_about_get_keepro">Zakoupením &lt;strong&gt;podpory KeePro&lt;/strong&gt; přímo podpoříte další aktivní vývoj, budoucí funkce a odemknete si další vizuální styly.</string>
+    <string name="show_database_action_messages_title">Zobrazit zprávy o načtení a uložení</string>
+    <string name="show_database_action_messages_summary">Zobrazit vyskakovací zprávu po načtení, uložení, sloučení nebo obnovení databáze</string>
 </resources>

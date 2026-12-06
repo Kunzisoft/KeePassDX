@@ -141,7 +141,6 @@
     <string name="settings_passkeys_key" translatable="false">settings_passkeys_key</string>
     <string name="passkeys_close_database_key" translatable="false">passkeys_close_database_key</string>
     <bool name="passkeys_close_database_default" translatable="false">true</bool>
-    <string name="passkeys_privileged_apps_key" translatable="false">passkeys_privileged_apps_key</string>
     <string name="passkeys_auto_select_key" translatable="false">passkeys_auto_select_key</string>
     <bool name="passkeys_auto_select_default" translatable="false">true</bool>
     <string name="passkeys_backup_eligibility_key" translatable="false">passkeys_backup_eligibility_key</string>
@@ -191,10 +190,11 @@
     <bool name="autofill_save_search_info_default" translatable="false">true</bool>
     <string name="autofill_ask_to_save_data_key" translatable="false">autofill_ask_to_save_data_key</string>
     <bool name="autofill_ask_to_save_data_default" translatable="false">false</bool>
-    <string name="autofill_application_id_blocklist_key" translatable="false">autofill_application_id_blocklist_key</string>
+    <string name="privileged_apps_key" translatable="false">passkeys_privileged_apps_key</string>
+    <string name="application_id_blocklist_key" translatable="false">autofill_application_id_blocklist_key</string>
     <string-array name="autofill_application_id_blocklist_default">
     </string-array>
-    <string name="autofill_web_domain_blocklist_key" translatable="false">autofill_web_domain_blocklist_key</string>
+    <string name="web_domain_blocklist_key" translatable="false">autofill_web_domain_blocklist_key</string>
     <string-array name="autofill_web_domain_blocklist_default">
         <item>localhost</item>
     </string-array>
