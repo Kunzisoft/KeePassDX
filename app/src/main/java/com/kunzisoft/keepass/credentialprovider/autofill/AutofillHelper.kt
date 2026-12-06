@@ -182,6 +182,7 @@ object AutofillHelper {
         context: Context,
         database: ContextualDatabase,
         entryInfo: EntryInfo,
+        globalSafe: Boolean,
         webSafe: Boolean,
         struct: StructureParser.Result,
         inlinePresentation: InlinePresentation?,
@@ -220,7 +221,7 @@ object AutofillHelper {
         datasetBuilder.setId(entryInfo.nodeId.toString())
 
         // Safe call, open the privileged app dialog if necessary
-        if (!webSafe && autofillComponent != null && searchInfo != null) {
+        if (!globalSafe && autofillComponent != null && searchInfo != null) {
             AutofillLauncherActivity.getPendingIntentForSelection(
                 context = context,
                 searchInfo = searchInfo,
@@ -461,12 +462,12 @@ object AutofillHelper {
             webScheme = parseResult.webScheme,
             webDomain = parseResult.webDomain
         )
-        val isGlobalSafeCall = context.isSafeCall(searchInfo)
-        val webSafe = context.isSafeWebCall(searchInfo)
+        val isGlobalSafe = context.isSafeCall(searchInfo)
+        val isSafeWeb = context.isSafeWebCall(searchInfo)
         // Add Header
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val packageName = context.packageName
-            val safeBitmap = context.safetyImageBitmap(isGlobalSafeCall, defaultBackground = false)
+            val safeBitmap = context.safetyImageBitmap(isGlobalSafe, defaultBackground = false)
             parseResult.webDomain?.let { webDomain ->
                 responseBuilder.setHeader(RemoteViews(packageName, R.layout.item_autofill_web_domain).apply {
                     setTextViewText(R.id.autofill_web_domain_text, webDomain)
@@ -509,7 +510,7 @@ object AutofillHelper {
                         compatInlineSuggestionsRequest = autofillComponent.compatInlineSuggestionsRequest,
                         positionItem = numberInlineSuggestions--,
                         entryInfo = entry,
-                        webSafe = webSafe
+                        webSafe = isSafeWeb
                     )
                 }
                 // Create dataset for each entry
@@ -518,7 +519,8 @@ object AutofillHelper {
                         context = context,
                         database = database,
                         entryInfo = entry,
-                        webSafe = webSafe,
+                        globalSafe = isGlobalSafe,
+                        webSafe = isSafeWeb,
                         struct = parseResult,
                         inlinePresentation = inlinePresentation,
                         autofillComponent = autofillComponent,
