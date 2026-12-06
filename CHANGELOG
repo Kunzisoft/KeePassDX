@@ -1,6 +1,6 @@
 KeePassDX(4.6.0)
  * Add PRF with prfAlreadyHashed for cross devices Passkeys #2815 #2816 (@hermannsorgel)
- * Add checks for application signatures and entries in the credential manager workflow
+ * Add checks for application signatures and entries in the credential manager workflow (@xcyraxx)
  * Add visual feedback on the presence of signatures for applications and entries
  * Fix templates without index #2779 #2817 (@ abdul-karim-mia)
  * Fix line breaks in multiline #2826 #2828 (@abdul-karim-mia)
