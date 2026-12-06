@@ -188,43 +188,49 @@ class MagikeyboardService : InputMethodService(),
             }
         }
 
+        fun updateEntries(
+            entryIdList: List<UUID>?,
+            searchInfo: SearchInfo?
+        ) {
+            entryIdList?.let {
+                if (entryIdList.isNotEmpty()) {
+                    entriesAdapter?.setEntries(
+                        entryIdList.mapNotNull {
+                            getEntryInfo(it)?.let { entry ->
+                                KeyboardEntriesAdapter.KeyboardEntry(
+                                    id = entry.nodeId.id,
+                                    icon = mDatabase?.let { database ->
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                            entry.buildIcon(
+                                                this@MagikeyboardService,
+                                                database
+                                            )
+                                        } else null
+                                    },
+                                    title = entry.getVisualTitle(),
+                                    subtitle = entry.username,
+                                    safeSource = entry.isSafetySigned(isWebSafeCall(searchInfo))
+                                )
+                            }
+                        }
+                    )
+                } else {
+                    entriesAdapter?.clear()
+                }
+            } ?: entriesAdapter?.clear()
+            assignKeyboardView()
+        }
+
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     _entryUUIDList.collect { entryIdList ->
-                        entryIdList?.let {
-                            if (entryIdList.isNotEmpty()) {
-                                entriesAdapter?.setEntries(
-                                    entryIdList.mapNotNull {
-                                        getEntryInfo(it)?.let { entry ->
-                                            KeyboardEntriesAdapter.KeyboardEntry(
-                                                id = entry.nodeId.id,
-                                                icon = mDatabase?.let { database ->
-                                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                                        entry.buildIcon(
-                                                            this@MagikeyboardService,
-                                                            database
-                                                        )
-                                                    } else null
-                                                },
-                                                title = entry.getVisualTitle(),
-                                                subtitle = entry.username,
-                                                safeSource = entry.isSafetySigned(isWebSafeCall(_searchInfo.value))
-                                            )
-                                        }
-                                    }
-                                )
-                            } else {
-                                entriesAdapter?.clear()
-                            }
-                        } ?: entriesAdapter?.clear()
-                        assignKeyboardView()
+                        updateEntries(entryIdList, _searchInfo.value)
                     }
                 }
-
                 launch {
-                    _searchInfo.collect {
-                        assignKeyboardView()
+                    _searchInfo.collect { searchInfo ->
+                        updateEntries(_entryUUIDList.value, searchInfo)
                     }
                 }
             }
