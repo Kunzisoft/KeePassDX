@@ -81,9 +81,7 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
         // Retrieve selection mode
         when (intent.retrieveSpecialMode()) {
             SpecialMode.SELECTION -> {
-                val searchInfo =
-                    intent.retrieveSearchInfo()
-                        ?: throw IOException("Search info is null")
+                val searchInfo = intent.retrieveSearchInfo() ?: throw IOException("Search info is null")
                 mAutofillComponent = intent.retrieveAutofillComponent()
                 PrivilegedAllowLists.checkPrivilegedBrowser(searchInfo, getApplication())
                 // Build search param

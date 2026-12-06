@@ -68,7 +68,6 @@ import com.kunzisoft.keepass.database.DatabaseTaskProvider
 import com.kunzisoft.keepass.database.element.Field
 import com.kunzisoft.keepass.database.element.node.NodeIdUUID
 import com.kunzisoft.keepass.database.helper.SearchHelper
-import com.kunzisoft.keepass.model.AppOrigin
 import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.services.ClipboardEntryNotificationService
@@ -169,7 +168,7 @@ class MagikeyboardService : InputMethodService(),
         }
 
         entriesAdapter = KeyboardEntriesAdapter(this)
-        entriesAdapter?.entrySelectionListener = object  : KeyboardEntriesAdapter.EntrySelectionListener {
+        entriesAdapter?.entrySelectionListener = object : KeyboardEntriesAdapter.EntrySelectionListener {
             override fun onEntrySelected(item: KeyboardEntriesAdapter.KeyboardEntry) {
                 KeyboardEntryNotificationService.launchNotificationIfAllowed(
                     this@MagikeyboardService,
@@ -182,9 +181,11 @@ class MagikeyboardService : InputMethodService(),
         fieldsAdapter = KeyboardFieldsAdapter(this)
         fieldsAdapter?.onItemClickListener = object : KeyboardFieldsAdapter.OnItemClickListener {
             override fun onItemClick(item: Field) {
-                getEntryInfo()?.getGeneratedFieldValue(item.name)?.let { otpToken ->
-                    currentInputConnection.commitText(String(otpToken), 1)
-                    actionTabAutomatically()
+                performSafeAction {
+                    getEntryInfo()?.getGeneratedFieldValue(item.name)?.let { otpToken ->
+                        currentInputConnection.commitText(String(otpToken), 1)
+                        actionTabAutomatically()
+                    }
                 }
             }
         }
@@ -468,49 +469,59 @@ class MagikeyboardService : InputMethodService(),
                 dismissCustomKeys()
             }
             KEY_USERNAME -> {
-                getEntryInfo()?.username?.let { username ->
-                    currentInputConnection.commitText(username, 1)
+                performSafeAction {
+                    getEntryInfo()?.username?.let { username ->
+                        currentInputConnection.commitText(username, 1)
+                    }
+                    actionTabAutomatically()
                 }
-                actionTabAutomatically()
             }
             KEY_PASSWORD -> {
-                val entryInfoKey = getEntryInfo()
-                entryInfoKey?.password?.let { password ->
-                    currentInputConnection.commitText(String(password), 1)
+                performSafeAction {
+                    val entryInfoKey = getEntryInfo()
+                    entryInfoKey?.password?.let { password ->
+                        currentInputConnection.commitText(String(password), 1)
+                    }
+                    val otpFieldExists = entryInfoKey?.containsOtpToken() ?: false
+                    actionGoAutomatically(!otpFieldExists)
                 }
-                val otpFieldExists = entryInfoKey?.containsOtpToken() ?: false
-                actionGoAutomatically(!otpFieldExists)
             }
             KEY_OTP -> {
-                getEntryInfo()?.let { entryInfo ->
-                    entryInfo.getOtpToken()?.let {
-                        currentInputConnection.commitText(String(it), 1)
-                    }
-                }
-                actionGoAutomatically()
-            }
-            KEY_OTP_ALT -> {
-                getEntryInfo()?.let { entryInfo ->
-                    val otpToken = entryInfo.getOtpToken()?.copyOf()
-                    if (otpToken != null && otpToken.isNotEmpty()) {
-                        // Cut to fill each digit separatelyKeyEvent.KEYCODE_TAB
-                        otpToken.forEachIndexed { index, char ->
-                            currentInputConnection.commitText(char.toString(), 1)
-                            if (index < (otpToken.size-1))
-                                currentInputConnection.sendKeyEvent(
-                                    KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_TAB)
-                                )
+                performSafeAction {
+                    getEntryInfo()?.let { entryInfo ->
+                        entryInfo.getOtpToken()?.let {
+                            currentInputConnection.commitText(String(it), 1)
                         }
                     }
-                    otpToken?.clear()
+                    actionGoAutomatically()
                 }
-                actionGoAutomatically()
+            }
+            KEY_OTP_ALT -> {
+                performSafeAction {
+                    getEntryInfo()?.let { entryInfo ->
+                        val otpToken = entryInfo.getOtpToken()?.copyOf()
+                        if (otpToken != null && otpToken.isNotEmpty()) {
+                            // Cut to fill each digit separatelyKeyEvent.KEYCODE_TAB
+                            otpToken.forEachIndexed { index, char ->
+                                currentInputConnection.commitText(char.toString(), 1)
+                                if (index < (otpToken.size - 1))
+                                    currentInputConnection.sendKeyEvent(
+                                        KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_TAB)
+                                    )
+                            }
+                        }
+                        otpToken?.clear()
+                    }
+                    actionGoAutomatically()
+                }
             }
             KEY_URL -> {
-                getEntryInfo()?.url?.let { url ->
-                    currentInputConnection.commitText(url, 1)
+                performSafeAction {
+                    getEntryInfo()?.url?.let { url ->
+                        currentInputConnection.commitText(url, 1)
+                    }
+                    actionGoAutomatically()
                 }
-                actionGoAutomatically()
             }
             KEY_FIELDS -> {
                 getEntryInfo()?.getCustomFieldsForFilling()?.let { customFields ->
@@ -519,13 +530,24 @@ class MagikeyboardService : InputMethodService(),
                         notifyDataSetChanged()
                     }
                 }
-                popupCustomKeys?.showAtLocation(keyboardView,
-                    Gravity.END or Gravity.TOP, 0, 180)
+                popupCustomKeys?.showAtLocation(
+                    keyboardView,
+                    Gravity.END or Gravity.TOP, 0, 180
+                )
             }
             Keyboard.KEYCODE_DELETE -> {
                 inputConnection.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL))
             }
             Keyboard.KEYCODE_DONE -> inputConnection.performEditorAction(EditorInfo.IME_ACTION_GO)
+        }
+    }
+
+    private fun performSafeAction(action: () -> Unit) {
+        val searchInfo = _searchInfo.value
+        if (searchInfo != null && !isSafeCall(searchInfo)) {
+            launchEntrySelection(searchInfo)
+        } else {
+            action.invoke()
         }
     }
 

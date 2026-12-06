@@ -184,7 +184,9 @@ object AutofillHelper {
         entryInfo: EntryInfo,
         webSafe: Boolean,
         struct: StructureParser.Result,
-        inlinePresentation: InlinePresentation?
+        inlinePresentation: InlinePresentation?,
+        autofillComponent: AutofillComponent? = null,
+        searchInfo: SearchInfo? = null
     ): Dataset {
         val remoteViews: RemoteViews = newRemoteViews(
             context,
@@ -216,6 +218,17 @@ object AutofillHelper {
         }
 
         datasetBuilder.setId(entryInfo.nodeId.toString())
+
+        // Safe call, open the privileged app dialog if necessary
+        if (!webSafe && autofillComponent != null && searchInfo != null) {
+            AutofillLauncherActivity.getPendingIntentForSelection(
+                context = context,
+                searchInfo = searchInfo,
+                autofillComponent = autofillComponent,
+            )?.let { pendingIntent ->
+                datasetBuilder.setAuthentication(pendingIntent.intentSender)
+            }
+        }
 
         struct.usernameId?.let { usernameId ->
             datasetBuilder.addValueToDatasetBuilder(
@@ -507,7 +520,9 @@ object AutofillHelper {
                         entryInfo = entry,
                         webSafe = webSafe,
                         struct = parseResult,
-                        inlinePresentation = inlinePresentation
+                        inlinePresentation = inlinePresentation,
+                        autofillComponent = autofillComponent,
+                        searchInfo = searchInfo
                     )
                 )
             } catch (e: Exception) {
