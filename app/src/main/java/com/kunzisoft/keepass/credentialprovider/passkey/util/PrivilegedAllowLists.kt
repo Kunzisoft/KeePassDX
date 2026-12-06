@@ -211,6 +211,43 @@ object PrivilegedAllowLists {
     }
 
     /**
+     * Adds a list of custom AndroidPrivilegedApp objects to the existing custom privileged apps.
+     *
+     * @param context Context for file operations.
+     * @param privilegedApps The list of apps to add.
+     * @return True if saving was successful, false otherwise.
+     */
+    fun addCustomPrivilegedApps(
+        context: Context,
+        privilegedApps: List<AndroidPrivilegedApp>
+    ): Boolean {
+        val existingApps = retrieveCustomPrivilegedApps(context).toMutableList()
+        for (app in privilegedApps) {
+            val existingIndex = existingApps.indexOfFirst { it.packageName == app.packageName }
+            if (existingIndex != -1) {
+                existingApps[existingIndex] = app
+            } else {
+                existingApps.add(app)
+            }
+        }
+        return saveCustomPrivilegedApps(context, existingApps)
+    }
+
+    /**
+     * Adds a custom AndroidPrivilegedApp object to the existing custom privileged apps.
+     *
+     * @param context Context for file operations.
+     * @param privilegedApp The app to add.
+     * @return True if saving was successful, false otherwise.
+     */
+    fun addCustomPrivilegedApps(
+        context: Context,
+        privilegedApp: AndroidPrivilegedApp
+    ): Boolean {
+        return addCustomPrivilegedApps(context, listOf(privilegedApp))
+    }
+
+    /**
      * Saves a list of custom AndroidPrivilegedApp objects to a JSON file.
      *
      * @param context Context for file operations.

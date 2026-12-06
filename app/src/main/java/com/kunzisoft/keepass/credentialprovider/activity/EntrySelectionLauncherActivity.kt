@@ -95,7 +95,7 @@ class EntrySelectionLauncherActivity : DatabaseModeActivity() {
                         showAppPrivilegedDialog(
                             temptingApp = uiState.temptingApp,
                             onAccept = {
-                                entrySelectionViewModel.saveCustomPrivilegedApp(
+                                entrySelectionViewModel.addCustomPrivilegedApp(
                                     intent = intent,
                                     specialMode = mSpecialMode,
                                     database = mDatabase,

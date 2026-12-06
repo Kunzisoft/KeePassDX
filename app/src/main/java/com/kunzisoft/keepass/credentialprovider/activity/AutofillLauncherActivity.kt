@@ -104,7 +104,7 @@ class AutofillLauncherActivity : DatabaseModeActivity() {
                         showAppPrivilegedDialog(
                             temptingApp = uiState.temptingApp,
                             onAccept = {
-                                autofillLauncherViewModel.saveCustomPrivilegedApp(
+                                autofillLauncherViewModel.addCustomPrivilegedApp(
                                     intent = intent,
                                     specialMode = mSpecialMode,
                                     database = mDatabase,

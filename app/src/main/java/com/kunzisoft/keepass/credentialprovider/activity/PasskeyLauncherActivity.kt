@@ -24,7 +24,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -205,7 +204,7 @@ class PasskeyLauncherActivity : AuthenticationLauncherActivity() {
         showAppPrivilegedDialog(
             temptingApp = temptingApp,
             onAccept = {
-                passkeyLauncherViewModel.saveCustomPrivilegedApp(
+                passkeyLauncherViewModel.addCustomPrivilegedApp(
                     intent = intent,
                     specialMode = mSpecialMode,
                     database = mDatabase,
