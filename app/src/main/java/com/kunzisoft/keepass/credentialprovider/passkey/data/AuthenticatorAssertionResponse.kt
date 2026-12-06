@@ -39,17 +39,17 @@ class AuthenticatorAssertionResponse(
 
     override var clientJson = JSONObject()
     private var authenticatorData: ByteArray = run {
-        val prfAuthData = clientExtensionResults?.toAuthDataCbor(isRegistration = false)
+        val extensionAuthData = clientExtensionResults?.toAuthDataCbor(isRegistration = false)
         val authData = AuthenticatorData.buildAuthenticatorData(
             relyingPartyId = requestOptions.rpId.toByteArray(),
             userPresent = userPresent,
             userVerified = userVerified,
             backupEligibility = backupEligibility,
             backupState = backupState,
-            extensionsPresent = prfAuthData != null
+            extensionsPresent = extensionAuthData != null
         )
-        if (prfAuthData != null) {
-            authData + Cbor().encode(prfAuthData)
+        if (extensionAuthData != null) {
+            authData + Cbor().encode(extensionAuthData)
         } else {
             authData
         }

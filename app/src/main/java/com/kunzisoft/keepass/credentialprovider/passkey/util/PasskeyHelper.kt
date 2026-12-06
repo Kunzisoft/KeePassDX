@@ -292,12 +292,12 @@ object PasskeyHelper {
     fun computePrfValue(
         secret: ByteArray,
         salt: ByteArray,
-        alreadyHashed: Boolean = false
+        saltAlreadyHashed: Boolean = false
     ): ByteArray {
-        return HashManager.hmacSha256(secret, if (alreadyHashed) salt else derivePrfSalt(salt))
+        return HashManager.hmacSha256(secret, if (saltAlreadyHashed) salt else derivePrfSalt(salt))
     }
 
-    internal fun buildPrfOutput(
+    private fun buildPrfOutput(
         prfInputs: AuthenticationExtensionsPRFInputs? = null,
         credentialId: String? = null,
         secret: CharArray? = null,
@@ -308,11 +308,12 @@ object PasskeyHelper {
         if (!isRegistration && secret == null)
             return null
         val eval = prfInputs.evalByCredential?.get(credentialId) ?: prfInputs.eval
+        val prfAlreadyHashed = prfInputs.prfAlreadyHashed == true
         return if (eval != null && secret != null) {
             val prfSecretBytes = Base64Helper.b64DecodeFromCharArray(secret)
             val results = AuthenticationExtensionsPRFValues(
-                first = computePrfValue(prfSecretBytes, eval.first, prfInputs.alreadyHashed),
-                second = eval.second?.let { computePrfValue(prfSecretBytes, it, prfInputs.alreadyHashed) }
+                first = computePrfValue(prfSecretBytes, eval.first, prfAlreadyHashed),
+                second = eval.second?.let { computePrfValue(prfSecretBytes, it, prfAlreadyHashed) }
             )
             prfSecretBytes.fill(0)
             AuthenticationExtensionsPRFOutputs(
