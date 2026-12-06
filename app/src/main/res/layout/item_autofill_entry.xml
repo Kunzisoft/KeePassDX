@@ -26,23 +26,27 @@
         android:layout_width="24dp"
         android:layout_height="24dp"
         android:layout_gravity="center"
-        android:layout_marginRight="12dp"
-        android:layout_marginEnd="12dp"
-        android:layout_marginLeft="12dp"
         android:layout_marginStart="12dp"
         android:contentDescription="@string/content_description_entry_icon"
         android:src="@drawable/ic_arrow_right_green_24dp" />
 
     <TextView
         android:id="@+id/autofill_entry_text"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
+        android:layout_weight="1"
         android:maxLines="2"
         android:ellipsize="end"
-        android:paddingRight="12dp"
-        android:paddingEnd="12dp"
-        android:paddingLeft="0dp"
-        android:paddingStart="0dp"
+        android:paddingHorizontal="12dp"
         android:textAppearance="?android:attr/textAppearanceListItemSmall" />
+
+    <ImageView
+        android:id="@+id/autofill_entry_safety_icon"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_gravity="center"
+        android:layout_marginEnd="12dp"
+        android:contentDescription="@string/about"
+        android:src="@drawable/ic_safety_check_off_white_24dp"/>
 </LinearLayout>

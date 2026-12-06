@@ -24,7 +24,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -56,6 +55,7 @@ import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_ENTRY_TASK
 import com.kunzisoft.keepass.tasks.ActionRunnable
 import com.kunzisoft.keepass.utils.AppUtil.randomRequestCode
+import com.kunzisoft.keepass.view.showAppPrivilegedDialog
 import com.kunzisoft.keepass.view.toastError
 import kotlinx.coroutines.launch
 
@@ -201,35 +201,20 @@ class PasskeyLauncherActivity : AuthenticationLauncherActivity() {
     private fun showAppPrivilegedDialog(
         temptingApp: AndroidPrivilegedApp
     ) {
-        Log.w(javaClass.simpleName, "No privileged apps file found")
-        AlertDialog.Builder(this@PasskeyLauncherActivity).apply {
-            setTitle(getString(R.string.passkeys_privileged_apps_ask_title))
-            setMessage(StringBuilder()
-                .append(
-                    getString(
-                        R.string.passkeys_privileged_apps_ask_message,
-                        temptingApp.toString()
-                    )
-                )
-                .append("\n\n")
-                .append(getString(R.string.passkeys_privileged_apps_explanation))
-                .toString()
-            )
-            setPositiveButton(android.R.string.ok) { _, _ ->
-                passkeyLauncherViewModel.saveCustomPrivilegedApp(
+        showAppPrivilegedDialog(
+            temptingApp = temptingApp,
+            onAccept = {
+                passkeyLauncherViewModel.addCustomPrivilegedApp(
                     intent = intent,
                     specialMode = mSpecialMode,
                     database = mDatabase,
                     temptingApp = temptingApp
                 )
-            }
-            setNegativeButton(android.R.string.cancel) { _, _ ->
+            },
+            onCancel = {
                 passkeyLauncherViewModel.cancelResult()
             }
-            setOnCancelListener {
-                passkeyLauncherViewModel.cancelResult()
-            }
-        }.create().show()
+        )
     }
 
     /**

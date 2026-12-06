@@ -595,7 +595,7 @@
     <string name="education_device_unlock_summary">Conectați-vă parola la datele biometrice scanate sau la credențialele dispozitivului pentru a vă debloca rapid baza de date.</string>
     <string name="upper_case">LITERE MARI</string>
     <string name="title_case">Litere Mari de Titlu</string>
-    <string name="autofill_application_id_blocklist_title">Lista de blocare a aplicațiilor</string>
+    <string name="application_id_blocklist_title">Lista de blocare a aplicațiilor</string>
     <string name="autofill_block">Blochează completarea automată</string>
     <string name="keyboard_previous_lock_title">Blochează baza de date</string>
     <string name="keyboard_change">Tastatură de comutare</string>
@@ -629,11 +629,11 @@
     <string name="education_setup_OTP_summary">Configurați gestionarea parolei unice (HOTP / TOTP) pentru a genera un token solicitat pentru autentificarea cu doi factori (2FA).</string>
     <string name="enable_screenshot_mode_title">Modul captură de ecran</string>
     <string name="consider_chars_filter">Luați în considerare caracterele</string>
-    <string name="autofill_application_id_blocklist_summary">Lista de blocare care împiedică completarea automată a aplicațiilor</string>
+    <string name="application_id_blocklist_summary">Lista de blocare care împiedică completarea automată a aplicațiilor</string>
     <string name="autofill_ask_to_save_data_title">Solicită salvarea datelor</string>
-    <string name="autofill_web_domain_blocklist_summary">Lista de blocare care previne completarea automată a domeniilor web</string>
+    <string name="web_domain_blocklist_summary">Lista de blocare care previne completarea automată a domeniilor web</string>
     <string name="unit_gibibyte">GiB</string>
-    <string name="autofill_web_domain_blocklist_title">Lista de blocare a domeniilor web</string>
+    <string name="web_domain_blocklist_title">Lista de blocare a domeniilor web</string>
     <string name="unit_mebibyte">MiB</string>
     <string name="back_to_previous_keyboard">Înapoi la tastatura precedentă</string>
     <string name="select_entry">Selectează înregistrarea</string>
@@ -684,10 +684,10 @@
     <string name="warning_overwrite_data_title">Se suprascriu datele existente?</string>
     <string name="warning_overwrite_data_description">Această acțiune va înlocui datele existente din înregistrare, poți recupera datele vechi dacă istoricul este activat.</string>
     <string name="credential_provider">Acreditările furnizorului</string>
-    <string name="passkeys_privileged_apps_title">Aplicații privilegiate</string>
-    <string name="passkeys_privileged_apps_summary">Gestionează browser-ele din lista personalizată de aplicații privilegiate</string>
-    <string name="passkeys_privileged_apps_explanation">AVERTISMENT: O aplicație privilegiată acționează ca o poartă de acces pentru a determina originea unei autentificări. Asigură-te că este legitimă pentru a evita probleme de securitate.</string>
-    <string name="passkeys_privileged_apps_ask_title">Aplicație nerecunoscută</string>
+    <string name="privileged_apps_title">Aplicații privilegiate</string>
+    <string name="privileged_apps_summary">Gestionează browser-ele din lista personalizată de aplicații privilegiate</string>
+    <string name="privileged_apps_explanation">AVERTISMENT: O aplicație privilegiată acționează ca o poartă de acces pentru a determina originea unei autentificări. Asigură-te că este legitimă pentru a evita probleme de securitate.</string>
+    <string name="privileged_apps_ask_title">Aplicație nerecunoscută</string>
     <string name="passkeys_missing_signature_app_ask_title">Lipsește semnătura</string>
     <string name="passkeys_auto_select_title">Selectare automată</string>
     <string name="passkeys_auto_select_summary">Selectare automată dacă există o singură intrare și baza de date este deschisă, doar dacă aplicația solicitantă este compatibilă</string>
@@ -703,7 +703,7 @@
     <string name="passkeys_preference_title">Setări pentru cheile de acces</string>
     <string name="passkeys_close_database_title">Închide baza de date</string>
     <string name="passkeys_close_database_summary">Închide baza de date după selectarea cheii de acces</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s încearcă să efectueze o acțiune cu cheia de acces.\n\nO adaugi în lista de aplicații privilegiate?</string>
+    <string name="privileged_apps_ask_message">%1$s încearcă să efectueze o acțiune cu cheia de acces.\n\nO adaugi în lista de aplicații privilegiate?</string>
     <string name="passkeys_missing_signature_app_ask_explanation">AVERTISMENT: Cheia de acces a fost creată de un alt client sau semnătura a fost ștearsă. Asigură-te că aplicația pe care dorești să o autentifici face parte din același serviciu și este legitimă pentru a evita problemele de securitate.\nDacă aplicația este un browser, nu adăuga semnătura acesteia la intrare, ci la lista de aplicații privilegiate din setări.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s este nerecunoscută și încearcă să se autentifice cu o cheie de acces existentă.</string>
     <string name="passkeys_missing_signature_app_ask_question">Adaugi semnătura aplicației la intrarea cheii de acces?</string>
@@ -769,4 +769,6 @@
     <string name="invalid_db_hmac">Verificarea semnăturii bazei de date a eșuat. Aceasta poate fi cauzată de deteriorarea fișierului sau de modificarea acestuia de către o aplicație externă.</string>
     <string name="get_keepro">Obține asistență KeePro</string>
     <string name="html_about_get_keepro">Prin achiziționarea &lt;strong&gt;KeePro Support&lt;/strong&gt;, contribui direct la finanțarea dezvoltării active continue, a funcționalităților viitoare și deblochezi stiluri vizuale opționale.</string>
+    <string name="show_database_action_messages_title">Afișează mesajele de încărcare și salvare</string>
+    <string name="show_database_action_messages_summary">Afișează un mesaj de notificare atunci când baza de date este încărcată, salvată, îmbinată sau reîncărcată</string>
 </resources>

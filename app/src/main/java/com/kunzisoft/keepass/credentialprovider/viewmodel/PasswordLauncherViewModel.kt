@@ -45,6 +45,7 @@ import com.kunzisoft.keepass.credentialprovider.passkey.util.PasswordHelper.retr
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PasswordHelper.retrievePasswordUsageRequestParameters
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.element.EntryId
+import com.kunzisoft.keepass.database.exception.AppOriginSignatureMismatchException
 import com.kunzisoft.keepass.database.helper.SearchHelper
 import com.kunzisoft.keepass.model.AppOrigin
 import com.kunzisoft.keepass.model.PasswordInfo
@@ -179,22 +180,23 @@ class PasswordLauncherViewModel(application: Application): CredentialLauncherVie
         withContext(Dispatchers.IO) {
             // Check AppOrigin
             val origin = passwordInfo.appOrigin
-            if (origin == null || origin.isTheSameOriginThan(mAppOrigin).not())
-                throw SecurityException("Password origin do not match")
-            else {
-                val passwordCredential = PasswordCredential(
-                    id = passwordInfo.username,
-                    password = String(passwordInfo.password)
-                )
-                // Build the response
-                val result = Intent()
-                PendingIntentHandler.setGetCredentialResponse(
-                    result,
-                    GetCredentialResponse(passwordCredential)
-                )
-                withContext(Dispatchers.Main) {
-                    setResult(result, lockDatabase = mLockDatabaseAfterSelection)
-                }
+            // TODO Change
+            if (origin != null && origin.containsAndroidOriginSignature()) {
+                if (mAppOrigin == null || origin.isTheSameOriginThan(mAppOrigin).not())
+                    throw AppOriginSignatureMismatchException()
+            }
+            val passwordCredential = PasswordCredential(
+                id = passwordInfo.username,
+                password = String(passwordInfo.password)
+            )
+            // Build the response
+            val result = Intent()
+            PendingIntentHandler.setGetCredentialResponse(
+                result,
+                GetCredentialResponse(passwordCredential)
+            )
+            withContext(Dispatchers.Main) {
+                setResult(result, lockDatabase = mLockDatabaseAfterSelection)
             }
         }
     }

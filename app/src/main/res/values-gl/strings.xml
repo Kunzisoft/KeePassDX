@@ -467,7 +467,7 @@
     <string name="back_to_previous_keyboard">Volver ao teclado anterior</string>
     <string name="autofill_inline_suggestions_summary">Tentar mostrar suxestións de autocompletado directamente desde un teclado compatíbel</string>
     <string name="autofill_manual_selection_summary">Mostrar opción para permitir ao usuario seleccionar a entrada da base de datos</string>
-    <string name="autofill_web_domain_blocklist_title">Lista de bloqueo dos dominios web</string>
+    <string name="web_domain_blocklist_title">Lista de bloqueo dos dominios web</string>
     <string name="autofill_block">Bloquear autocompletado</string>
     <string name="allow_copy_password_title">Confiar no portapapeis</string>
     <string name="monospace_font_fields_enable_summary">Cambiar a fonte usada nos campos para mellorar a visibilidade dos caracteres</string>
@@ -522,8 +522,8 @@
     <string name="keyboard_notification_entry_clear_close_summary">Fechar a base de datos ao fechar a notificación</string>
     <string name="keyboard_previous_search_summary">Cambiar automaticamente ao teclado previo na pantalla de procura</string>
     <string name="autofill_save_search_info_summary">Tentar gardar informacións de procuras ao facer unha selección manual da entrada para usos futuros</string>
-    <string name="autofill_application_id_blocklist_title">Lista de bloqueo das aplicacións</string>
-    <string name="autofill_application_id_blocklist_summary">Lista de bloqueo sen permiso para autocompletar automaticamente</string>
+    <string name="application_id_blocklist_title">Lista de bloqueo das aplicacións</string>
+    <string name="application_id_blocklist_summary">Lista de bloqueo sen permiso para autocompletar automaticamente</string>
     <string name="education_select_database_summary">Abra o seu arquivo de base de datos dende o seu explorador de ficheiros para usalo.</string>
     <string name="education_field_copy_summary">Os campos copiados poden ser pegados en calquer lado.
 \n
@@ -631,7 +631,7 @@
     <string name="style_choose_title">Tema da aplicación</string>
     <string name="download_finalization">A finalizar…</string>
     <string name="icon_section_standard">Estándar</string>
-    <string name="autofill_web_domain_blocklist_summary">Lista de dominios web bloqueados sen permiso de autocompletado</string>
+    <string name="web_domain_blocklist_summary">Lista de dominios web bloqueados sen permiso de autocompletado</string>
     <string name="download_canceled">Cancelado!</string>
     <string name="education_generate_password_summary">Xere un contrasinal forte a asociar coa súa entrada, defínao facilmente segundo os criterios do formulario e non esqueza tornalo seguro.</string>
     <string name="education_add_attachment_summary">Suba un anexo á súa entrada para gardar datos externos importantes.</string>
@@ -677,10 +677,10 @@
     <string name="passkeys_preference_title">Configuración das chaves de acceso</string>
     <string name="passkeys_close_database_title">Pechar a base de datos</string>
     <string name="passkeys_close_database_summary">Pechar a base de datos tras seleccionar a chave de acceso</string>
-    <string name="passkeys_privileged_apps_title">Aplicacións con privilexios</string>
-    <string name="passkeys_privileged_apps_summary">Xestionar os navegadores na lista personalizada de aplicacións privilexiadas</string>
-    <string name="passkeys_privileged_apps_explanation">AVISO: Unha aplicación con privilexios actúa como pasarela para obter a orixe dunha autenticación. Asegúrese da súa lexitimidade para evitar problemas de seguridade.</string>
-    <string name="passkeys_privileged_apps_ask_title">App non recoñecida</string>
+    <string name="privileged_apps_title">Aplicacións con privilexios</string>
+    <string name="privileged_apps_summary">Xestionar os navegadores na lista personalizada de aplicacións privilexiadas</string>
+    <string name="privileged_apps_explanation">AVISO: Unha aplicación con privilexios actúa como pasarela para obter a orixe dunha autenticación. Asegúrese da súa lexitimidade para evitar problemas de seguridade.</string>
+    <string name="privileged_apps_ask_title">App non recoñecida</string>
     <string name="passkeys_missing_signature_app_ask_title">Falta a sinatura</string>
     <string name="passkeys_missing_signature_app_ask_explanation">AVISO: A clave de acceso creouse desde outro cliente ou a sinatura foi eliminada. Asegúrate de que a app coa que queres autenticarte forma parte do mesmo servizo e é lexítima para evitar problemas de seguridade.  \nSe a app é un navegador, non engadas a súa sinatura á entrada, senón á lista de aplicacións privilexiadas na configuración.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s non se recoñece e intenta autenticarse cunha chave de acceso existente.</string>
@@ -750,7 +750,7 @@
     <string name="keyboard_auto_switch_title">Cambio automático de Magickeyboard</string>
     <string name="education_validate_entry_summary">Lembra validar a entrada e gardar a base de datos.\n\nSe se activa un bloqueo automático e esqueces que estabas a facer unha modificación, corres o risco de perder os teus datos.</string>
     <string name="menu_database_settings_summary">Metadatos, papeleira, modelos, historial</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s tenta realizar unha acción de chave de acceso. \n \nEngadilo á lista de aplicacións con privilexios?</string>
+    <string name="privileged_apps_ask_message">%1$s tenta realizar unha acción de chave de acceso. \n \nEngadilo á lista de aplicacións con privilexios?</string>
     <string name="benchmarking">Avaliando o rendemento…</string>
     <string name="education_user_verification_summary">Cambia o modo de verificación de usuario para a sesión.\n\n\"Verificación de usuario activada\" verifica as accións sobre campos protexidos e configuracións da base de datos.\n\"Verificación de usuario desactivada\" permíteche modificar calquera dato da base de datos sen verificación.</string>
 </resources>

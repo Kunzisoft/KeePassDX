@@ -444,10 +444,10 @@
     <string name="error_label_exists">Ce label existe déjà.</string>
     <string name="autofill_block_restart">Redémarrez l’application contenant le formulaire pour activer le blocage.</string>
     <string name="autofill_block">Blocker le remplissage automatique</string>
-    <string name="autofill_web_domain_blocklist_summary">Liste de blocage qui empêche le remplissage automatique des domaines Web</string>
-    <string name="autofill_web_domain_blocklist_title">Liste de blocage de domaine Web</string>
-    <string name="autofill_application_id_blocklist_summary">Liste de blocage qui empêche le remplissage automatique des applications</string>
-    <string name="autofill_application_id_blocklist_title">Liste de blocage d’application</string>
+    <string name="web_domain_blocklist_summary">Liste de blocage qui empêche le remplissage automatique des domaines Web</string>
+    <string name="web_domain_blocklist_title">Liste de blocage de domaine Web</string>
+    <string name="application_id_blocklist_summary">Liste de blocage qui empêche le remplissage automatique des applications</string>
+    <string name="application_id_blocklist_title">Liste de blocage d’application</string>
     <string name="filter">Filtre</string>
     <string name="subdomain_search_summary">Recherche des domaines Web avec des contraintes de sous-domaines</string>
     <string name="subdomain_search_title">Recherche de sous-domaine</string>
@@ -646,6 +646,7 @@
     <string name="character_count">Nombre de caractères : %1$d</string>
     <string name="auto_type">Auto-Type</string>
     <string name="error_empty_key">La clé ne peut pas être vide.</string>
+    <string name="error_app_origin_signature_mismatch">La signature de l\'application ne correspond pas. Cet élément ne peut pas être sélectionné.</string>
     <string name="remember_hardware_key_title">Mémoriser les clés matérielles</string>
     <string name="html_about_privacy">&lt;strong&gt;Aucune donnée utilisateur n\'est récupérée&lt;/strong&gt;, cette application ne se connecte à aucun serveur, ne fonctionne que localement et respecte totalement la vie privée des utilisateurs.</string>
     <string name="screenshot_mode_banner_text">Mode capture d\'écran</string>
@@ -701,11 +702,11 @@
     <string name="passkeys_close_database_title">Fermer la base de données</string>
     <string name="credential_provider">Fournisseur d\'authentification</string>
     <string name="passkeys_close_database_summary">Fermer la base de données après la sélection d\'un mot de passe</string>
-    <string name="passkeys_privileged_apps_title">Applications privilégiées</string>
-    <string name="passkeys_privileged_apps_summary">Gérer les navigateurs dans la liste personnalisée des applications privilégiées</string>
-    <string name="passkeys_privileged_apps_explanation">AVERTISSEMENT : une application privilégiée sert de passerelle pour récupérer l\'origine d\'une authentification. Assurez-vous de sa légitimité afin d\'éviter tout problème de sécurité.</string>
-    <string name="passkeys_privileged_apps_ask_title">Application non reconnue</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s tente d\'effectuer une action Passkey.\n\nL\'ajouter à la liste des applications privilégiées ?</string>
+    <string name="privileged_apps_title">Applications privilégiées</string>
+    <string name="privileged_apps_summary">Gérer les navigateurs dans la liste personnalisée des applications privilégiées</string>
+    <string name="privileged_apps_explanation">AVERTISSEMENT : une application privilégiée sert de passerelle pour récupérer l\'origine d\'une authentification. Assurez-vous de sa légitimité afin d\'éviter tout problème de sécurité.</string>
+    <string name="privileged_apps_ask_title">Application non reconnue</string>
+    <string name="privileged_apps_ask_message">%1$s tente d\'effectuer une action d\'identifiant.\n\nL\'ajouter à la liste des applications privilégiées ?</string>
     <string name="passkeys_missing_signature_app_ask_title">Signature manquante</string>
     <string name="passkeys_missing_signature_app_ask_explanation">AVERTISSEMENT : la clé d\'accès a été créée à partir d\'un autre client ou la signature a été supprimée. Assurez-vous que l\'application que vous souhaitez authentifier fait partie du même service et qu\'elle est légitime afin d\'éviter tout problème de sécurité.\nSi l\'application est un navigateur, n\'ajoutez pas sa signature à l\'entrée, mais à la liste des applications privilégiées dans les paramètres.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s n\'est pas reconnu et tente de s\'authentifier avec une clé d\'accès existante.</string>
@@ -780,4 +781,6 @@
     <string name="invalid_db_hmac">La vérification de la signature de la base de données a échoué. Cela peut être à cause d\'une corruption de fichier ou une modification par une appli externe.</string>
     <string name="html_about_get_keepro">En achetant &lt;strong&gt;KeyPro Support&lt;/strong&gt; (Soutien KeyPro), vous financez directement la continuité du développement actif, les fonctionnalités futures, et vous débloquez des styles visuels facultatifs.</string>
     <string name="get_keepro">Obtenir KeePro Support</string>
+    <string name="show_database_action_messages_title">Affichée les messages de chargement et enregistrement</string>
+    <string name="show_database_action_messages_summary">Afficher un message quand la base de données est chargée, enregistrée, fusionnée ou rechargée</string>
 </resources>

@@ -13,6 +13,8 @@ import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.retrieveNod
 import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.retrieveSearchInfo
 import com.kunzisoft.keepass.credentialprovider.SpecialMode
 import com.kunzisoft.keepass.credentialprovider.TypeMode
+import com.kunzisoft.keepass.credentialprovider.passkey.data.AndroidPrivilegedApp
+import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowLists
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.exception.RegisterInReadOnlyDatabaseException
 import com.kunzisoft.keepass.database.helper.SearchHelper
@@ -52,6 +54,18 @@ class EntrySelectionViewModel(application: Application): CredentialLauncherViewM
         }
     }
 
+    fun showAppPrivilegedDialog(temptingApp: AndroidPrivilegedApp) {
+        mUiState.value = UIState.ShowAppPrivilegedDialog(temptingApp)
+    }
+
+    override fun onExceptionOccurred(e: Throwable) {
+        if (e is PrivilegedAllowLists.PrivilegedException) {
+            showAppPrivilegedDialog(e.temptingApp)
+        } else {
+            super.onExceptionOccurred(e)
+        }
+    }
+
     override suspend fun launchAction(
         intent: Intent,
         specialMode: SpecialMode,
@@ -59,6 +73,7 @@ class EntrySelectionViewModel(application: Application): CredentialLauncherViewM
     ) {
         val searchInfo: SearchInfo? = intent.retrieveSearchInfo()
         if (searchInfo != null) {
+            PrivilegedAllowLists.checkPrivilegedBrowser(searchInfo, getApplication())
             launch(database, searchInfo)
         } else {
             // To manage share
@@ -283,6 +298,9 @@ class EntrySelectionViewModel(application: Application): CredentialLauncherViewM
         data class LaunchGroupActivityForSearch(
             val database: ContextualDatabase,
             val searchInfo: SearchInfo
+        ): UIState()
+        data class ShowAppPrivilegedDialog(
+            val temptingApp: AndroidPrivilegedApp
         ): UIState()
     }
 

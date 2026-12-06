@@ -356,8 +356,8 @@
     <string name="device_unlock_prompt_store_credential_message">WARNING: You still need to remember your vault main credential</string>
     <string name="device_unlock_prompt_extract_credential_title">Device unlocking</string>
     <string name="passkeys_explanation_summary">Configure Passkeys for fast and secure passwordless login</string>
-    <string name="passkeys_privileged_apps_title">Privileged apps</string>
-    <string name="passkeys_privileged_apps_summary">Manage browsers in the custom list of privileged apps</string>
+    <string name="privileged_apps_title">Privileged apps</string>
+    <string name="privileged_apps_summary">Manage browsers in the custom list of privileged apps</string>
     <string name="passkeys_missing_signature_app_ask_title">Signature missing</string>
     <string name="recursive_number_entries_title">Recursive number of entries</string>
 </resources>

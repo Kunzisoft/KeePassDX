@@ -62,6 +62,7 @@ import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.buildIcon
 import com.kunzisoft.keepass.credentialprovider.TypeMode
 import com.kunzisoft.keepass.credentialprovider.activity.EntrySelectionLauncherActivity
 import com.kunzisoft.keepass.credentialprovider.autofill.isCredentialProviderActivated
+import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowLists
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.DatabaseTaskProvider
 import com.kunzisoft.keepass.database.element.Field
@@ -74,6 +75,8 @@ import com.kunzisoft.keepass.services.KeyboardEntryNotificationService
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.utils.AppUtil
 import com.kunzisoft.keepass.utils.AppUtil.isElementAllowed
+import com.kunzisoft.keepass.utils.AppUtil.isSafeCall
+import com.kunzisoft.keepass.utils.AppUtil.isSafeWebCall
 import com.kunzisoft.keepass.utils.AppUtil.withoutBrowserOrAppBlocked
 import com.kunzisoft.keepass.utils.EXTRA_PROGRESS
 import com.kunzisoft.keepass.utils.KeyboardUtil.currentDefaultKeyboard
@@ -88,6 +91,7 @@ import com.kunzisoft.keepass.utils.UPDATE_TIMEOUT_PROGRESS_ACTION
 import com.kunzisoft.keepass.utils.clear
 import com.kunzisoft.keepass.utils.registerLockReceiver
 import com.kunzisoft.keepass.utils.unregisterLockReceiver
+import com.kunzisoft.keepass.view.safetyImageDrawable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -110,6 +114,7 @@ class MagikeyboardService : InputMethodService(),
     private var packageText: TextView? = null
     private var appIdIcon: ImageView? = null
     private var webDomainIcon: ImageView? = null
+    private var safetyIcon: ImageView? = null
     private var keyboard: Keyboard? = null
     private var keyboardEntry: Keyboard? = null
     private var entryListView: RecyclerView? = null
@@ -163,7 +168,7 @@ class MagikeyboardService : InputMethodService(),
         }
 
         entriesAdapter = KeyboardEntriesAdapter(this)
-        entriesAdapter?.entrySelectionListener = object  : KeyboardEntriesAdapter.EntrySelectionListener {
+        entriesAdapter?.entrySelectionListener = object : KeyboardEntriesAdapter.EntrySelectionListener {
             override fun onEntrySelected(item: KeyboardEntriesAdapter.KeyboardEntry) {
                 KeyboardEntryNotificationService.launchNotificationIfAllowed(
                     this@MagikeyboardService,
@@ -176,49 +181,60 @@ class MagikeyboardService : InputMethodService(),
         fieldsAdapter = KeyboardFieldsAdapter(this)
         fieldsAdapter?.onItemClickListener = object : KeyboardFieldsAdapter.OnItemClickListener {
             override fun onItemClick(item: Field) {
-                getEntryInfo()?.getGeneratedFieldValue(item.name)?.let { otpToken ->
-                    currentInputConnection.commitText(String(otpToken), 1)
-                    actionTabAutomatically()
+                performSafeAction {
+                    getEntryInfo()?.getGeneratedFieldValue(item.name)?.let { otpToken ->
+                        currentInputConnection.commitText(String(otpToken), 1)
+                        actionTabAutomatically()
+                    }
                 }
             }
+        }
+
+        fun updateEntries() {
+            _entryUUIDList.value?.let { entryIdList ->
+                if (entryIdList.isNotEmpty()) {
+                    entriesAdapter?.setEntries(
+                        entryIdList.mapNotNull {
+                            getEntryInfo(it)?.let { entry ->
+                                KeyboardEntriesAdapter.KeyboardEntry(
+                                    id = entry.nodeId.id,
+                                    icon = mDatabase?.let { database ->
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                            entry.buildIcon(
+                                                this@MagikeyboardService,
+                                                database
+                                            )
+                                        } else null
+                                    },
+                                    title = entry.getVisualTitle(),
+                                    subtitle = entry.username,
+                                    safeSource = entry.isSafetySigned(_safeWebCall.value)
+                                )
+                            }
+                        }
+                    )
+                } else {
+                    entriesAdapter?.clear()
+                }
+            } ?: entriesAdapter?.clear()
+            assignKeyboardView()
         }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    _entryUUIDList.collect { entryIdList ->
-                        entryIdList?.let {
-                            if (entryIdList.isNotEmpty()) {
-                                entriesAdapter?.setEntries(
-                                    entryIdList.mapNotNull {
-                                        getEntryInfo(it)?.let { entry ->
-                                            KeyboardEntriesAdapter.KeyboardEntry(
-                                                id = entry.nodeId.id,
-                                                icon = mDatabase?.let { database ->
-                                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                                        entry.buildIcon(
-                                                            this@MagikeyboardService,
-                                                            database
-                                                        )
-                                                    } else null
-                                                },
-                                                title = entry.getVisualTitle(),
-                                                subtitle = entry.username
-                                            )
-                                        }
-                                    }
-                                )
-                            } else {
-                                entriesAdapter?.clear()
-                            }
-                        } ?: entriesAdapter?.clear()
-                        assignKeyboardView()
+                    _entryUUIDList.collect {
+                        updateEntries()
                     }
                 }
-
                 launch {
                     _searchInfo.collect {
-                        assignKeyboardView()
+                        updateEntries()
+                    }
+                }
+                launch {
+                    _safeWebCall.collect {
+                        updateEntries()
                     }
                 }
             }
@@ -253,6 +269,7 @@ class MagikeyboardService : InputMethodService(),
         packageText = root.findViewById(R.id.magikeyboard_package_text)
         appIdIcon = root.findViewById(R.id.magikeyboard_app_id_icon)
         webDomainIcon = root.findViewById(R.id.magikeyboard_web_domain_icon)
+        safetyIcon = root.findViewById(R.id.magikeyboard_safety_icon)
         keyboardView = root.findViewById(R.id.magikeyboard_view)
         screenshotModeView = root.findViewById(R.id.screenshot_mode_banner)
         timeoutProgressBar = root.findViewById(R.id.magikeyboard_timeout_progress)
@@ -331,6 +348,8 @@ class MagikeyboardService : InputMethodService(),
             packageText?.text = searchString
             containerPackageText?.visibility = VISIBLE
             containerShareText?.visibility = GONE
+            safetyIcon?.setImageDrawable(safetyImageDrawable(isSafeCall(searchInfo), defaultBackground = false))
+            checkPrivilegedApps(this)
         } else {
             containerPackageText?.visibility = GONE
             shareBrowserText?.text = _shareBrowser.value?.let {
@@ -381,9 +400,6 @@ class MagikeyboardService : InputMethodService(),
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        addSearchInfo(application, SearchInfo().apply {
-            applicationId = info.packageName
-        }, TypeMode.MAGIKEYBOARD)
         assignKeyboardView()
         setScreenshotMode()
     }
@@ -418,6 +434,12 @@ class MagikeyboardService : InputMethodService(),
         }
     }
 
+    private fun manualSearchInfo(): SearchInfo {
+        return SearchInfo(_searchInfo.value).apply {
+            manualSelection = true
+        }
+    }
+
     override fun onKey(primaryCode: Int, keyCodes: IntArray) {
         val inputConnection = currentInputConnection
 
@@ -436,10 +458,12 @@ class MagikeyboardService : InputMethodService(),
             }
             KEY_ENTRY -> {
                 // Filter browser and app blocked to prevent unwanted auto save
-                actionKeyEntry(_searchInfo.value?.withoutBrowserOrAppBlocked(this) ?: SearchInfo())
+                actionKeyEntry(
+                    _searchInfo.value?.withoutBrowserOrAppBlocked(this) ?: manualSearchInfo()
+                )
             }
             KEY_ENTRY_ALT -> {
-                actionKeyEntry(SearchInfo())
+                actionKeyEntry(manualSearchInfo())
             }
             KEY_LOCK -> {
                 removeSearchInfo()
@@ -448,49 +472,59 @@ class MagikeyboardService : InputMethodService(),
                 dismissCustomKeys()
             }
             KEY_USERNAME -> {
-                getEntryInfo()?.username?.let { username ->
-                    currentInputConnection.commitText(username, 1)
+                performSafeAction {
+                    getEntryInfo()?.username?.let { username ->
+                        currentInputConnection.commitText(username, 1)
+                    }
+                    actionTabAutomatically()
                 }
-                actionTabAutomatically()
             }
             KEY_PASSWORD -> {
-                val entryInfoKey = getEntryInfo()
-                entryInfoKey?.password?.let { password ->
-                    currentInputConnection.commitText(String(password), 1)
+                performSafeAction {
+                    val entryInfoKey = getEntryInfo()
+                    entryInfoKey?.password?.let { password ->
+                        currentInputConnection.commitText(String(password), 1)
+                    }
+                    val otpFieldExists = entryInfoKey?.containsOtpToken() ?: false
+                    actionGoAutomatically(!otpFieldExists)
                 }
-                val otpFieldExists = entryInfoKey?.containsOtpToken() ?: false
-                actionGoAutomatically(!otpFieldExists)
             }
             KEY_OTP -> {
-                getEntryInfo()?.let { entryInfo ->
-                    entryInfo.getOtpToken()?.let {
-                        currentInputConnection.commitText(String(it), 1)
-                    }
-                }
-                actionGoAutomatically()
-            }
-            KEY_OTP_ALT -> {
-                getEntryInfo()?.let { entryInfo ->
-                    val otpToken = entryInfo.getOtpToken()?.copyOf()
-                    if (otpToken != null && otpToken.isNotEmpty()) {
-                        // Cut to fill each digit separatelyKeyEvent.KEYCODE_TAB
-                        otpToken.forEachIndexed { index, char ->
-                            currentInputConnection.commitText(char.toString(), 1)
-                            if (index < (otpToken.size-1))
-                                currentInputConnection.sendKeyEvent(
-                                    KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_TAB)
-                                )
+                performSafeAction {
+                    getEntryInfo()?.let { entryInfo ->
+                        entryInfo.getOtpToken()?.let {
+                            currentInputConnection.commitText(String(it), 1)
                         }
                     }
-                    otpToken?.clear()
+                    actionGoAutomatically()
                 }
-                actionGoAutomatically()
+            }
+            KEY_OTP_ALT -> {
+                performSafeAction {
+                    getEntryInfo()?.let { entryInfo ->
+                        val otpToken = entryInfo.getOtpToken()?.copyOf()
+                        if (otpToken != null && otpToken.isNotEmpty()) {
+                            // Cut to fill each digit separatelyKeyEvent.KEYCODE_TAB
+                            otpToken.forEachIndexed { index, char ->
+                                currentInputConnection.commitText(char.toString(), 1)
+                                if (index < (otpToken.size - 1))
+                                    currentInputConnection.sendKeyEvent(
+                                        KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_TAB)
+                                    )
+                            }
+                        }
+                        otpToken?.clear()
+                    }
+                    actionGoAutomatically()
+                }
             }
             KEY_URL -> {
-                getEntryInfo()?.url?.let { url ->
-                    currentInputConnection.commitText(url, 1)
+                performSafeAction {
+                    getEntryInfo()?.url?.let { url ->
+                        currentInputConnection.commitText(url, 1)
+                    }
+                    actionGoAutomatically()
                 }
-                actionGoAutomatically()
             }
             KEY_FIELDS -> {
                 getEntryInfo()?.getCustomFieldsForFilling()?.let { customFields ->
@@ -499,8 +533,10 @@ class MagikeyboardService : InputMethodService(),
                         notifyDataSetChanged()
                     }
                 }
-                popupCustomKeys?.showAtLocation(keyboardView,
-                    Gravity.END or Gravity.TOP, 0, 180)
+                popupCustomKeys?.showAtLocation(
+                    keyboardView,
+                    Gravity.END or Gravity.TOP, 0, 180
+                )
             }
             Keyboard.KEYCODE_DELETE -> {
                 inputConnection.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL))
@@ -509,10 +545,25 @@ class MagikeyboardService : InputMethodService(),
         }
     }
 
+    private fun performSafeAction(action: () -> Unit) {
+        val searchInfo = _searchInfo.value
+        if (searchInfo != null && !isSafeCall(searchInfo)) {
+            launchEntrySelection(searchInfo)
+        } else {
+            action.invoke()
+        }
+    }
+
     private fun actionKeyEntry(searchInfo: SearchInfo) {
         // Prevent auto entries filling to correctly get manual entry selection
         // when entries already populated
         preventAutoFill()
+        try {
+            PrivilegedAllowLists.checkPrivilegedBrowser(searchInfo, this)
+        } catch (_: PrivilegedAllowLists.PrivilegedException) {
+            launchEntrySelection(searchInfo)
+            return
+        }
         SearchHelper.checkAutoSearchInfo(
             context = this,
             database = mDatabase,
@@ -627,6 +678,7 @@ class MagikeyboardService : InputMethodService(),
         const val KEY_FIELDS = 530
 
         private val _searchInfo = MutableStateFlow<SearchInfo?>(null)
+        private val _safeWebCall = MutableStateFlow(false)
         private val _shareBrowser = MutableStateFlow<String?>(null)
         private val _entryUUIDList = MutableStateFlow<List<UUID>?>(null)
 
@@ -639,6 +691,10 @@ class MagikeyboardService : InputMethodService(),
         fun removeEntry(context: Context) {
             removeEntryInfo()
             context.sendBroadcast(Intent(REMOVE_ENTRY_MAGIKEYBOARD_ACTION))
+        }
+
+        fun checkPrivilegedApps(context: Context) {
+            _safeWebCall.value = context.isSafeWebCall(_searchInfo.value)
         }
 
         /**
@@ -676,11 +732,13 @@ class MagikeyboardService : InputMethodService(),
                         PreferencesUtil.applicationIdBlocklist(context)))
                     value.applicationId else null
             }
+            checkPrivilegedApps(context)
         }
 
         fun removeSearchInfo() {
             this.onlyAllowedFromMagikeyboard = false
             _searchInfo.value = null
+            _safeWebCall.value = false
         }
 
         private fun preventAutoFill() {

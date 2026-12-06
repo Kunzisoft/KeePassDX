@@ -14,23 +14,26 @@ android {
     compileSdk = 36
 
     val gmsPackage = "com.google.android.gms"
+    val credManagerPackage = "com.android.credentialmanager"
 
     defaultConfig {
         applicationId = "com.kunzisoft.keepass"
         minSdk = 19
         targetSdk = 36
         versionCode = 46001
-        versionName = "4.6.0_beta01"
+        versionName = "4.6.0"
         multiDexEnabled = true
 
         testApplicationId = "com.kunzisoft.keepass.tests"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "GOOGLE_PLAY_SERVICES_PACKAGE", "\"$gmsPackage\"")
+        buildConfigField("String", "CREDENTIAL_MANAGER_SERVICES_PACKAGE", "\"$credManagerPackage\"")
         buildConfigField("String[]", "ICON_PACKS", "{\"classic\",\"material\"}")
         
         manifestPlaceholders["googleAndroidBackupAPIKey"] = "unused"
         manifestPlaceholders["googlePlayServicesPackage"] = gmsPackage
+        manifestPlaceholders["credentialManagerPackage"] = credManagerPackage
     }
 
     buildTypes {
@@ -88,7 +91,6 @@ android {
             )
             buildConfigField("String[]", "ICON_PACKS_DISABLED", "{}")
             manifestPlaceholders["googleAndroidBackupAPIKey"] = "AEdPqrEAAAAIbRfbV8fHLItXo8OcHwrO0sSNblqhPwkc0DPTqg"
-            manifestPlaceholders["googlePlayServicesPackage"] = gmsPackage
         }
     }
 

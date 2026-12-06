@@ -263,4 +263,36 @@ class AppOriginTest {
         // Android takes precedence in toName
         assertEquals(packageAndroid1, app.toName())
     }
+
+    @Test
+    fun testIsOriginSignatureMatching() {
+        val entryInfo = EntryInfo()
+        val callerOrigin = AppOrigin(true).apply {
+            addAndroidOrigin(AndroidOrigin("com.example.app", "AABB"))
+        }
+
+        // Entry with no appOrigin should match any caller origin
+        assertTrue(entryInfo.isOriginSignatureMatching(callerOrigin))
+        assertTrue(entryInfo.isOriginSignatureMatching(null))
+
+        // Entry with appOrigin but no signature should match any caller origin
+        entryInfo.appOrigin = AppOrigin(true).apply {
+            addAndroidOrigin(AndroidOrigin("com.example.app", null))
+        }
+        assertTrue(entryInfo.isOriginSignatureMatching(callerOrigin))
+        assertTrue(entryInfo.isOriginSignatureMatching(null))
+
+        // Entry with appOrigin and signature should match
+        entryInfo.appOrigin = AppOrigin(true).apply {
+            addAndroidOrigin(AndroidOrigin("com.example.app", "AABB"))
+        }
+        assertTrue(entryInfo.isOriginSignatureMatching(callerOrigin))
+
+        // Entry with appOrigin and non-matching signature should NOT match
+        val otherOrigin = AppOrigin(true).apply {
+            addAndroidOrigin(AndroidOrigin("com.example.app", "CCDD"))
+        }
+        assertFalse(entryInfo.isOriginSignatureMatching(otherOrigin))
+        assertFalse(entryInfo.isOriginSignatureMatching(null))
+    }
 }

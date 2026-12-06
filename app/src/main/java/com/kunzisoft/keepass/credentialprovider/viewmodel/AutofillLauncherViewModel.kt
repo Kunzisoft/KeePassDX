@@ -20,6 +20,8 @@ import com.kunzisoft.keepass.credentialprovider.autofill.AutofillHelper
 import com.kunzisoft.keepass.credentialprovider.autofill.AutofillHelper.retrieveAutofillComponent
 import com.kunzisoft.keepass.credentialprovider.autofill.KeeAutofillService
 import com.kunzisoft.keepass.credentialprovider.magikeyboard.MagikeyboardService
+import com.kunzisoft.keepass.credentialprovider.passkey.data.AndroidPrivilegedApp
+import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowLists
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.exception.RegisterInReadOnlyDatabaseException
 import com.kunzisoft.keepass.database.helper.SearchHelper
@@ -59,6 +61,18 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
         mAutofillComponent = null
     }
 
+    fun showAppPrivilegedDialog(temptingApp: AndroidPrivilegedApp) {
+        mUiState.value = UIState.ShowAppPrivilegedDialog(temptingApp)
+    }
+
+    override fun onExceptionOccurred(e: Throwable) {
+        if (e is PrivilegedAllowLists.PrivilegedException) {
+            showAppPrivilegedDialog(e.temptingApp)
+        } else {
+            super.onExceptionOccurred(e)
+        }
+    }
+
     override suspend fun launchAction(
         intent: Intent,
         specialMode: SpecialMode,
@@ -67,10 +81,9 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
         // Retrieve selection mode
         when (intent.retrieveSpecialMode()) {
             SpecialMode.SELECTION -> {
-                val searchInfo =
-                    intent.retrieveSearchInfo()
-                        ?: throw IOException("Search info is null")
+                val searchInfo = intent.retrieveSearchInfo() ?: throw IOException("Search info is null")
                 mAutofillComponent = intent.retrieveAutofillComponent()
+                PrivilegedAllowLists.checkPrivilegedBrowser(searchInfo, getApplication())
                 // Build search param
                 launchSelection(database, mAutofillComponent, searchInfo)
             }
@@ -79,6 +92,7 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
                 val registerInfo =
                     intent.retrieveRegisterInfo()
                         ?: throw IOException("Register info is null")
+                PrivilegedAllowLists.checkPrivilegedBrowser(registerInfo.searchInfo, getApplication())
                 launchRegistration(database, registerInfo)
             }
             else -> {
@@ -289,6 +303,9 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
         object Loading: UIState()
         object ShowBlockRestartMessage: UIState()
         object ShowAutofillSuggestionMessage: UIState()
+        data class ShowAppPrivilegedDialog(
+            val temptingApp: AndroidPrivilegedApp
+        ): UIState()
     }
 
     companion object {

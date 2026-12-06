@@ -412,10 +412,10 @@
     <string name="encryption_explanation">Алгоритм шифрування бази даних, що застосовується до всіх даних</string>
     <string name="autofill_block_restart">Перезапустіть застосунок із формою, щоб блокування набуло чинності.</string>
     <string name="autofill_block">Заблокувати автозаповнення</string>
-    <string name="autofill_web_domain_blocklist_summary">Список вебдоменів, для яких автозаповнення заборонено</string>
-    <string name="autofill_web_domain_blocklist_title">Список блокування вебдоменів</string>
-    <string name="autofill_application_id_blocklist_summary">Список застосунків, для яких автозаповнення заборонено</string>
-    <string name="autofill_application_id_blocklist_title">Список блокування застосунків</string>
+    <string name="web_domain_blocklist_summary">Список вебдоменів, для яких автозаповнення заборонено</string>
+    <string name="web_domain_blocklist_title">Список блокування вебдоменів</string>
+    <string name="application_id_blocklist_summary">Список застосунків, для яких автозаповнення заборонено</string>
+    <string name="application_id_blocklist_title">Список блокування застосунків</string>
     <string name="subdomain_search_summary">Шукати вебдомени з урахуванням піддоменів</string>
     <string name="subdomain_search_title">Пошук у піддоменах</string>
     <string name="error_string_type">Цей текст не відповідає запитаному елементу.</string>
@@ -683,11 +683,11 @@
     <string name="passkeys_preference_title">Налаштування ключів доступу</string>
     <string name="passkeys_close_database_title">Закривати базу даних</string>
     <string name="passkeys_close_database_summary">Закривати базу даних після вибору ключа доступу</string>
-    <string name="passkeys_privileged_apps_title">Довірені застосунки</string>
-    <string name="passkeys_privileged_apps_summary">Керувати браузерами у власному списку довірених застосунків</string>
-    <string name="passkeys_privileged_apps_explanation">ПОПЕРЕДЖЕННЯ: довірений застосунок слугує посередником для отримання джерела автентифікації. Переконайтеся в його справжності, щоб уникнути проблем із безпекою.</string>
-    <string name="passkeys_privileged_apps_ask_title">Застосунок не розпізнано</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s намагається виконати дію з ключем доступу.\n\nДодати його до списку довірених застосунків?</string>
+    <string name="privileged_apps_title">Довірені застосунки</string>
+    <string name="privileged_apps_summary">Керувати браузерами у власному списку довірених застосунків</string>
+    <string name="privileged_apps_explanation">ПОПЕРЕДЖЕННЯ: довірений застосунок слугує посередником для отримання джерела автентифікації. Переконайтеся в його справжності, щоб уникнути проблем із безпекою.</string>
+    <string name="privileged_apps_ask_title">Застосунок не розпізнано</string>
+    <string name="privileged_apps_ask_message">%1$s намагається виконати дію з ключем доступу.\n\nДодати його до списку довірених застосунків?</string>
     <string name="passkeys_missing_signature_app_ask_title">Підпис відсутній</string>
     <string name="passkeys_missing_signature_app_ask_explanation">ПОПЕРЕДЖЕННЯ: ключ доступу створено в іншому клієнті або підпис було видалено. Переконайтеся, що застосунок, у якому ви хочете автентифікуватися, належить до тієї самої служби й є справжнім, щоб уникнути проблем із безпекою.\nЯкщо це браузер, не додавайте його підпис до запису — додайте його до списку довірених застосунків у налаштуваннях.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s не розпізнано й він намагається автентифікуватися за допомогою наявного ключа доступу.</string>
@@ -763,4 +763,6 @@
     <string name="invalid_db_hmac">Не вдалося перевірити підпис бази даних. Причиною цього може бути пошкодження файлу або внесення змін зовнішнім застосунком.</string>
     <string name="get_keepro">Отримати підтримку KeePro</string>
     <string name="html_about_get_keepro">Придбавши &lt;strong&gt;підтримку KeePro&lt;/strong&gt;, ви безпосередньо фінансуєте подальшу активну розробку, створення нових функцій і отримуєте доступ до додаткових візуальних стилів.</string>
+    <string name="show_database_action_messages_title">Показувати повідомлення про завантаження і збереження</string>
+    <string name="show_database_action_messages_summary">Показувати повідомлення про подію під час завантаження, збереження, об’єднання або перезавантаження бази даних</string>
 </resources>

@@ -21,7 +21,9 @@ package com.kunzisoft.keepass.database.search
 
 import android.os.Parcel
 import android.os.Parcelable
+import com.kunzisoft.keepass.model.AppOrigin
 import com.kunzisoft.keepass.utils.readListCompat
+import com.kunzisoft.keepass.utils.readParcelableCompat
 import com.kunzisoft.keepass.utils.writeListCompat
 
 /**
@@ -37,6 +39,8 @@ class SearchParameters() : Parcelable{
     var searchInUsernames = true
     var searchInPasswords = false
     var searchInAppIds = true
+    var searchByAppId = false
+    var searchAppOrigin: AppOrigin? = null
     var searchInUrls = true
     var searchByDomain = false
     var searchBySubDomain = false
@@ -69,6 +73,8 @@ class SearchParameters() : Parcelable{
         result.searchInUsernames = this.searchInUsernames
         result.searchInPasswords = this.searchInPasswords
         result.searchInAppIds = this.searchInAppIds
+        result.searchByAppId = this.searchByAppId
+        result.searchAppOrigin = this.searchAppOrigin?.let { AppOrigin(it) }
         result.searchInUrls = this.searchInUrls
         result.searchByDomain = this.searchByDomain
         result.searchBySubDomain = this.searchBySubDomain
@@ -97,6 +103,8 @@ class SearchParameters() : Parcelable{
         searchInUsernames = parcel.readByte() != 0.toByte()
         searchInPasswords = parcel.readByte() != 0.toByte()
         searchInAppIds = parcel.readByte() != 0.toByte()
+        searchByAppId = parcel.readByte() != 0.toByte()
+        searchAppOrigin = parcel.readParcelableCompat()
         searchInUrls = parcel.readByte() != 0.toByte()
         searchByDomain = parcel.readByte() != 0.toByte()
         searchBySubDomain = parcel.readByte() != 0.toByte()
@@ -124,6 +132,8 @@ class SearchParameters() : Parcelable{
         parcel.writeByte(if (searchInUsernames) 1 else 0)
         parcel.writeByte(if (searchInPasswords) 1 else 0)
         parcel.writeByte(if (searchInAppIds) 1 else 0)
+        parcel.writeByte(if (searchByAppId) 1 else 0)
+        parcel.writeParcelable(searchAppOrigin, flags)
         parcel.writeByte(if (searchInUrls) 1 else 0)
         parcel.writeByte(if (searchByDomain) 1 else 0)
         parcel.writeByte(if (searchBySubDomain) 1 else 0)

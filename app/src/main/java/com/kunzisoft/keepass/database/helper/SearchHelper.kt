@@ -109,6 +109,8 @@ object SearchHelper {
                     searchInUsernames = false
                     searchInPasswords = false
                     searchInAppIds = isAppIdSearch
+                    searchByAppId = isAppIdSearch
+                    searchAppOrigin = appOrigin
                     searchInUrls = isDomainSearch
                     searchByDomain = true
                     searchBySubDomain = searchSubDomains

@@ -502,7 +502,7 @@ class EntryEditActivity : DatabaseLockActivity() {
                     if (result.isSuccess) {
                         result.data?.getNewEntry(database)?.let { entry ->
                             EntrySelectionHelper.doSpecialAction(
-                                intent = intent,
+                                activity = this,
                                 defaultAction = {
                                     // Finish naturally
                                     finishForEntryResult(entry)

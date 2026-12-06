@@ -66,6 +66,13 @@
             android:maxLines="1"
             android:ellipsize="end"
             android:textColor="@color/white"/>
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/magikeyboard_safety_icon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/about"
+            app:srcCompat="@drawable/ic_safety_check_off_white_24dp"/>
     </LinearLayout>
     <LinearLayout
         android:id="@+id/magikeyboard_share_browser"

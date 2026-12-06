@@ -586,11 +586,11 @@
     <string name="passkeys_preference_title">Inställningar för lösenordsnycklar</string>
     <string name="passkeys_close_database_title">Stäng databasen</string>
     <string name="passkeys_close_database_summary">Stäng databasen efter att en lösenordsnyckel har valts</string>
-    <string name="passkeys_privileged_apps_title">Privilegierade appar</string>
-    <string name="passkeys_privileged_apps_summary">Hantera webbläsare i den anpassade listan över privilegierade appar</string>
-    <string name="passkeys_privileged_apps_explanation">VARNING: En privilegierad app fungerar som mellanhand för att fastställa varifrån en autentiseringsbegäran kommer. Kontrollera att appen är legitim för att undvika säkerhetsproblem.</string>
-    <string name="passkeys_privileged_apps_ask_title">Appen känns inte igen</string>
-    <string name="passkeys_privileged_apps_ask_message">%1$s försöker utföra en åtgärd med en lösenordsnyckel.\n\nLägg till appen i listan över privilegierade appar?</string>
+    <string name="privileged_apps_title">Privilegierade appar</string>
+    <string name="privileged_apps_summary">Hantera webbläsare i den anpassade listan över privilegierade appar</string>
+    <string name="privileged_apps_explanation">VARNING: En privilegierad app fungerar som mellanhand för att fastställa varifrån en autentiseringsbegäran kommer. Kontrollera att appen är legitim för att undvika säkerhetsproblem.</string>
+    <string name="privileged_apps_ask_title">Appen känns inte igen</string>
+    <string name="privileged_apps_ask_message">%1$s försöker utföra en åtgärd med en lösenordsnyckel.\n\nLägg till appen i listan över privilegierade appar?</string>
     <string name="passkeys_missing_signature_app_ask_title">Signatur saknas</string>
     <string name="passkeys_missing_signature_app_ask_explanation">VARNING: Lösenordsnyckeln skapades i en annan klient eller så har signaturen tagits bort. Kontrollera att appen som begär autentisering tillhör samma tjänst och är legitim för att undvika säkerhetsproblem.\nOm appen är en webbläsare ska du inte lägga till dess signatur i posten, utan i listan över privilegierade appar i inställningarna.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s känns inte igen och försöker autentisera med en befintlig lösenordsnyckel.</string>
@@ -663,10 +663,10 @@
     <string name="autofill_save_search_info_summary">Försök att spara sökinformationen när du gör ett manuellt val för enklare framtida användning</string>
     <string name="autofill_ask_to_save_data_title">Fråga om data ska sparas</string>
     <string name="autofill_ask_to_save_data_summary">Fråga om data ska sparas när ett formulär har fyllts i</string>
-    <string name="autofill_application_id_blocklist_title">Blockeringslista för appar</string>
-    <string name="autofill_application_id_blocklist_summary">Blockeringslista som förhindrar autofyll i appar</string>
-    <string name="autofill_web_domain_blocklist_title">Blockeringslista för webbdomäner</string>
-    <string name="autofill_web_domain_blocklist_summary">Blockeringslista som förhindrar autofyll på webbdomäner</string>
+    <string name="application_id_blocklist_title">Blockeringslista för appar</string>
+    <string name="application_id_blocklist_summary">Blockeringslista som förhindrar autofyll i appar</string>
+    <string name="web_domain_blocklist_title">Blockeringslista för webbdomäner</string>
+    <string name="web_domain_blocklist_summary">Blockeringslista som förhindrar autofyll på webbdomäner</string>
     <string name="autofill_block">Blockera autofyll</string>
     <string name="autofill_block_restart">Starta om appen som innehåller formuläret för att aktivera blockeringen.</string>
     <string name="error_save_read_only">Data kan inte sparas i en databas som har öppnats skrivskyddad.</string>
@@ -764,4 +764,6 @@
     <string name="get_keepro">Få KeePro support</string>
     <string name="html_about_get_keepro">Genom att köpa &lt;strong&gt;KeePro Support&lt;/strong&gt; finansierar du direkt fortsatt aktiv utveckling och framtida funktioner, samtidigt som du låser upp valfria visuella stilar.</string>
     <string name="invalid_db_hmac">Verifiering av databassignatur misslyckades. Detta kan bero på filskada eller att en extern app har ändrat filen.</string>
+    <string name="show_database_action_messages_title">Visa meddelanden om laddning och sparning</string>
+    <string name="show_database_action_messages_summary">Visa en toast när databasen laddas, sparas, sammanfogas eller laddas om</string>
 </resources>

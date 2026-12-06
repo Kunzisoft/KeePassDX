@@ -287,7 +287,7 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
     private fun launchMainCredentialActivity(databaseUri: Uri, keyFile: Uri?, hardwareKey: HardwareKey?) {
         try {
             EntrySelectionHelper.doSpecialAction(
-                intent = this.intent,
+                activity = this,
                 defaultAction = {
                     MainCredentialActivity.launch(
                         activity = this,

@@ -52,9 +52,13 @@ import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.settings.AutofillSettingsActivity
 import com.kunzisoft.keepass.settings.PreferencesUtil
+import com.kunzisoft.keepass.utils.AppUtil.buildSearchInfo
+import com.kunzisoft.keepass.utils.AppUtil.isSafeCall
+import com.kunzisoft.keepass.utils.AppUtil.isSafeWebCall
 import com.kunzisoft.keepass.utils.AppUtil.randomRequestCode
 import com.kunzisoft.keepass.utils.getParcelableCompat
 import com.kunzisoft.keepass.utils.getParcelableExtraCompat
+import com.kunzisoft.keepass.view.safetyImageBitmap
 import java.io.IOException
 import kotlin.math.min
 
@@ -128,10 +132,13 @@ object AutofillHelper {
         return ""
     }
 
-    private fun newRemoteViews(context: Context,
-                               database: ContextualDatabase,
-                               remoteViewsText: String,
-                               remoteViewsIcon: IconImage? = null): RemoteViews {
+    private fun newRemoteViews(
+        context: Context,
+        database: ContextualDatabase,
+        remoteViewsText: String,
+        safeOrigin: Boolean,
+        remoteViewsIcon: IconImage? = null
+    ): RemoteViews {
         val remoteViews = RemoteViews(context.packageName, R.layout.item_autofill_entry)
         remoteViews.setTextViewText(R.id.autofill_entry_text, remoteViewsText)
         if (remoteViewsIcon != null) {
@@ -144,6 +151,10 @@ object AutofillHelper {
                 Log.e(RemoteViews::class.java.name, "Unable to assign icon in remote view", e)
             }
         }
+        remoteViews.setImageViewBitmap(
+            R.id.autofill_entry_safety_icon,
+            context.safetyImageBitmap(safeOrigin)
+        )
         return remoteViews
     }
 
@@ -171,10 +182,20 @@ object AutofillHelper {
         context: Context,
         database: ContextualDatabase,
         entryInfo: EntryInfo,
+        globalSafe: Boolean,
+        webSafe: Boolean,
         struct: StructureParser.Result,
-        inlinePresentation: InlinePresentation?
+        inlinePresentation: InlinePresentation?,
+        autofillComponent: AutofillComponent? = null,
+        searchInfo: SearchInfo? = null
     ): Dataset {
-        val remoteViews: RemoteViews = newRemoteViews(context, database, makeEntryTitle(entryInfo), entryInfo.icon)
+        val remoteViews: RemoteViews = newRemoteViews(
+            context,
+            database,
+            remoteViewsText = makeEntryTitle(entryInfo),
+            remoteViewsIcon = entryInfo.icon,
+            safeOrigin = entryInfo.isSafetySigned(webSafe)
+        )
 
         val datasetBuilder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             Dataset.Builder(Presentations.Builder()
@@ -198,6 +219,17 @@ object AutofillHelper {
         }
 
         datasetBuilder.setId(entryInfo.nodeId.toString())
+
+        // Safe call, open the privileged app dialog if necessary
+        if (!globalSafe && autofillComponent != null && searchInfo != null) {
+            AutofillLauncherActivity.getPendingIntentForSelection(
+                context = context,
+                searchInfo = searchInfo,
+                autofillComponent = autofillComponent,
+            )?.let { pendingIntent ->
+                datasetBuilder.setAuthentication(pendingIntent.intentSender)
+            }
+        }
 
         struct.usernameId?.let { usernameId ->
             datasetBuilder.addValueToDatasetBuilder(
@@ -345,7 +377,8 @@ object AutofillHelper {
         database: ContextualDatabase,
         compatInlineSuggestionsRequest: CompatInlineSuggestionsRequest,
         positionItem: Int,
-        entryInfo: EntryInfo
+        entryInfo: EntryInfo,
+        webSafe: Boolean
     ): InlinePresentation? {
         compatInlineSuggestionsRequest.inlineSuggestionsRequest?.let { inlineSuggestionsRequest ->
             val inlinePresentationSpecs = inlineSuggestionsRequest.inlinePresentationSpecs
@@ -374,15 +407,18 @@ object AutofillHelper {
                         setContentDescription(context.getString(R.string.autofill_sign_in_prompt))
                         setTitle(entryInfo.title)
                         setSubtitle(entryInfo.username)
-                        setStartIcon(
-                            Icon.createWithResource(context, R.mipmap.ic_launcher_round).apply {
-                                setTintBlendMode(BlendMode.DST)
-                            })
                         entryInfo.buildIcon(context, database)?.let { icon ->
-                            setEndIcon(icon.apply {
+                            setStartIcon(icon.apply {
                                 setTintBlendMode(BlendMode.DST)
                             })
                         }
+                        setEndIcon(
+                            Icon.createWithBitmap(context.safetyImageBitmap(
+                                entryInfo.isSafetySigned(webSafe))
+                            ).apply {
+                                setTintBlendMode(BlendMode.DST)
+                            }
+                        )
                     }.build().slice, inlinePresentationSpec, false
                 )
             }
@@ -421,17 +457,27 @@ object AutofillHelper {
         autofillComponent: AutofillComponent
     ): FillResponse? {
         val responseBuilder = FillResponse.Builder()
+        val searchInfo = context.buildSearchInfo(
+            applicationId = parseResult.applicationId,
+            webScheme = parseResult.webScheme,
+            webDomain = parseResult.webDomain
+        )
+        val isGlobalSafe = context.isSafeCall(searchInfo)
+        val isSafeWeb = context.isSafeWebCall(searchInfo)
         // Add Header
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val packageName = context.packageName
+            val safeBitmap = context.safetyImageBitmap(isGlobalSafe, defaultBackground = false)
             parseResult.webDomain?.let { webDomain ->
                 responseBuilder.setHeader(RemoteViews(packageName, R.layout.item_autofill_web_domain).apply {
                     setTextViewText(R.id.autofill_web_domain_text, webDomain)
+                    setImageViewBitmap(R.id.autofill_web_domain_safety_icon, safeBitmap)
                 })
             } ?: kotlin.run {
                 parseResult.applicationId?.let { applicationId ->
                     responseBuilder.setHeader(RemoteViews(packageName, R.layout.item_autofill_app_id).apply {
                         setTextViewText(R.id.autofill_app_id_text, applicationId)
+                        setImageViewBitmap(R.id.autofill_app_id_safety_icon, safeBitmap)
                     })
                 }
             }
@@ -459,11 +505,12 @@ object AutofillHelper {
                     && numberInlineSuggestions > 0
                     && autofillComponent.compatInlineSuggestionsRequest != null) {
                     inlinePresentation = buildInlinePresentationForEntry(
-                        context,
-                        database,
-                        autofillComponent.compatInlineSuggestionsRequest,
-                        numberInlineSuggestions--,
-                        entry
+                        context = context,
+                        database = database,
+                        compatInlineSuggestionsRequest = autofillComponent.compatInlineSuggestionsRequest,
+                        positionItem = numberInlineSuggestions--,
+                        entryInfo = entry,
+                        webSafe = isSafeWeb
                     )
                 }
                 // Create dataset for each entry
@@ -472,8 +519,12 @@ object AutofillHelper {
                         context = context,
                         database = database,
                         entryInfo = entry,
+                        globalSafe = isGlobalSafe,
+                        webSafe = isSafeWeb,
                         struct = parseResult,
-                        inlinePresentation = inlinePresentation
+                        inlinePresentation = inlinePresentation,
+                        autofillComponent = autofillComponent,
+                        searchInfo = searchInfo
                     )
                 )
             } catch (e: Exception) {
@@ -483,10 +534,7 @@ object AutofillHelper {
 
         // Add a new dataset for manual selection
         if (PreferencesUtil.isAutofillManualSelectionEnable(context)) {
-            val searchInfo = SearchInfo().apply {
-                applicationId = parseResult.applicationId
-                webDomain = parseResult.webDomain
-                webScheme = parseResult.webScheme
+            val searchInfo = SearchInfo(searchInfo).apply {
                 manualSelection = true
             }
             val manualSelectionView = RemoteViews(

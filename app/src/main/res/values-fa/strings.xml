@@ -323,7 +323,7 @@
     <string name="allow_copy_password_summary">اجازه کپی کردن رمز و فیلد های محافظت شده در کلیپ بورد</string>
     <string name="assign_master_key">یک رمز اصلی اختصاص بدهید</string>
     <string name="autofill">تکمیل خودکار</string>
-    <string name="autofill_application_id_blocklist_title">لیست سیاه برنامه</string>
+    <string name="application_id_blocklist_title">لیست سیاه برنامه</string>
     <string name="ask">پرسش</string>
     <string name="merge_success">یکپارچه سازی با موفقیت به اتمام رسید</string>
     <string name="permission">اجازه دسترسی</string>

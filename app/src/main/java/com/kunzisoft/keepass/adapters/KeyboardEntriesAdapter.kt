@@ -30,6 +30,7 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.kunzisoft.keepass.R
+import com.kunzisoft.keepass.view.safetyImageDrawable
 import java.util.UUID
 
 class KeyboardEntriesAdapter(context: Context) : RecyclerView.Adapter<KeyboardEntriesAdapter.EntryViewHolder>() {
@@ -62,6 +63,9 @@ class KeyboardEntriesAdapter(context: Context) : RecyclerView.Adapter<KeyboardEn
                 isVisible = false
             }
         }
+        holder.safetyIcon.setImageDrawable(
+            holder.safetyIcon.context.safetyImageDrawable(entry.safeSource)
+        )
         holder.itemView.isSelected = entry == selectedEntry
         holder.bind(entry, entrySelectionListener)
     }
@@ -93,6 +97,7 @@ class KeyboardEntriesAdapter(context: Context) : RecyclerView.Adapter<KeyboardEn
 
     inner class EntryViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
+        var safetyIcon: ImageView = itemView.findViewById(R.id.magikeyboard_entry_safety_icon)
         var icon: ImageView = itemView.findViewById(R.id.magikeyboard_entry_icon)
         var title: TextView = itemView.findViewById(R.id.magikeyboard_entry_text)
         var subtitle: TextView = itemView.findViewById(R.id.magikeyboard_entry_subtext)
@@ -110,6 +115,7 @@ class KeyboardEntriesAdapter(context: Context) : RecyclerView.Adapter<KeyboardEn
         val id: UUID,
         val icon: Icon?,
         val title: String,
-        val subtitle: String
+        val subtitle: String,
+        val safeSource: Boolean
     )
 }

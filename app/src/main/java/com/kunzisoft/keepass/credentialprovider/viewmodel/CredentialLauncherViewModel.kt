@@ -10,6 +10,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.kunzisoft.keepass.credentialprovider.SpecialMode
 import com.kunzisoft.keepass.credentialprovider.TypeMode
+import com.kunzisoft.keepass.credentialprovider.passkey.data.AndroidPrivilegedApp
+import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowLists.addCustomPrivilegedApps
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.model.RegisterInfo
 import com.kunzisoft.keepass.model.SearchInfo
@@ -88,6 +90,27 @@ abstract class CredentialLauncherViewModel(application: Application): AndroidVie
 
     open fun onExceptionOccurred(e: Throwable) {
         showError(e)
+    }
+
+    fun addCustomPrivilegedApp(
+        intent: Intent,
+        specialMode: SpecialMode,
+        database: ContextualDatabase?,
+        temptingApp: AndroidPrivilegedApp
+    ) {
+        viewModelScope.launch(CoroutineExceptionHandler { _, e ->
+            onExceptionOccurred(e)
+        }) {
+            addCustomPrivilegedApps(
+                context = getApplication(),
+                privilegedApp = temptingApp
+            )
+            launchAction(
+                intent = intent,
+                specialMode = specialMode,
+                database = database
+            )
+        }
     }
 
     open fun launchActionIfNeeded(
