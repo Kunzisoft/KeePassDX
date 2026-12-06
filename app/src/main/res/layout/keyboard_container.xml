@@ -72,8 +72,7 @@
             android:layout_height="18dp"
             android:layout_gravity="center"
             android:contentDescription="@string/about"
-            app:srcCompat="@drawable/ic_safety_check_off_white_24dp"
-            app:tint="@color/white"/>
+            app:srcCompat="@drawable/ic_safety_check_off_white_24dp"/>
     </LinearLayout>
     <LinearLayout
         android:id="@+id/magikeyboard_share_browser"

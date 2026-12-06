@@ -30,7 +30,7 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.kunzisoft.keepass.R
-import com.kunzisoft.keepass.view.safetyImageResource
+import com.kunzisoft.keepass.view.safetyImageDrawable
 import java.util.UUID
 
 class KeyboardEntriesAdapter(context: Context) : RecyclerView.Adapter<KeyboardEntriesAdapter.EntryViewHolder>() {
@@ -63,7 +63,9 @@ class KeyboardEntriesAdapter(context: Context) : RecyclerView.Adapter<KeyboardEn
                 isVisible = false
             }
         }
-        holder.safetyIcon.setImageResource(safetyImageResource(entry.safeSource))
+        holder.safetyIcon.setImageDrawable(
+            holder.safetyIcon.context.safetyImageDrawable(entry.safeSource)
+        )
         holder.itemView.isSelected = entry == selectedEntry
         holder.bind(entry, entrySelectionListener)
     }

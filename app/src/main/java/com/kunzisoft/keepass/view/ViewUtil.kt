@@ -24,6 +24,7 @@ import android.animation.AnimatorSet
 import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.PorterDuff
@@ -46,12 +47,13 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.DrawableRes
-import androidx.appcompat.view.menu.ActionMenuItemView
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.view.menu.ActionMenuItemView
 import androidx.appcompat.widget.ActionMenuView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
+import androidx.core.graphics.drawable.toBitmap
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -264,28 +266,34 @@ fun View.updateButtonPaddingEnd() {
 }
 
 @DrawableRes
-fun safetyImageResource(isSafe: Boolean): Int {
+private fun safetyImageResource(isSafe: Boolean): Int {
     return if (isSafe)
         R.drawable.ic_safety_check_white_24dp
     else
         R.drawable.ic_safety_check_off_white_24dp
 }
 
-fun Context.getSafetyCheck(isSafe: Boolean): Drawable? {
+fun Context.safetyImageDrawable(isSafe: Boolean, defaultBackground: Boolean = true): Drawable? {
     val drawableRes = safetyImageResource(isSafe)
-    /*
-    TODO Color
     val colorRes = if (isSafe) {
-        R.color.green
+        if (defaultBackground) {
+            R.color.green
+        } else {
+            R.color.white
+        }
     } else {
         R.color.orange
-    }*/
+    }
     ContextCompat.getDrawable(this, drawableRes)?.let { drawable ->
         val mutated = drawable.mutate()
-        //DrawableCompat.setTint(mutated, ContextCompat.getColor(this, colorRes))
+        DrawableCompat.setTint(mutated, ContextCompat.getColor(this, colorRes))
         return mutated
     }
     return null
+}
+
+fun Context.safetyImageBitmap(isSafe: Boolean, defaultBackground: Boolean = true): Bitmap? {
+    return safetyImageDrawable(isSafe, defaultBackground)?.toBitmap()
 }
 
 fun Context.toastError(e: Throwable?) {

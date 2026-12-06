@@ -27,7 +27,7 @@
         android:layout_gravity="center"
         android:layout_marginStart="12dp"
         android:contentDescription="@string/about"
-        android:src="@drawable/ic_web_white_24dp"/>
+        android:src="@drawable/ic_web_white_24dp" />
     <TextView
         android:id="@+id/autofill_web_domain_text"
         android:layout_width="0dp"
@@ -44,5 +44,5 @@
         android:layout_gravity="center"
         android:layout_marginEnd="12dp"
         android:contentDescription="@string/about"
-        android:src="@drawable/ic_safety_check_off_white_24dp"/>
+        android:src="@drawable/ic_safety_check_off_white_24dp" />
 </LinearLayout>

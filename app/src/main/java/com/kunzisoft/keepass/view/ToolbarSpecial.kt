@@ -64,7 +64,7 @@ class ToolbarSpecial @JvmOverloads constructor(
 
     fun setSafetyCheck(isSafe: Boolean?) {
         isSafe?.let {
-            logo = context.getSafetyCheck(isSafe)
+            logo = context.safetyImageDrawable(isSafe)
         }
     }
 }

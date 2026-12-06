@@ -64,7 +64,7 @@ import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.utils.AppUtil.buildSearchInfo
 import com.kunzisoft.keepass.utils.AppUtil.isSafeCall
 import com.kunzisoft.keepass.utils.AppUtil.randomRequestCode
-import com.kunzisoft.keepass.view.safetyImageResource
+import com.kunzisoft.keepass.view.safetyImageBitmap
 import org.joda.time.DateTime
 import org.joda.time.Instant
 
@@ -240,9 +240,9 @@ class KeeAutofillService : AutofillService() {
                                     R.id.autofill_web_domain_text,
                                     parseResult.webDomain
                                 )
-                                setImageViewResource(
+                                setImageViewBitmap(
                                     R.id.autofill_web_domain_safety_icon,
-                                    safetyImageResource(isSafeCall(searchInfo))
+                                    safetyImageBitmap(isSafeCall(searchInfo), defaultBackground = false)
                                 )
                             }
                         } else if (!parseResult.applicationId.isNullOrEmpty()) {
@@ -254,9 +254,9 @@ class KeeAutofillService : AutofillService() {
                                     R.id.autofill_app_id_text,
                                     parseResult.applicationId
                                 )
-                                setImageViewResource(
+                                setImageViewBitmap(
                                     R.id.autofill_app_id_safety_icon,
-                                    safetyImageResource(isSafeCall(searchInfo))
+                                    safetyImageBitmap(isSafeCall(searchInfo), defaultBackground = false)
                                 )
                             }
                         } else {
@@ -272,9 +272,9 @@ class KeeAutofillService : AutofillService() {
                                     R.id.autofill_web_domain_text,
                                     parseResult.webDomain
                                 )
-                                setImageViewResource(
+                                setImageViewBitmap(
                                     R.id.autofill_web_domain_safety_icon,
-                                    safetyImageResource(isSafeCall(searchInfo))
+                                    safetyImageBitmap(isSafeCall(searchInfo), defaultBackground = false)
                                 )
                             }
                         } else if (!parseResult.applicationId.isNullOrEmpty()) {
@@ -286,9 +286,9 @@ class KeeAutofillService : AutofillService() {
                                     R.id.autofill_app_id_text,
                                     parseResult.applicationId
                                 )
-                                setImageViewResource(
+                                setImageViewBitmap(
                                     R.id.autofill_app_id_safety_icon,
-                                    safetyImageResource(isSafeCall(searchInfo))
+                                    safetyImageBitmap(isSafeCall(searchInfo), defaultBackground = false)
                                 )
                             }
                         } else {
@@ -372,10 +372,11 @@ class KeeAutofillService : AutofillService() {
                                                     setTintBlendMode(BlendMode.DST)
                                                 })
                                             setEndIcon(
-                                                Icon.createWithResource(
-                                                    this@KeeAutofillService,
-                                                    safetyImageResource(isSafeCall(searchInfo))
-                                                )
+                                                Icon.createWithBitmap(
+                                                    safetyImageBitmap(isSafeCall(searchInfo))
+                                                ).apply {
+                                                    setTintBlendMode(BlendMode.DST)
+                                                }
                                             )
                                         }.build().slice, inlinePresentationSpec, false
                                     )

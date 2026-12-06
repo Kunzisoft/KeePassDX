@@ -58,7 +58,7 @@ import com.kunzisoft.keepass.utils.AppUtil.isWebSafeCall
 import com.kunzisoft.keepass.utils.AppUtil.randomRequestCode
 import com.kunzisoft.keepass.utils.getParcelableCompat
 import com.kunzisoft.keepass.utils.getParcelableExtraCompat
-import com.kunzisoft.keepass.view.safetyImageResource
+import com.kunzisoft.keepass.view.safetyImageBitmap
 import java.io.IOException
 import kotlin.math.min
 
@@ -151,9 +151,9 @@ object AutofillHelper {
                 Log.e(RemoteViews::class.java.name, "Unable to assign icon in remote view", e)
             }
         }
-        remoteViews.setImageViewResource(
+        remoteViews.setImageViewBitmap(
             R.id.autofill_entry_safety_icon,
-            safetyImageResource(safeOrigin)
+            context.safetyImageBitmap(safeOrigin)
         )
         return remoteViews
     }
@@ -399,7 +399,7 @@ object AutofillHelper {
                             })
                         }
                         setEndIcon(
-                            Icon.createWithResource(context, safetyImageResource(
+                            Icon.createWithBitmap(context.safetyImageBitmap(
                                 entryInfo.isSafetySigned(webSafe))
                             ).apply {
                                 setTintBlendMode(BlendMode.DST)
@@ -453,17 +453,17 @@ object AutofillHelper {
         // Add Header
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val packageName = context.packageName
-            val safeResource = safetyImageResource(isGlobalSafeCall)
+            val safeBitmap = context.safetyImageBitmap(isGlobalSafeCall, defaultBackground = false)
             parseResult.webDomain?.let { webDomain ->
                 responseBuilder.setHeader(RemoteViews(packageName, R.layout.item_autofill_web_domain).apply {
                     setTextViewText(R.id.autofill_web_domain_text, webDomain)
-                    setImageViewResource(R.id.autofill_web_domain_safety_icon, safeResource)
+                    setImageViewBitmap(R.id.autofill_web_domain_safety_icon, safeBitmap)
                 })
             } ?: kotlin.run {
                 parseResult.applicationId?.let { applicationId ->
                     responseBuilder.setHeader(RemoteViews(packageName, R.layout.item_autofill_app_id).apply {
                         setTextViewText(R.id.autofill_app_id_text, applicationId)
-                        setImageViewResource(R.id.autofill_app_id_safety_icon, safeResource)
+                        setImageViewBitmap(R.id.autofill_app_id_safety_icon, safeBitmap)
                     })
                 }
             }

@@ -91,7 +91,7 @@ import com.kunzisoft.keepass.utils.UPDATE_TIMEOUT_PROGRESS_ACTION
 import com.kunzisoft.keepass.utils.clear
 import com.kunzisoft.keepass.utils.registerLockReceiver
 import com.kunzisoft.keepass.utils.unregisterLockReceiver
-import com.kunzisoft.keepass.view.safetyImageResource
+import com.kunzisoft.keepass.view.safetyImageDrawable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -338,7 +338,7 @@ class MagikeyboardService : InputMethodService(),
             packageText?.text = searchString
             containerPackageText?.visibility = VISIBLE
             containerShareText?.visibility = GONE
-            safetyIcon?.setImageResource(safetyImageResource(isSafeCall(searchInfo)))
+            safetyIcon?.setImageDrawable(safetyImageDrawable(isSafeCall(searchInfo), defaultBackground = false))
         } else {
             containerPackageText?.visibility = GONE
             shareBrowserText?.text = _shareBrowser.value?.let {
