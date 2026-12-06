@@ -264,15 +264,17 @@ open class EntryInfo : NodeInfo {
 
     /**
      * True if this entry contains domain or applicationId,
+     * if applicationId is present but not the signature, it's considered not present.
      * OTP is ignored and considered not present.
      * @param searchInfo Info to search for.
      * @return True if it contains search info, false otherwise.
      */
-    fun containsSearchInfo(searchInfo: SearchInfo): Boolean {
-        return searchInfo.webDomain?.let { webDomain ->
-            containsDomainOrApplicationId(webDomain)
-        } ?: searchInfo.applicationId?.let { applicationId ->
-            containsDomainOrApplicationId(applicationId)
+    private fun alreadyContainsSearchInfo(searchInfo: SearchInfo): Boolean {
+        return searchInfo.webDomain?.let { searchWebDomain ->
+            containsDomainOrApplicationId(searchWebDomain)
+        } ?: searchInfo.appOrigin?.isTheSameAndroidOriginThan(appOrigin)
+        ?: searchInfo.applicationId?.let { searchApplicationId ->
+            containsDomainOrApplicationId(searchApplicationId)
         } ?: false
     }
 
@@ -286,7 +288,7 @@ open class EntryInfo : NodeInfo {
     ): Boolean {
         if (searchInfo == null || searchInfo.toString().isEmpty())
             return false
-        return !(this.containsSearchInfo(searchInfo))
+        return !(this.alreadyContainsSearchInfo(searchInfo))
     }
 
     /**

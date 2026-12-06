@@ -104,8 +104,9 @@ data class AppOrigin(
      * @param other The other [AppOrigin] to compare with.
      * @return True if they have at least one common [AndroidOrigin].
      */
-    fun isTheSameAndroidOriginThan(other: AppOrigin): Boolean {
-        return androidOriginIn(other) != null
+    fun isTheSameAndroidOriginThan(other: AppOrigin?): Boolean {
+        return (other == null && this.isEmpty())
+                || androidOriginIn(other) != null
     }
 
     /**

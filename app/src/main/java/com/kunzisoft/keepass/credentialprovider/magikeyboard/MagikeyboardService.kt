@@ -68,6 +68,7 @@ import com.kunzisoft.keepass.database.DatabaseTaskProvider
 import com.kunzisoft.keepass.database.element.Field
 import com.kunzisoft.keepass.database.element.node.NodeIdUUID
 import com.kunzisoft.keepass.database.helper.SearchHelper
+import com.kunzisoft.keepass.model.AppOrigin
 import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.services.ClipboardEntryNotificationService
@@ -429,6 +430,12 @@ class MagikeyboardService : InputMethodService(),
         }
     }
 
+    private fun manualSearchInfo(): SearchInfo {
+        return SearchInfo(_searchInfo.value).apply {
+            manualSelection = true
+        }
+    }
+
     override fun onKey(primaryCode: Int, keyCodes: IntArray) {
         val inputConnection = currentInputConnection
 
@@ -448,11 +455,11 @@ class MagikeyboardService : InputMethodService(),
             KEY_ENTRY -> {
                 // Filter browser and app blocked to prevent unwanted auto save
                 actionKeyEntry(
-                    _searchInfo.value?.withoutBrowserOrAppBlocked(this) ?: SearchInfo()
+                    _searchInfo.value?.withoutBrowserOrAppBlocked(this) ?: manualSearchInfo()
                 )
             }
             KEY_ENTRY_ALT -> {
-                actionKeyEntry(SearchInfo())
+                actionKeyEntry(manualSearchInfo())
             }
             KEY_LOCK -> {
                 removeSearchInfo()
