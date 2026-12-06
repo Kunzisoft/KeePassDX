@@ -1,6 +1,7 @@
 package com.kunzisoft.keepass.credentialprovider.passkey
 
 import com.kunzisoft.encrypt.HashManager
+import com.kunzisoft.keepass.credentialprovider.passkey.data.AuthenticationExtensionsClientInputs.Companion.getAuthenticationExtensionsClientInputs
 import com.kunzisoft.keepass.credentialprovider.passkey.data.AuthenticationExtensionsClientOutputs
 import com.kunzisoft.keepass.credentialprovider.passkey.data.AuthenticationExtensionsPRFInputs.Companion.getAuthenticationExtensionsPRFInputs
 import com.kunzisoft.keepass.credentialprovider.passkey.data.AuthenticationExtensionsPRFOutputs
@@ -80,6 +81,49 @@ class PrfTestVectors {
     }
 
     @Test
+    fun parsesPrfAlreadyHashedAndPrefersStandardPrf() {
+        val extensions = JSONObject().put("prfAlreadyHashed", JSONObject())
+        val request = JSONObject().put("extensions", extensions)
+        fun inputs() = request.getAuthenticationExtensionsClientInputs("extensions").prf
+
+        assertEquals(true, inputs()?.prfAlreadyHashed)
+        extensions.put("prf", JSONObject())
+        assertEquals(false, inputs()?.prfAlreadyHashed)
+        extensions.remove("prf")
+        extensions.remove("prfAlreadyHashed")
+        assertNull(inputs())
+    }
+
+    @Test
+    fun evaluatesPrfAlreadyHashedSaltsAgainstSpecVectors() {
+        val secret = hex("437e065e723a98b2f08f39d8baf7c53ecb3c363c5e5104bdaaf5d5ca2e028154")
+        val encoder = Base64.getUrlEncoder().withoutPadding()
+        val values = JSONObject()
+            .put("first", encoder.encodeToString(hex("527413ebb48293772df30f031c5ac4650c7de14bf9498671ae163447b6a772b3")))
+            .put("second", encoder.encodeToString(hex("d68ac03329a10ee5e0ec834492bb9a96a0e547baf563bf78ccbe8789b22e776b")))
+        val payloads = listOf(
+            JSONObject().put("eval", values),
+            JSONObject().put("evalByCredential", JSONObject().put("id", values))
+        )
+        for (payload in payloads) {
+            val request = JSONObject().put("extensions", JSONObject().put("prfAlreadyHashed", payload))
+            val inputs = request.getAuthenticationExtensionsClientInputs("extensions").prf
+            assertNotNull(inputs)
+            assertEquals(true, inputs!!.prfAlreadyHashed)
+            val eval = inputs.evalByCredential?.get("id") ?: inputs.eval
+            assertNotNull(eval)
+            assertArrayEquals(
+                hex("3c33e07d202c3b029cc21f1722767021bf27d595933b3d2b6a1b9d5dddc77fae"),
+                PasskeyHelper.computePrfValue(secret, eval!!.first, inputs.prfAlreadyHashed),
+            )
+            assertArrayEquals(
+                hex("a62a8773b19cda90d7ed4ef72a80a804320dbd3997e2f663805ad1fd3293d50b"),
+                PasskeyHelper.computePrfValue(secret, eval.second!!, inputs.prfAlreadyHashed),
+            )
+        }
+    }
+
+    @Test
     fun testCredentialIdDerivation() {
         // From Section 16.17.1.1: Base64Url(SHA-256(IKM || 0x00))"
         val expectedCredentialId = "e02eZ9lPp0UdkF4vGRO4-NxlhWBkL1FCmsmb1tTfRyE"
@@ -114,10 +158,9 @@ class PrfTestVectors {
         val authDataCborAssertion = clientOutputs.toAuthDataCbor(isRegistration = false)
         assertNull("Authenticator extension outputs MUST NOT contain cleartext PRF outputs during assertion", authDataCborAssertion)
 
-        // For registration (isRegistration = true): authData CBOR contains enabled flag only
+        // For registration (isRegistration = true): authData CBOR MUST NOT contain PRF extension block
         val authDataCborRegistration = clientOutputs.toAuthDataCbor(isRegistration = true)
-        assertNotNull("Registration authData CBOR should be present", authDataCborRegistration)
-        assertEquals(mapOf("prf" to mapOf(1 to true)), authDataCborRegistration)
+        assertNull("Registration authData CBOR MUST NOT contain PRF extension block", authDataCborRegistration)
     }
 
     @Test
@@ -136,5 +179,18 @@ class PrfTestVectors {
         val prfValues = jsonObject.getAuthenticationExtensionsPRFValues()
         assertNotNull(prfValues.first)
         assertNull(prfValues.second)
+    }
+
+    @Test
+    fun testPrfAlreadyHashed() {
+        val secret = hex("437e065e723a98b2f08f39d8baf7c53ecb3c363c5e5104bdaaf5d5ca2e028154")
+        val preDerivedSalt = hex("527413ebb48293772df30f031c5ac4650c7de14bf9498671ae163447b6a772b3")
+
+        val resultWithAlreadyHashed = PasskeyHelper.computePrfValue(secret, preDerivedSalt, saltAlreadyHashed = true)
+
+        assertArrayEquals(
+            hex("3c33e07d202c3b029cc21f1722767021bf27d595933b3d2b6a1b9d5dddc77fae"),
+            resultWithAlreadyHashed
+        )
     }
 }
