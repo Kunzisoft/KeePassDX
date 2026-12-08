@@ -1,1 +1,2 @@
  * Amélioration de la signature Passkey si l'applicationId correspond à un navigateur #2659
+ * Suppression du déverrouillage par paramètre #2659
