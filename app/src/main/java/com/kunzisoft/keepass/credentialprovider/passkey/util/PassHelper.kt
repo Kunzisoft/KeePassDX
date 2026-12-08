@@ -30,11 +30,13 @@ import androidx.annotation.RequiresApi
 import androidx.credentials.exceptions.CreateCredentialUnknownException
 import androidx.credentials.provider.CallingAppInfo
 import com.kunzisoft.encrypt.HashManager
+import com.kunzisoft.encrypt.Signature.getAllFingerprints
 import com.kunzisoft.encrypt.Signature.getApplicationFingerprints
+import com.kunzisoft.keepass.credentialprovider.passkey.data.AndroidPrivilegedApp
 import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.model.AndroidOrigin
 import com.kunzisoft.keepass.model.AppOrigin
-import com.kunzisoft.keepass.utils.AppUtil
+import com.kunzisoft.keepass.utils.AppUtil.isInstalledBrowser
 import com.kunzisoft.keepass.utils.StringUtil.toHexString
 import com.kunzisoft.keepass.utils.getParcelableExtraCompat
 import kotlinx.coroutines.Dispatchers
@@ -228,11 +230,21 @@ object PassHelper {
             } catch (e: Exception) {
                 // Throw the Privileged Exception only if it's a browser
                 if (e is PrivilegedAllowLists.PrivilegedException
-                    && AppUtil.getInstalledBrowsersWithSignatures(context).any {
-                        it.packageName == e.temptingApp.packageName
-                    }
+                    && context.isInstalledBrowser(e.temptingApp.packageName)
                 ) throw e
                 null
+            }
+
+            // Filter unknown browser
+            if (context.isInstalledBrowser(callingAppInfo.packageName) && callOrigin.isNullOrEmpty()) {
+                val attemptApp = AndroidPrivilegedApp(
+                    packageName = callingAppInfo.packageName,
+                    fingerprints = callingAppInfo.signingInfo.getAllFingerprints() ?: emptySet()
+                )
+                throw PrivilegedAllowLists.PrivilegedException(
+                    temptingApp = attemptApp,
+                    message = "$attemptApp is a browser not in the privileged allow list"
+                )
             }
 
             // Build the default Android origin

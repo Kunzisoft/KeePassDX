@@ -1,3 +1,6 @@
+KeePassDX(4.6.1)
+ * Improve Passkey signature if the applicationId is a browser #2659
+
 KeePassDX(4.6.0)
  * Add PRF with prfAlreadyHashed for cross devices Passkeys #2815 #2816 (@hermannsorgel)
  * Add checks for application signatures and entries in the credential manager workflow (@xcyraxx)

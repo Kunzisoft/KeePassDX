@@ -123,16 +123,15 @@ object AppUtil {
             false
         }
 
-    fun getInstalledBrowsersWithSignatures(
-        context: Context,
+    fun Context.getInstalledBrowsersWithSignatures(
         withCredentialServices: Boolean = true
     ): List<AndroidPrivilegedApp> {
-        val packageManager = context.packageManager
+        val packageManager = packageManager
         val browserList = mutableListOf<AndroidPrivilegedApp>()
 
         // Create a generic web intent
         val intent = Intent(Intent.ACTION_VIEW)
-        intent.data = context.getString(R.string.homepage_url).toUri()
+        intent.data = getString(R.string.homepage_url).toUri()
 
         // Query for apps that can handle this intent
         val resolveInfoList: List<ResolveInfo> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -174,6 +173,12 @@ object AppUtil {
         }
 
         return browserList.distinctBy { it.packageName } // Ensure uniqueness just in case
+    }
+
+    fun Context.isInstalledBrowser(packageName: String): Boolean {
+        return getInstalledBrowsersWithSignatures().any {
+            it.packageName == packageName
+        }
     }
 
     private fun PackageManager.retrievePackageInfo(
