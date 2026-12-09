@@ -17,7 +17,7 @@
     You should have received a copy of the GNU General Public License
     along with KeePassDX.  If not, see <http://www.gnu.org/licenses/>.
 --><resources>
-    <string name="about_description">KeePassDX slaptažodžių tvarkyklės realizacija Android platformai</string>
+    <string name="about_description">„KeePass“ slaptažodžių tvarkyklės realizacija „Android“ platformai.</string>
     <string name="clipboard_cleared">Iškarpinė išvalyta</string>
     <string name="invalid_credentials">Nepavyko iššifruoti failo duomenų naudojant pateiktus prisijungimo duomenis.</string>
     <string name="feedback">Atsiliepimai</string>
@@ -180,7 +180,7 @@
     <string name="error_copy_group_here">Čia negalima kopijuoti grupės.</string>
     <string name="error_otp_digits">Žetonas turi būti nuo %1$d iki %2$d skaitmenų.</string>
     <string name="error_hardware_key_unsupported">Aparatinės įrangos raktas nėra palaikomas.</string>
-    <string name="file_not_found_content">Nepavyko rasti failo.</string>
+    <string name="file_not_found_content">Nepavyko rasti failo</string>
     <string name="creating_database">Kuriama duomenų bazė…</string>
     <string name="copy_field">%1$s kopija</string>
     <string name="menu_form_filling_settings">Formų pildymas</string>
@@ -216,7 +216,7 @@
     <string name="error_field_name_already_exists">Įrašo pavadinimas jau egzistuoja.</string>
     <string name="error_database_uri_null">Duomenų bazės URI nepavyko gauti.</string>
     <string name="key_derivation_function">Rakto išvedimo funkcija</string>
-    <string name="html_about_licence">KeePassDX © %1$d Kunzisoft yra &lt;strong&gt;atviro kodo&lt;/strong&gt; ir &lt;strong&gt;be reklamų&lt;/strong&gt;. \nJis teikiamas toks, koks yra, pagal &lt;strong&gt;GPLv3&lt;/strong&gt; licenciją, be jokių garantijų.</string>
+    <string name="html_about_licence">KeePassDX © %1$d Kunzisoft yra &lt;strong&gt;atvirojo kodo&lt;/strong&gt;, &lt;strong&gt;be reklamos&lt;/strong&gt; ir &lt;strong&gt;nepriklausoma&lt;/strong&gt; programa, kuri kuriama ir prižiūrima vien &lt;strong&gt;savanorišku darbu&lt;/strong&gt;.\nJi teikiama tokia, kokia yra, pagal &lt;strong&gt;GPLv3&lt;/strong&gt; licenciją, be jokių garantijų.</string>
     <string name="private_key">Privatus raktas</string>
     <string name="date_of_issue">Išdavimo data</string>
     <string name="email_address">El. pašto adresas</string>
@@ -389,7 +389,7 @@
     <string name="merge_success">Apjungimas sėkmingai įvykdytas</string>
     <string name="configure">Konfigūruoti</string>
     <string name="biometric_security_update_required">Reikalingas biometrinių duomenų saugumo atnaujinimas.</string>
-    <string name="device_unlock_prompt_store_credential_message">ĮSPĖJIMAS. Nepamirškite pagrindinių saugyklos prisijungimo duomenų.</string>
+    <string name="device_unlock_prompt_store_credential_message">ĮSPĖJIMAS: Nepamirškite pagrindinių saugyklos prisijungimo duomenų</string>
     <string name="database_history">Istorija</string>
     <string name="properties">Nustatymai</string>
     <string name="menu_appearance_settings_summary">Temos, spalvos, atributai</string>
@@ -420,7 +420,7 @@
     <string name="colorize_password_title">Slaptažodžių spalvinimas</string>
     <string name="colorize_password_summary">Slaptažodžio simbolių spalvinimas pagal tipą</string>
     <string name="show_otp_token_title">Rodyti OTP Token</string>
-    <string name="show_uuid_summary">Rodo UUID, susietą su įrašu arba grupe.</string>
+    <string name="show_uuid_summary">Rodo UUID, susietą su įrašu arba grupe</string>
     <string name="unavailable_feature_version">Įrenginyje įdiegta \"Android\" %1$s versija, bet reikia %2$s arba naujesnės versijos.</string>
     <string name="lock_database_screen_off_summary">Užrakinti saugyklą po kelių sekundžių nuo ekranas išjungimo</string>
     <string name="biometric_unlock_enable_summary">Leidžia nuskaityti biometrinius duomenis tam, kad atverti saugyklą</string>
@@ -429,7 +429,7 @@
     <string name="lock_database_show_button_title">Rodyti užrakto mygtuką</string>
     <string name="content">Turinys</string>
     <string name="content_description_node_children">Mazgo vaikai</string>
-    <string name="entry_application_id">Programos ID</string>
+    <string name="entry_application_id">Programėlės identifikatorius</string>
     <string name="error_otp_secret_length">Slaptasis raktas turi būti mažiausiai %1$d simbolių.</string>
     <string name="generate_keyfile">Generuoti rakto failą</string>
     <string name="nodes">Mazgai</string>
@@ -440,7 +440,7 @@
     <string name="kdf_explanation">Norint sugeneruoti raktą šifravimo algoritmui, pagrindinis raktas yra transformuojamas naudojant atsitiktinai su druska užpildytą rakto išvedimo funkciją.</string>
     <string name="warning_large_keyfile">Nerekomenduojama pridėti didelio rakto failo, tai gali sutrukdyti atidaryti duomenų bazę.</string>
     <string name="warning_database_notification_permission">Pranešimo leidimas leidžia rodyti duomenų bazės būseną ir užrakinti ją lengvai prieinamu mygtuku.\n\nJei neaktyvuosite šio leidimo, duomenų bazė, atidaryta fone, nebus matoma, jei priekyje yra kita programa.</string>
-    <string name="warning_permission">Norint rodyti pranešimą, reikia suteikti leidimą.</string>
+    <string name="warning_permission">Norint rodyti pranešimą, reikia suteikti leidimą</string>
     <string name="warning_overwrite_data_title">Perrašyti esamus duomenis?</string>
     <string name="warning_overwrite_data_description">Šis veiksmas pakeis esamus duomenis įraše, senus duomenis galite atgauti jei įjungta istorija.</string>
     <string name="build_label">Sukurta %1$s</string>
@@ -698,7 +698,7 @@
     <string name="credential_provider_locked_database_description">Pasirinkti atrakinti</string>
     <string name="passkey_username">Prieigos rakto naudotojo vardas</string>
     <string name="passkey_private_key">Prieigos rakto privatus raktas</string>
-    <string name="passkey_credential_id">Prieigos rakto kredencialo ID</string>
+    <string name="passkey_credential_id">„Passkey“ prisijungimo duomenų identifikatorius</string>
     <string name="passkey_user_handle">Prieigos rakto naudotojo rankena</string>
     <string name="passkey_relying_party">Prieigos rakto pasikliaujanti šalis</string>
     <string name="passkey_backup_eligibility">Prieigos rakto atsarginės kopijos tinkamumas</string>
@@ -763,4 +763,5 @@
     <string name="user_verification_database_credential">Įveskite pirmuosius keturis duomenų bazės slaptažodžio simbolius</string>
     <string name="first_chars">Pirmieji simboliai</string>
     <string name="check">Patikrinti</string>
+    <string name="html_about_get_keepro">Pirkdami &lt;strong&gt;„KeePro“ palaikymą&lt;/strong&gt;, tiesiogiai finansuojate tolesnį aktyvų kūrimą ir būsimas funkcijas, taip pat atrakinate papildomus išvaizdos stilius.</string>
 </resources>
