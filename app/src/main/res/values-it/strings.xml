@@ -785,4 +785,6 @@
     <string name="get_keepro">Ricevi supporto KeePro</string>
     <string name="html_about_get_keepro">Acquistando il &lt;strong&gt;supporto KeePro&lt;/strong&gt;, finanzierai direttamente lo sviluppo attivo e continuo, le funzionalità future, e sbloccherai stili visivi opzionali.</string>
     <string name="invalid_db_hmac">Verifica della firma del database fallita. Può essere causato da un file corrotto o una modifica esterna all\'app.</string>
+    <string name="show_database_action_messages_title">Mostra messaggi di caricamento e salvataggio</string>
+    <string name="show_database_action_messages_summary">Mostra un messaggio quando il database viene caricato, salvato, fuso o ricaricato</string>
 </resources>
