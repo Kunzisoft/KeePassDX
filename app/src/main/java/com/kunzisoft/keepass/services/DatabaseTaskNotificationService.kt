@@ -40,6 +40,7 @@ import com.kunzisoft.keepass.database.MainCredential
 import com.kunzisoft.keepass.database.ProgressMessage
 import com.kunzisoft.keepass.database.action.BenchmarkKdfRunnable
 import com.kunzisoft.keepass.database.action.CreateDatabaseRunnable
+import com.kunzisoft.keepass.database.action.isGoogleDriveDocument
 import com.kunzisoft.keepass.database.action.LoadDatabaseRunnable
 import com.kunzisoft.keepass.database.action.MergeDatabaseRunnable
 import com.kunzisoft.keepass.database.action.ReloadDatabaseRunnable
@@ -84,6 +85,7 @@ import com.kunzisoft.keepass.utils.getParcelableList
 import com.kunzisoft.keepass.utils.getSerializableCompat
 import com.kunzisoft.keepass.utils.getSerializableExtraCompat
 import com.kunzisoft.keepass.utils.putParcelableList
+import android.os.SystemClock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -115,6 +117,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
     private var mSavingActionsRunning = 0
     private var mTaskRemovedRequested = false
     private var mSaveState = false
+    private var lastLocalSaveElapsed = 0L
 
     private var mProgressMessage: ProgressMessage = ProgressMessage(R.string.database_opened)
 
@@ -195,46 +198,54 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         }
     }
 
-    fun checkDatabaseInfo() {
+    fun checkDatabaseInfo(allowAutomaticReload: Boolean = false) {
+        // Do not advance the file snapshot while a database action is running.
+        if (mActionRunning != 0 || mSaveState) return
         try {
-            mDatabase?.let { database ->
-                database.fileUri?.let {
-                    val previousDatabaseInfo = database.snapFileDatabaseInfo
-                    database.saveDatabaseInfo(applicationContext)
-                    val lastFileDatabaseInfo = database.snapFileDatabaseInfo ?: return
-
-                    val oldDatabaseModification = previousDatabaseInfo?.lastModification
-                    val newDatabaseModification = lastFileDatabaseInfo.lastModification
-                    val oldDatabaseSize = previousDatabaseInfo?.size
-
-                    val conditionExists = previousDatabaseInfo != null
-                            && previousDatabaseInfo.exists != lastFileDatabaseInfo.exists
-                    // To prevent dialog opening too often
-                    // Add 10 seconds delta time to prevent spamming
-                    val conditionLastModification =
-                        (oldDatabaseModification != null && newDatabaseModification != null
-                                && oldDatabaseSize != null
-                                && oldDatabaseModification > 0 && newDatabaseModification > 0
-                                && oldDatabaseSize > 0
-                                && oldDatabaseModification + 10000 < newDatabaseModification)
-
-                    if (conditionExists || conditionLastModification) {
-                        // Indicate a change in the database
-                        database.indicateNotSavedData()
-                        // Show the dialog only if it's real new info and not a delay after a save
-                        Log.i(TAG, "Database file modified " +
-                                "$previousDatabaseInfo != $lastFileDatabaseInfo ")
-                        // Call listener to indicate a change in database info
-                        if (!mSaveState) {
-                            mDatabaseInfoListeners.forEach { listener ->
-                                listener.onDatabaseInfoChanged(
-                                    previousDatabaseInfo,
-                                    lastFileDatabaseInfo,
-                                    database.isReadOnly
-                                )
-                            }
-                        }
-                    }
+            val database = mDatabase ?: return
+            val uri = database.fileUri ?: return
+            if (!database.loaded) return
+            // Allow the provider to settle after our own write before comparing snapshots.
+            if (uri.isGoogleDriveDocument() && lastLocalSaveElapsed > 0L &&
+                SystemClock.elapsedRealtime() - lastLocalSaveElapsed < 15000L) return
+            val previous = database.snapFileDatabaseInfo
+            database.saveDatabaseInfo(applicationContext)
+            val current = database.snapFileDatabaseInfo ?: return
+            val isDrive = uri.isGoogleDriveDocument()
+            val changed = previous != null && previous.fileUri == uri &&
+                (previous.exists != current.exists ||
+                    (current.exists && previous.exists &&
+                        if (isDrive) {
+                            // A timestamp or size change can be smaller than the upstream 10s tolerance.
+                            (previous.lastModification ?: 0L) > 0L &&
+                                (current.lastModification ?: 0L) > 0L &&
+                                (current.size ?: 0L) > 0L &&
+                                (previous.lastModification != current.lastModification ||
+                                    previous.size != current.size)
+                        } else {
+                            val oldTime = previous.lastModification ?: 0L
+                            val newTime = current.lastModification ?: 0L
+                            oldTime > 0L && (previous.size ?: 0L) > 0L &&
+                                oldTime + 10000L < newTime
+                        }))
+            if (changed) {
+                database.indicateExternalChange()
+            }
+            // Only the foreground browsing screen opts in. Never replace dirty local data.
+            if (isDrive && allowAutomaticReload && current.exists &&
+                (current.size ?: 0L) > 0L && database.externalReloadState.tryClaim()) {
+                try {
+                    startService(Intent(applicationContext, DatabaseTaskNotificationService::class.java)
+                        .setAction(ACTION_DATABASE_RELOAD_TASK)
+                        .putExtra(AUTOMATIC_RELOAD_URI, uri.toString()))
+                    return
+                } catch (e: Exception) {
+                    Log.e(TAG, "Unable to request automatic reload", e)
+                }
+            }
+            if (changed && previous != null) {
+                mDatabaseInfoListeners.forEach { listener ->
+                    listener.onDatabaseInfoChanged(previous, current, database.isReadOnly)
                 }
             }
         } catch (e: Exception) {
@@ -327,6 +338,15 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         }
 
         val intentAction = intent?.action
+        val automaticReloadUri = intent?.getStringExtra(AUTOMATIC_RELOAD_URI)
+        val automaticReload = intentAction == ACTION_DATABASE_RELOAD_TASK &&
+            automaticReloadUri != null
+        if (automaticReload && (!database.loaded ||
+                database.fileUri?.toString() != automaticReloadUri ||
+                !database.externalReloadState.canPerformClaimedReload() ||
+                mActionRunning != 0 || mSaveState)) {
+            return START_STICKY
+        }
 
         // Get save state
         val isSavingAction = if (intent != null && !database.isReadOnly) {
@@ -353,7 +373,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
             ACTION_DATABASE_CREATE_TASK -> buildDatabaseCreateActionTask(intent, database)
             ACTION_DATABASE_LOAD_TASK -> buildDatabaseLoadActionTask(intent, database)
             ACTION_DATABASE_MERGE_TASK -> buildDatabaseMergeActionTask(intent, database)
-            ACTION_DATABASE_RELOAD_TASK -> buildDatabaseReloadActionTask(database)
+            ACTION_DATABASE_RELOAD_TASK -> buildDatabaseReloadActionTask(database, automaticReload)
             ACTION_DATABASE_ASSIGN_CREDENTIAL_TASK -> buildDatabaseAssignCredentialActionTask(intent, database)
             ACTION_DATABASE_CREATE_GROUP_TASK -> buildDatabaseCreateGroupActionTask(intent, database)
             ACTION_DATABASE_UPDATE_GROUP_TASK -> buildDatabaseUpdateGroupActionTask(intent, database)
@@ -437,6 +457,10 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                                     )
                                 }
                             } finally {
+                                // Do not treat a delayed metadata update of our own save as an external edit.
+                                if (isSavingAction && result.isSuccess) {
+                                    lastLocalSaveElapsed = SystemClock.elapsedRealtime()
+                                }
                                 // Save the database info after performing action
                                 if (save)
                                     saveDatabaseInfo()
@@ -926,7 +950,8 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
     }
 
     private fun buildDatabaseReloadActionTask(
-        database: ContextualDatabase
+        database: ContextualDatabase,
+        automaticReload: Boolean
     ): ActionRunnable {
         return ReloadDatabaseRunnable(
             context = this,
@@ -934,7 +959,8 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
             progressTaskUpdater = this
         ).apply {
             afterReloadDatabase = { result ->
-                if (result.isSuccess) {
+                // A background provider change is not user activity.
+                if (result.isSuccess && !automaticReload) {
                     PreferencesUtil.saveCurrentTime(applicationContext)
                 }
                 // No need to add each info to reload database
@@ -1441,6 +1467,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         const val ACTION_DATABASE_LOAD_TASK = "ACTION_DATABASE_LOAD_TASK"
         const val ACTION_DATABASE_MERGE_TASK = "ACTION_DATABASE_MERGE_TASK"
         const val ACTION_DATABASE_RELOAD_TASK = "ACTION_DATABASE_RELOAD_TASK"
+        private const val AUTOMATIC_RELOAD_URI = "AUTOMATIC_RELOAD_URI"
         const val ACTION_DATABASE_ASSIGN_CREDENTIAL_TASK = "ACTION_DATABASE_ASSIGN_CREDENTIAL_TASK"
         const val ACTION_DATABASE_CREATE_GROUP_TASK = "ACTION_DATABASE_CREATE_GROUP_TASK"
         const val ACTION_DATABASE_UPDATE_GROUP_TASK = "ACTION_DATABASE_UPDATE_GROUP_TASK"

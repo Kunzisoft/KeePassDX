@@ -224,8 +224,8 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
         }
     }
 
-    fun checkChanges() {
-        mDatabaseTaskProvider.checkChanges()
+    fun checkChanges(allowAutomaticReload: Boolean = false) {
+        mDatabaseTaskProvider.checkChanges(allowAutomaticReload)
     }
 
     fun onDatabaseChangeValidated() {

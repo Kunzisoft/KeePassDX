@@ -706,42 +706,48 @@ open class Database {
         limits: Limits,
         progressTaskUpdater: ProgressTaskUpdater?
     ) {
+        // Validate and decrypt into a separate database before replacing the live state.
+        val oldKDB = mDatabaseKDB
+        val oldKDBX = mDatabaseKDBX
+        var replacementKDB: DatabaseKDB? = null
+        var replacementKDBX: DatabaseKDBX? = null
         try {
             kdfEngine?.checkLimits(limits)
-            // Retrieve the stream from the old database
             readDatabaseStream(databaseStream,
-                { databaseInputStream ->
-                    val databaseKDB = DatabaseKDB()
-                    DatabaseInputKDB(databaseKDB)
-                        .openDatabase(databaseInputStream, progressTaskUpdater) {
-                            this@Database.mDatabaseKDB?.let { thisDatabaseKDB ->
-                                databaseKDB.copyMasterKeyFrom(thisDatabaseKDB)
-                            }
-                        }
-                    setDatabaseKDB(databaseKDB)
+                { input ->
+                    val candidate = DatabaseKDB()
+                    replacementKDB = candidate
+                    DatabaseInputKDB(candidate).openDatabase(input, progressTaskUpdater) {
+                        oldKDB?.let { candidate.copyMasterKeyFrom(it) }
+                    }
                 },
-                { databaseInputStream ->
-                    val databaseKDBX = DatabaseKDBX()
-                    DatabaseInputKDBX(databaseKDBX).apply {
+                { input ->
+                    val candidate = DatabaseKDBX()
+                    replacementKDBX = candidate
+                    DatabaseInputKDBX(candidate).apply {
                         setMethodToCheckMemoryForBinary { memoryWanted ->
                             limits.isMemorySufficientForBinary(memoryWanted)
                         }
-                        openDatabase(databaseInputStream, progressTaskUpdater) {
-                            this@Database.mDatabaseKDBX?.let { thisDatabaseKDBX ->
-                                databaseKDBX.copyMasterKeyFrom(thisDatabaseKDBX)
-                            }
+                        openDatabase(input, progressTaskUpdater) {
+                            oldKDBX?.let { candidate.copyMasterKeyFrom(it) }
                         }
                     }
-                    setDatabaseKDBX(databaseKDBX)
                 }
             )
+            replacementKDB?.let { setDatabaseKDB(it) }
+            replacementKDBX?.let { setDatabaseKDBX(it) }
             loaded = true
         } catch (e: Exception) {
+            runCatching { replacementKDB?.clearAll() }
+            runCatching { replacementKDBX?.clearAll() }
             Log.e(TAG, "Unable to reload the database")
             if (e is DatabaseException)
                 throw e
             throw DatabaseInputException(e)
         }
+        // The old database is no longer needed; do not delete the new database's cache.
+        runCatching { oldKDB?.clearAll() }
+        runCatching { oldKDBX?.clearAll() }
     }
 
     @Throws(Exception::class)
