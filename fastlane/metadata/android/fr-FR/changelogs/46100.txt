@@ -1,2 +1,3 @@
  * Amélioration de la signature Passkey si l'applicationId correspond à un navigateur #2659
  * Suppression du déverrouillage par paramètre #2840
+ * Correction du journal de debogage du remplissage automatique #2487

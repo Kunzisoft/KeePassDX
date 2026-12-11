@@ -22,6 +22,7 @@ import android.app.assist.AssistStructure
 import android.os.Build
 import android.text.InputType
 import android.util.Log
+import com.kunzisoft.keepass.BuildConfig
 import android.view.View
 import android.view.autofill.AutofillId
 import android.view.autofill.AutofillValue
@@ -59,7 +60,9 @@ class StructureParser(
                 mainLoop@ for (i in 0 until structure.windowNodeCount) {
                     val windowNode = structure.getWindowNodeAt(i)
                     applicationId = windowNode.title.toString().split("/")[0]
-                    Log.d(TAG, "Autofill applicationId: $applicationId")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill applicationId: $applicationId")
+                    }
 
                     if (applicationId?.contains(APPLICATION_ID_POPUP_WINDOW) == false) {
                         if (parseViewNode(windowNode.rootViewNode))
@@ -87,7 +90,9 @@ class StructureParser(
                 Log.w(TAG, "Blocking webview Autofill for ${node.className}")
                 return false
             } else {
-                Log.d(TAG, "Enabling webview Autofill for ${node.className}")
+                if (BuildConfig.DEBUG) {
+                    Log.d(TAG, "Enabling webview Autofill for ${node.className}")
+                }
             }
         }
 
@@ -95,14 +100,18 @@ class StructureParser(
         node.webDomain?.let { webDomain ->
             if (webDomain.isNotEmpty()) {
                 result?.webDomain = webDomain
-                Log.d(TAG, "Autofill domain: $webDomain")
+                if (BuildConfig.DEBUG) {
+                    Log.d(TAG, "Autofill domain: $webDomain")
+                }
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             node.webScheme?.let { webScheme ->
                 if (webScheme.isNotEmpty()) {
                     result?.webScheme = webScheme
-                    Log.d(TAG, "Autofill scheme: $webScheme")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill scheme: $webScheme")
+                    }
                 }
             }
         }
@@ -145,7 +154,9 @@ class StructureParser(
                 it.contains("2faAppOTPCode", true)
                         || it.contains("one-time-code", true)
                         || it.contains("one-time-password", true) -> {
-                    Log.d(TAG, "Autofill OTP token")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill OTP token")
+                    }
                     result?.otpTokenId = autofillId
                     result?.otpTokenValue = node.autofillValue
                 }
@@ -157,18 +168,24 @@ class StructureParser(
                     if (result?.passwordId == null) {
                         result?.usernameId = autofillId
                         result?.usernameValue = node.autofillValue
-                        Log.d(TAG, "Autofill username hint if no password")
+                        if (BuildConfig.DEBUG) {
+                            Log.d(TAG, "Autofill username hint if no password")
+                        }
                     } else {
                         usernameIdCandidate = autofillId
                         usernameValueCandidate = node.autofillValue
-                        Log.d(TAG, "Autofill username hint if password")
+                        if (BuildConfig.DEBUG) {
+                            Log.d(TAG, "Autofill username hint if password")
+                        }
                     }
                 }
                 it.contains(View.AUTOFILL_HINT_PHONE, true) -> {
                     if (usernameIdCandidate == null) {
                         usernameIdCandidate = autofillId
                         usernameValueCandidate = node.autofillValue
-                        Log.d(TAG, "Autofill phone")
+                        if (BuildConfig.DEBUG) {
+                            Log.d(TAG, "Autofill phone")
+                        }
                     }
                 }
                 it.contains(View.AUTOFILL_HINT_PASSWORD, true) -> {
@@ -180,24 +197,32 @@ class StructureParser(
                     }
                     result?.passwordId = autofillId
                     result?.passwordValue = node.autofillValue
-                    Log.d(TAG, "Autofill password hint")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill password hint")
+                    }
                     // Comment "return" to check all the tree
                     // return true
                 }
                 it.equals("cc-name", true) -> {
-                    Log.d(TAG, "Autofill credit card name hint")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill credit card name hint")
+                    }
                     result?.creditCardHolderId = autofillId
                     result?.creditCardHolder = node.autofillValue
                 }
                 it.contains(View.AUTOFILL_HINT_CREDIT_CARD_NUMBER, true)
                         || it.equals("cc-number", true) -> {
-                    Log.d(TAG, "Autofill credit card number hint")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill credit card number hint")
+                    }
                     result?.creditCardNumberId = autofillId
                     result?.creditCardNumber = node.autofillValue
                 }
                 // expect date string as defined in https://html.spec.whatwg.org, e.g. 2014-12
                 it.equals("cc-exp", true) -> {
-                    Log.d(TAG, "Autofill credit card expiration date hint")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill credit card expiration date hint")
+                    }
                     result?.creditCardExpirationDateId = autofillId
                     node.autofillValue?.let { value ->
                         if (value.isText && value.textValue.length == 7) {
@@ -214,7 +239,9 @@ class StructureParser(
                     }
                 }
                 it.contains(View.AUTOFILL_HINT_CREDIT_CARD_EXPIRATION_DATE, true) -> {
-                    Log.d(TAG, "Autofill credit card expiration date hint")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill credit card expiration date hint")
+                    }
                     result?.creditCardExpirationDateId = autofillId
                     node.autofillValue?.let { value ->
                         if (value.isDate) {
@@ -224,7 +251,9 @@ class StructureParser(
                 }
                 it.contains(View.AUTOFILL_HINT_CREDIT_CARD_EXPIRATION_YEAR, true)
                         || it.equals("cc-exp-year", true) -> {
-                    Log.d(TAG, "Autofill credit card expiration year hint")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill credit card expiration year hint")
+                    }
                     result?.creditCardExpirationYearId = autofillId
                     if (node.autofillOptions != null) {
                         result?.creditCardExpirationYearOptions = node.autofillOptions
@@ -246,7 +275,9 @@ class StructureParser(
                 }
                 it.contains(View.AUTOFILL_HINT_CREDIT_CARD_EXPIRATION_MONTH, true)
                         || it.equals("cc-exp-month", true) -> {
-                    Log.d(TAG, "Autofill credit card expiration month hint")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill credit card expiration month hint")
+                    }
                     result?.creditCardExpirationMonthId = autofillId
                     if (node.autofillOptions != null) {
                         result?.creditCardExpirationMonthOptions = node.autofillOptions
@@ -269,7 +300,9 @@ class StructureParser(
                 }
                 it.contains(View.AUTOFILL_HINT_CREDIT_CARD_EXPIRATION_DAY, true)
                         || it.equals("cc-exp-day", true) -> {
-                    Log.d(TAG, "Autofill credit card expiration day hint")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill credit card expiration day hint")
+                    }
                     result?.creditCardExpirationDayId = autofillId
                     if (node.autofillOptions != null) {
                         result?.creditCardExpirationDayOptions = node.autofillOptions
@@ -291,7 +324,9 @@ class StructureParser(
                 }
                 it.contains(View.AUTOFILL_HINT_CREDIT_CARD_SECURITY_CODE, true)
                         || it.contains("cc-csc", true) -> {
-                    Log.d(TAG, "Autofill card security code hint")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill card security code hint")
+                    }
                     result?.cardVerificationValueId = autofillId
                     result?.cardVerificationValue = node.autofillValue
                 }
@@ -299,10 +334,14 @@ class StructureParser(
                 // https://developer.mozilla.org/en-US/docs/Web/Security/Securing_your_site/Turning_off_form_autocompletion
                 it.equals("off", true) ||
                         it.equals("on", true) -> {
-                    Log.d(TAG, "Autofill web hint")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill web hint")
+                    }
                     return parseNodeByHtmlAttributes(node)
                 }
-                else -> Log.d(TAG, "Autofill unsupported hint $it")
+                else -> if (BuildConfig.DEBUG) {
+                    Log.d(TAG, "Autofill unsupported hint $it")
+                }
             }
         }
         return false
@@ -338,7 +377,9 @@ class StructureParser(
                                 "verification_pin" -> {
                                     result?.otpTokenId = autofillId
                                     result?.otpTokenValue = node.autofillValue
-                                    Log.d(TAG, "Autofill OTP token web id: ${node.htmlInfo?.tag} ${node.htmlInfo?.attributes}")
+                                    if (BuildConfig.DEBUG) {
+                                        Log.d(TAG, "Autofill OTP token web id: ${node.htmlInfo?.tag} ${node.htmlInfo?.attributes}")
+                                    }
                                     return true
                                 }
                             }
@@ -349,7 +390,9 @@ class StructureParser(
                                     if (result?.passwordId == null) {
                                         result?.usernameId = autofillId
                                         result?.usernameValue = node.autofillValue
-                                        Log.d(TAG, "Autofill username web type: ${node.htmlInfo?.tag} ${node.htmlInfo?.attributes}")
+                                        if (BuildConfig.DEBUG) {
+                                            Log.d(TAG, "Autofill username web type: ${node.htmlInfo?.tag} ${node.htmlInfo?.attributes}")
+                                        }
                                     }
                                 }
                                 "text" -> {
@@ -357,13 +400,17 @@ class StructureParser(
                                     if (result?.passwordId == null) {
                                         usernameIdCandidate = autofillId
                                         usernameValueCandidate = node.autofillValue
-                                        Log.d(TAG, "Autofill username candidate web type: ${node.htmlInfo?.tag} ${node.htmlInfo?.attributes}")
+                                        if (BuildConfig.DEBUG) {
+                                            Log.d(TAG, "Autofill username candidate web type: ${node.htmlInfo?.tag} ${node.htmlInfo?.attributes}")
+                                        }
                                     }
                                 }
                                 "password" -> {
                                     result?.passwordId = autofillId
                                     result?.passwordValue = node.autofillValue
-                                    Log.d(TAG, "Autofill password web type: ${node.htmlInfo?.tag} ${node.htmlInfo?.attributes}")
+                                    if (BuildConfig.DEBUG) {
+                                        Log.d(TAG, "Autofill password web type: ${node.htmlInfo?.tag} ${node.htmlInfo?.attributes}")
+                                    }
                                     return true
                                 }
                             }
@@ -399,7 +446,9 @@ class StructureParser(
                 if (result?.passwordId == null) {
                     result?.usernameId = autofillId
                     result?.usernameValue = node.autofillValue
-                    Log.d(TAG, "Autofill username android text type: ${showHexInputType(inputType)}")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill username android text type: ${showHexInputType(inputType)}")
+                    }
                 }
             }
             inputIsVariationType(inputType,
@@ -410,7 +459,9 @@ class StructureParser(
                 if (result?.passwordId == null) {
                     usernameIdCandidate = autofillId
                     usernameValueCandidate = node.autofillValue
-                    Log.d(TAG, "Autofill username candidate android text type: ${showHexInputType(inputType)}")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill username candidate android text type: ${showHexInputType(inputType)}")
+                    }
                 }
             }
             inputIsVariationType(inputType,
@@ -420,11 +471,15 @@ class StructureParser(
                     usernameIdCandidate == null && usernameValueCandidate == null) {
                     usernameIdCandidate = autofillId
                     usernameValueCandidate = node.autofillValue
-                    Log.d(TAG, "Autofill visible password android text type (as username): ${showHexInputType(inputType)}")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill visible password android text type (as username): ${showHexInputType(inputType)}")
+                    }
                 } else if (result?.passwordId == null && result?.passwordValue == null) {
                     result?.passwordId = autofillId
                     result?.passwordValue = node.autofillValue
-                    Log.d(TAG, "Autofill visible password android text type (as password): ${showHexInputType(inputType)}")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill visible password android text type (as password): ${showHexInputType(inputType)}")
+                    }
                 }
             }
             inputIsVariationType(inputType,
@@ -432,7 +487,9 @@ class StructureParser(
                 InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD) -> {
                 result?.passwordId = autofillId
                 result?.passwordValue = node.autofillValue
-                Log.d(TAG, "Autofill password android text type: ${showHexInputType(inputType)}")
+                if (BuildConfig.DEBUG) {
+                    Log.d(TAG, "Autofill password android text type: ${showHexInputType(inputType)}")
+                }
                 return true
             }
             inputIsVariationType(inputType,
@@ -444,10 +501,14 @@ class StructureParser(
                 InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE,
                 InputType.TYPE_TEXT_VARIATION_URI) -> {
                 // Type not used
-                Log.d(TAG, "Autofill not used android text type: ${showHexInputType(inputType)}")
+                if (BuildConfig.DEBUG) {
+                    Log.d(TAG, "Autofill not used android text type: ${showHexInputType(inputType)}")
+                }
             }
             else -> {
-                Log.d(TAG, "Autofill unknown android text type: ${showHexInputType(inputType)}")
+                if (BuildConfig.DEBUG) {
+                    Log.d(TAG, "Autofill unknown android text type: ${showHexInputType(inputType)}")
+                }
             }
         }
         return false
@@ -464,18 +525,24 @@ class StructureParser(
                 if (usernameIdCandidate == null) {
                     usernameIdCandidate = autofillId
                     usernameValueCandidate = node.autofillValue
-                    Log.d(TAG, "Autofill username candidate android number type: ${showHexInputType(inputType)}")
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Autofill username candidate android number type: ${showHexInputType(inputType)}")
+                    }
                 }
             }
             inputIsVariationType(inputType,
                 InputType.TYPE_NUMBER_VARIATION_PASSWORD) -> {
                 result?.passwordId = autofillId
                 result?.passwordValue = node.autofillValue
-                Log.d(TAG, "Autofill password android number type: ${showHexInputType(inputType)}")
+                if (BuildConfig.DEBUG) {
+                    Log.d(TAG, "Autofill password android number type: ${showHexInputType(inputType)}")
+                }
                 return true
             }
             else -> {
-                Log.d(TAG, "Autofill unknown android number type: ${showHexInputType(inputType)}")
+                if (BuildConfig.DEBUG) {
+                    Log.d(TAG, "Autofill unknown android number type: ${showHexInputType(inputType)}")
+                }
             }
         }
         return false
@@ -487,8 +554,10 @@ class StructureParser(
         inputType: Int
     ): Boolean {
         if (node.className == "android.widget.EditText") {
-            Log.d(TAG, "Autofill null android input type class: ${showHexInputType(inputType)}" +
-                    ", get the EditText node class name!")
+            if (BuildConfig.DEBUG) {
+                Log.d(TAG, "Autofill null android input type class: ${showHexInputType(inputType)}" +
+                        ", get the EditText node class name!")
+            }
             if (result?.passwordId == null) {
                 usernameIdCandidate = autofillId
                 usernameValueCandidate = node.autofillValue

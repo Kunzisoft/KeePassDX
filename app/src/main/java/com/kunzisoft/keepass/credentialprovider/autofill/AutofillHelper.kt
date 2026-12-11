@@ -43,6 +43,7 @@ import androidx.annotation.RequiresApi
 import androidx.autofill.inline.UiVersions
 import androidx.autofill.inline.v1.InlineSuggestionUi
 import androidx.core.content.ContextCompat
+import com.kunzisoft.keepass.BuildConfig
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.buildIcon
 import com.kunzisoft.keepass.credentialprovider.activity.AutofillLauncherActivity
@@ -174,7 +175,9 @@ object AutofillHelper {
             @Suppress("DEPRECATION")
             setValue(id, autofillValue)
         }
-        Log.d(TAG, "Set Autofill value $autofillValue for id $id")
+        if (BuildConfig.DEBUG) {
+            Log.d(TAG, "Set Autofill value for id $id")
+        }
         return this
     }
 
