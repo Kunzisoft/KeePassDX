@@ -26,7 +26,7 @@ chroma = "2.6"
 taptargetview = "1.13.3"
 nbvcxz = "1.5.1"
 credentials = "1.2.2"
-bouncycastle = "1.84"
+bouncycastle = "1.87"
 junit = "4.13.2"
 robolectric = "4.11.1"
 

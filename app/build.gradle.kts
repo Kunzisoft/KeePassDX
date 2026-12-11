@@ -119,6 +119,8 @@ android {
     packaging {
         resources {
             pickFirsts.add("META-INF/versions/9/OSGI-INF/MANIFEST.MF")
+            // Same MIT license file in bcprov, bcutil and bcpkix since 1.85
+            pickFirsts.add("META-INF/LICENSE.md")
         }
     }
 
