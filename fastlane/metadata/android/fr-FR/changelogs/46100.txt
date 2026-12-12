@@ -1,9 +1,9 @@
- * Amélioration de la signature Passkey si l'applicationId correspond à un navigateur #2659
- * Suppression du déverrouillage par paramètre #2840
- * Ajout de l'algorithme AES-GCM pour remplacer AES-CCM du déverouillage de l'appareil #2486
+ * Amélioration de la signature Passkey si l'appId correspond à un navigateur #2659
+ * Suppression du déverrouillage par param #2840
+ * Ajout de AES-GCM pour remplacer AES-CCM #2486
  * Mise à jour de Bouncy Castle vers 1.87 #2830 #2844 (@JonMusker @Dio77799)
  * Correction des récepteurs de diffusion (@xcyraxx)
- * Correction du journal de debogage du remplissage automatique #2487 (@grenud)
- * Correction de l'erreur de merge avec petite mémoire #2846
+ * Correction du journal de debogage #2487 (@grenud)
+ * Correction de l'erreur de merge #2846
  * Correction d'erreur de fichier de clé #2839
  * Correction de l'écran figé #2851
