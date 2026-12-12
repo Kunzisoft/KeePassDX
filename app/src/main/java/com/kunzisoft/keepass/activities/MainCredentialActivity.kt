@@ -535,7 +535,7 @@ class MainCredentialActivity : DatabaseModeActivity() {
         if (!performedEductionInProgress) {
             performedEductionInProgress = true
             // Show education views
-            Handler(Looper.getMainLooper()).post {
+            launchEducationalHints {
                 performedNextEducation(menu)
             }
         }

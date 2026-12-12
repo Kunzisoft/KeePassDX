@@ -7,6 +7,7 @@ KeePassDX(4.6.1)
  * Fix debug autofill log #2487 (@grenudi)
  * Fix error when low memory merge #2846
  * Fix keyfile error #2839
+ * Fix the frozen screen #2851
 
 KeePassDX(4.6.0)
  * Add PRF with prfAlreadyHashed for cross devices Passkeys #2815 #2816 (@hermannsorgel)

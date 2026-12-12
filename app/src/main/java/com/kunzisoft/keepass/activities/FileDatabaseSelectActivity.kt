@@ -409,7 +409,7 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
             MenuUtil.defaultMenuInflater(menuInflater, menu)
         }
 
-        Handler(Looper.getMainLooper()).post {
+        launchEducationalHints {
             performedNextEducation()
         }
 

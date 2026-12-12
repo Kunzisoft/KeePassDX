@@ -499,7 +499,7 @@ class EntryActivity : DatabaseLockActivity() {
             }
 
             // Show education views
-            Handler(Looper.getMainLooper()).post {
+            launchEducationalHints {
                 performedNextEducation(menu)
             }
         }
