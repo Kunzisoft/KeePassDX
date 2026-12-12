@@ -5,6 +5,7 @@ KeePassDX(4.6.1)
  * Update Bouncy Castle to 1.87 #2830 #2844 (@JonMusker @Dio77799)
  * Fix broadcast receivers (@xcyraxx)
  * Fix debug autofill log #2487 (@grenudi)
+ * Fix error when low memory merge #2846
 
 KeePassDX(4.6.0)
  * Add PRF with prfAlreadyHashed for cross devices Passkeys #2815 #2816 (@hermannsorgel)

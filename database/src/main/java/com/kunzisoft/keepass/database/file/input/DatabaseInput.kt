@@ -20,12 +20,19 @@
 package com.kunzisoft.keepass.database.file.input
 
 import android.util.Log
+import com.kunzisoft.keepass.database.crypto.kdf.Limits
 import com.kunzisoft.keepass.database.element.database.DatabaseVersioned
 import com.kunzisoft.keepass.database.exception.DatabaseInputException
 import com.kunzisoft.keepass.tasks.ProgressTaskUpdater
 import java.io.InputStream
 
 abstract class DatabaseInput<D : DatabaseVersioned<*, *, *, *>> (protected var mDatabase: D) {
+
+    protected var databaseLimits: Limits? = null
+
+    fun setLimits(limits: Limits) {
+        this.databaseLimits = limits
+    }
 
     private var startTimeKey = System.currentTimeMillis()
     private var startTimeContent = System.currentTimeMillis()

@@ -4,3 +4,4 @@
  * Update Bouncy Castle to 1.87 #2830 #2844 (@JonMusker @Dio77799)
  * Fix broadcast receivers (@xcyraxx)
  * Fix debug autofill log #2487 (@grenudi)
+ * Fix error when low memory merge #2846
