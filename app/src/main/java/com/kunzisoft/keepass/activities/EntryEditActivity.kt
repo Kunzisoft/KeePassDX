@@ -171,7 +171,7 @@ class EntryEditActivity : DatabaseLockActivity() {
             }
         }
         mEntryEditViewModel.passwordField = null
-        Handler(Looper.getMainLooper()).post {
+        launchEducationalHints {
             performedNextEducation()
         }
     }
@@ -662,7 +662,7 @@ class EntryEditActivity : DatabaseLockActivity() {
         super.onCreateOptionsMenu(menu)
         if (mEntryEditViewModel.entryLoaded) {
             menuInflater.inflate(R.menu.entry_edit, menu)
-            Handler(Looper.getMainLooper()).post {
+            launchEducationalHints {
                 performedNextEducation()
             }
         }
