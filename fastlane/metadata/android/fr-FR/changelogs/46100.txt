@@ -2,4 +2,5 @@
  * Suppression du déverrouillage par paramètre #2840
  * Ajout de l'algorithme AES-GCM pour remplacer AES-CCM du déverouillage de l'appareil #2486
  * Mise à jour de Bouncy Castle vers 1.87 #2830 #2844
+ * Correction des récepteurs de diffusion (@xcyraxx)
  * Correction du journal de debogage du remplissage automatique #2487

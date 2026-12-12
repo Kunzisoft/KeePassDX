@@ -90,6 +90,7 @@ import com.kunzisoft.keepass.utils.REMOVE_ENTRY_MAGIKEYBOARD_ACTION
 import com.kunzisoft.keepass.utils.UPDATE_TIMEOUT_PROGRESS_ACTION
 import com.kunzisoft.keepass.utils.clear
 import com.kunzisoft.keepass.utils.registerLockReceiver
+import com.kunzisoft.keepass.utils.sendInternalBroadcast
 import com.kunzisoft.keepass.utils.unregisterLockReceiver
 import com.kunzisoft.keepass.view.safetyImageDrawable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -468,7 +469,7 @@ class MagikeyboardService : InputMethodService(),
             KEY_LOCK -> {
                 removeSearchInfo()
                 removeEntryInfo()
-                sendBroadcast(Intent(LOCK_ACTION))
+                sendInternalBroadcast(LOCK_ACTION)
                 dismissCustomKeys()
             }
             KEY_USERNAME -> {
@@ -690,7 +691,7 @@ class MagikeyboardService : InputMethodService(),
 
         fun removeEntry(context: Context) {
             removeEntryInfo()
-            context.sendBroadcast(Intent(REMOVE_ENTRY_MAGIKEYBOARD_ACTION))
+            context.sendInternalBroadcast(REMOVE_ENTRY_MAGIKEYBOARD_ACTION)
         }
 
         fun checkPrivilegedApps(context: Context) {

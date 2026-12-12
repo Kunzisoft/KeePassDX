@@ -87,6 +87,7 @@ import com.kunzisoft.keepass.utils.MenuUtil
 import com.kunzisoft.keepass.utils.UriUtil.getUri
 import com.kunzisoft.keepass.utils.getParcelableCompat
 import com.kunzisoft.keepass.utils.getParcelableExtraCompat
+import com.kunzisoft.keepass.utils.sendInternalBroadcast
 import com.kunzisoft.keepass.view.MainCredentialView
 import com.kunzisoft.keepass.view.asError
 import com.kunzisoft.keepass.viewmodels.DeviceUnlockViewModel
@@ -334,7 +335,7 @@ class MainCredentialActivity : DatabaseModeActivity() {
 
         // Back to previous keyboard is setting activated
         if (PreferencesUtil.isKeyboardPreviousDatabaseCredentialsEnable(this@MainCredentialActivity)) {
-            sendBroadcast(Intent(BACK_PREVIOUS_KEYBOARD_ACTION))
+            sendInternalBroadcast(BACK_PREVIOUS_KEYBOARD_ACTION)
         }
 
         mMainCredentialViewModel.loadDatabaseFile(

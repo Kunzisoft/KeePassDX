@@ -76,7 +76,7 @@ class CipherDatabaseAction(context: Context) {
         ContextCompat.registerReceiver(applicationContext, mDeviceUnlockBroadcastReceiver,
             IntentFilter().apply {
                 addAction(DeviceUnlockNotificationService.REMOVE_DEVICE_UNLOCK_KEY_ACTION)
-            }, ContextCompat.RECEIVER_EXPORTED
+            }, ContextCompat.RECEIVER_NOT_EXPORTED
         )
 
         mServiceConnection = object : ServiceConnection {

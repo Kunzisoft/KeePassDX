@@ -14,6 +14,7 @@ import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.app.database.CipherDatabaseEntity
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.timeout.TimeoutHelper.NEVER
+import com.kunzisoft.keepass.utils.sendInternalBroadcast
 
 class DeviceUnlockNotificationService : NotificationService() {
 
@@ -68,7 +69,7 @@ class DeviceUnlockNotificationService : NotificationService() {
 
         val pendingDeleteIntent = PendingIntent.getBroadcast(this,
             4577,
-            Intent(REMOVE_DEVICE_UNLOCK_KEY_ACTION),
+            Intent(REMOVE_DEVICE_UNLOCK_KEY_ACTION).setPackage(packageName),
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 PendingIntent.FLAG_IMMUTABLE
             } else {
@@ -97,7 +98,7 @@ class DeviceUnlockNotificationService : NotificationService() {
                 timeoutMilliseconds = notificationTimeoutMilliSecs,
                 actionAfterASecond = null
             ) {
-                sendBroadcast(Intent(REMOVE_DEVICE_UNLOCK_KEY_ACTION))
+                sendInternalBroadcast(REMOVE_DEVICE_UNLOCK_KEY_ACTION)
             }
         } else {
             startForegroundCompat(

@@ -35,6 +35,7 @@ import com.kunzisoft.keepass.timeout.TimeoutHelper.NEVER
 import com.kunzisoft.keepass.utils.EXTRA_PROGRESS
 import com.kunzisoft.keepass.utils.LOCK_ACTION
 import com.kunzisoft.keepass.utils.UPDATE_TIMEOUT_PROGRESS_ACTION
+import com.kunzisoft.keepass.utils.sendInternalBroadcast
 
 class KeyboardEntryNotificationService : LockNotificationService() {
 
@@ -55,7 +56,7 @@ class KeyboardEntryNotificationService : LockNotificationService() {
     private fun stopNotificationAndSendLockIfNeeded() {
         // Clear the entry if define in preferences
         if (PreferencesUtil.isClearKeyboardNotificationEnable(this)) {
-            sendBroadcast(Intent(LOCK_ACTION))
+            sendInternalBroadcast(LOCK_ACTION)
         }
         // Stop the service
         stopService()
@@ -117,12 +118,12 @@ class KeyboardEntryNotificationService : LockNotificationService() {
                     type = NotificationServiceType.KEYBOARD,
                     timeoutMilliseconds = mNotificationTimeoutMilliSecs,
                     actionAfterASecond = { progress ->
-                        sendBroadcast(Intent(UPDATE_TIMEOUT_PROGRESS_ACTION).apply {
+                        sendInternalBroadcast(Intent(UPDATE_TIMEOUT_PROGRESS_ACTION).apply {
                             putExtra(EXTRA_PROGRESS, progress)
                         })
                     }
                 ) {
-                    sendBroadcast(Intent(UPDATE_TIMEOUT_PROGRESS_ACTION).apply {
+                    sendInternalBroadcast(Intent(UPDATE_TIMEOUT_PROGRESS_ACTION).apply {
                         putExtra(EXTRA_PROGRESS, 0)
                     })
                     stopNotificationAndSendLockIfNeeded()

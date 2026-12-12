@@ -21,7 +21,6 @@ package com.kunzisoft.keepass.activities.legacy
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -54,6 +53,7 @@ import com.kunzisoft.keepass.utils.LOCK_ACTION
 import com.kunzisoft.keepass.utils.LockReceiver
 import com.kunzisoft.keepass.utils.closeDatabase
 import com.kunzisoft.keepass.utils.registerLockReceiver
+import com.kunzisoft.keepass.utils.sendInternalBroadcast
 import com.kunzisoft.keepass.utils.unregisterLockReceiver
 import com.kunzisoft.keepass.viewmodels.NodesViewModel
 import kotlinx.coroutines.delay
@@ -368,11 +368,11 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
                 .setMessage(R.string.discard_changes)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.lock) { _, _ ->
-                    sendBroadcast(Intent(LOCK_ACTION))
+                    sendInternalBroadcast(LOCK_ACTION)
                     finish()
                 }.create().show()
         } else {
-            sendBroadcast(Intent(LOCK_ACTION))
+            sendInternalBroadcast(LOCK_ACTION)
             finish()
         }
     }

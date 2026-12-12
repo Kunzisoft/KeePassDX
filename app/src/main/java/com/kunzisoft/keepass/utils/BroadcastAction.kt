@@ -32,8 +32,8 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.app.AppLifecycleObserver
-import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.credentialprovider.magikeyboard.MagikeyboardService
+import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.services.KeyboardEntryNotificationService
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.timeout.TimeoutHelper
@@ -67,6 +67,7 @@ open class LockReceiver(private var lockAction: () -> Unit) : BroadcastReceiver(
                                 4575,
                                 Intent(intent).apply {
                                     action = LOCK_ACTION
+                                    setPackage(context.packageName)
                                 },
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                                     PendingIntent.FLAG_IMMUTABLE
@@ -142,7 +143,7 @@ fun Context.registerLockReceiver(
             if (registerTimeoutProgress) {
                 addAction(UPDATE_TIMEOUT_PROGRESS_ACTION)
             }
-        }, ContextCompat.RECEIVER_EXPORTED)
+        }, ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 }
 
@@ -150,6 +151,20 @@ fun Context.unregisterLockReceiver(lockReceiver: LockReceiver?) {
     lockReceiver?.let {
         unregisterReceiver(it)
     }
+}
+
+/**
+ * Send a broadcast [intent] explicitly targeted to the app's package
+ */
+fun Context.sendInternalBroadcast(intent: Intent) {
+    sendBroadcast(intent.setPackage(packageName))
+}
+
+/**
+ * Send a broadcast [action] explicitly targeted to the app's package
+ */
+fun Context.sendInternalBroadcast(action: String) {
+    sendBroadcast(Intent(action).setPackage(packageName))
 }
 
 fun Context.closeDatabase(database: ContextualDatabase?) {
