@@ -23,14 +23,15 @@ import android.net.Uri
 import android.os.Parcel
 import android.os.Parcelable
 import com.kunzisoft.keepass.database.element.MasterCredential
+import com.kunzisoft.keepass.database.exception.FileNotFoundDatabaseException
 import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.utils.clear
 import com.kunzisoft.keepass.utils.getUriInputStream
+import com.kunzisoft.keepass.utils.readCharArrayCompat
 import com.kunzisoft.keepass.utils.readEnum
 import com.kunzisoft.keepass.utils.readParcelableCompat
-import com.kunzisoft.keepass.utils.readCharArrayCompat
-import com.kunzisoft.keepass.utils.writeEnum
 import com.kunzisoft.keepass.utils.writeCharArrayCompat
+import com.kunzisoft.keepass.utils.writeEnum
 
 data class MainCredential(
     var password: CharArray? = null,
@@ -88,12 +89,15 @@ data class MainCredential(
         )
     }
 
-    private fun getKeyFileData(contentResolver: ContentResolver,
-                               keyFileUri: Uri): ByteArray? {
-        contentResolver.getUriInputStream(keyFileUri)?.use { keyFileInputStream ->
-            return keyFileInputStream.readBytes()
+    private fun getKeyFileData(
+        contentResolver: ContentResolver,
+        keyFileUri: Uri
+    ): ByteArray {
+        val inputStream = contentResolver.getUriInputStream(keyFileUri)
+            ?: throw FileNotFoundDatabaseException()
+        return inputStream.use { keyFileInputStream ->
+            keyFileInputStream.readBytes()
         }
-        return null
     }
 
     fun clear() {

@@ -5,3 +5,4 @@
  * Correction des récepteurs de diffusion (@xcyraxx)
  * Correction du journal de debogage du remplissage automatique #2487 (@grenud)
  * Correction de l'erreur de merge avec petite mémoire #2846
+ * Correction d'erreur de fichier de clé #2839

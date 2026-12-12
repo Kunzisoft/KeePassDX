@@ -5,3 +5,4 @@
  * Fix broadcast receivers (@xcyraxx)
  * Fix debug autofill log #2487 (@grenudi)
  * Fix error when low memory merge #2846
+ * Fix keyfile error #2839

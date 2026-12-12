@@ -22,6 +22,9 @@ package com.kunzisoft.keepass.tasks
 import android.os.Bundle
 import android.util.Log
 import com.kunzisoft.keepass.database.exception.DatabaseException
+import com.kunzisoft.keepass.database.exception.DatabaseInputException
+import com.kunzisoft.keepass.database.exception.FileNotFoundDatabaseException
+import java.io.FileNotFoundException
 
 /**
  * Callback after a task is completed.
@@ -63,10 +66,11 @@ abstract class ActionRunnable: Runnable {
         if (exception is DatabaseException) {
             setError(exception)
         } else {
-            result.isSuccess = false
-            result.exception = null
-            result.message = exception.message
-            showLog()
+            val dbException = when (exception) {
+                is FileNotFoundException -> FileNotFoundDatabaseException()
+                else -> DatabaseInputException(exception)
+            }
+            setError(dbException)
         }
     }
 
