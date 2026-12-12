@@ -87,6 +87,7 @@ import com.kunzisoft.keepass.utils.MenuUtil
 import com.kunzisoft.keepass.utils.UriUtil.getUri
 import com.kunzisoft.keepass.utils.getParcelableCompat
 import com.kunzisoft.keepass.utils.getParcelableExtraCompat
+import com.kunzisoft.keepass.utils.sendInternalBroadcast
 import com.kunzisoft.keepass.view.MainCredentialView
 import com.kunzisoft.keepass.view.asError
 import com.kunzisoft.keepass.viewmodels.DeviceUnlockViewModel
@@ -175,24 +176,9 @@ class MainCredentialActivity : DatabaseModeActivity() {
             )
         }
 
-        // If Activity is launch with a password and want to open directly
-        val intent = intent
-        // TODO Change to getCharArrayExtra(KEY_PASSWORD)
-        val password = intent.getStringExtra(KEY_PASSWORD)
-        // Consume the intent extra password
-        intent.removeExtra(KEY_PASSWORD)
-        if (password != null) {
-            mainCredentialView.populatePasswordTextView(password.toCharArray())
-        }
-        val launchImmediately = intent.getBooleanExtra(KEY_LAUNCH_IMMEDIATELY, false)
-        intent.removeExtra(KEY_LAUNCH_IMMEDIATELY)
-        if (launchImmediately) {
-            loadDatabase()
-        } else {
-            // Init Biometric elements
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                mDeviceUnlockViewModel?.connect(mMainCredentialViewModel.databaseFileUri)
-            }
+        // Init Biometric elements
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            mDeviceUnlockViewModel?.connect(mMainCredentialViewModel.databaseFileUri)
         }
         // To validate with the keyboard
         mainCredentialView.onValidateListener = {
@@ -349,7 +335,7 @@ class MainCredentialActivity : DatabaseModeActivity() {
 
         // Back to previous keyboard is setting activated
         if (PreferencesUtil.isKeyboardPreviousDatabaseCredentialsEnable(this@MainCredentialActivity)) {
-            sendBroadcast(Intent(BACK_PREVIOUS_KEYBOARD_ACTION))
+            sendInternalBroadcast(BACK_PREVIOUS_KEYBOARD_ACTION)
         }
 
         mMainCredentialViewModel.loadDatabaseFile(
@@ -549,7 +535,7 @@ class MainCredentialActivity : DatabaseModeActivity() {
         if (!performedEductionInProgress) {
             performedEductionInProgress = true
             // Show education views
-            Handler(Looper.getMainLooper()).post {
+            launchEducationalHints {
                 performedNextEducation(menu)
             }
         }
@@ -701,8 +687,7 @@ class MainCredentialActivity : DatabaseModeActivity() {
         private const val KEY_HARDWARE_KEY = "hardwareKey"
         private const val VIEW_INTENT = "android.intent.action.VIEW"
 
-        private const val KEY_PASSWORD = "password"
-        private const val KEY_LAUNCH_IMMEDIATELY = "launchImmediately"
+
 
         private fun buildAndLaunchIntent(
             activity: Activity,

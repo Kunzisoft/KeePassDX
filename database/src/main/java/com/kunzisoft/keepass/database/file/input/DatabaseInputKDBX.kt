@@ -134,6 +134,10 @@ class DatabaseInputKDBX(database: DatabaseKDBX)
             val headerAndHash = header.loadFromFile(databaseInputStream)
             mDatabase.kdbxVersion = header.version
 
+            databaseLimits?.let {
+                mDatabase.kdfEngine?.checkLimits(it)
+            }
+
             hashOfHeader = headerAndHash.hash
             val pbHeader = headerAndHash.header
 

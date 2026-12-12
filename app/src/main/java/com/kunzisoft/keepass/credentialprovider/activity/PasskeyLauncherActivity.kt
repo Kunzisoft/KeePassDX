@@ -53,7 +53,9 @@ import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.model.AppOrigin
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_ENTRY_TASK
+import com.kunzisoft.keepass.settings.PasskeysSettingsActivity
 import com.kunzisoft.keepass.tasks.ActionRunnable
+import com.kunzisoft.keepass.utils.AppUtil.isInstalledBrowser
 import com.kunzisoft.keepass.utils.AppUtil.randomRequestCode
 import com.kunzisoft.keepass.view.showAppPrivilegedDialog
 import com.kunzisoft.keepass.view.toastError
@@ -224,20 +226,31 @@ class PasskeyLauncherActivity : AuthenticationLauncherActivity() {
         temptingApp: AppOrigin,
         nodeId: EntryId
     ) {
+        val isBrowserApp = temptingApp.androidOrigins.any { androidOrigin ->
+            isInstalledBrowser(androidOrigin.packageName)
+        }
         AlertDialog.Builder(this@PasskeyLauncherActivity).apply {
             setTitle(getString(R.string.passkeys_missing_signature_app_ask_title))
-            setMessage(StringBuilder()
-                .append(
-                    getString(
-                        R.string.passkeys_missing_signature_app_ask_message,
-                        temptingApp.toString()
+            setMessage(
+                StringBuilder()
+                    .append(
+                        getString(
+                            R.string.passkeys_missing_signature_app_ask_message,
+                            temptingApp.toString()
+                        )
                     )
-                )
-                .append("\n\n")
-                .append(getString(R.string.passkeys_missing_signature_app_ask_explanation))
-                .append("\n\n")
-                .append(getString(R.string.passkeys_missing_signature_app_ask_question))
-                .toString()
+                    .append("\n\n")
+                    .append(if (isBrowserApp) {
+                        getString(
+                            R.string.passkeys_missing_signature_browser_ask_explanation,
+                            temptingApp.toString()
+                        )
+                    } else {
+                        getString(R.string.passkeys_missing_signature_app_ask_explanation)
+                    })
+                    .append("\n\n")
+                    .append(getString(R.string.passkeys_missing_signature_app_ask_question))
+                    .toString()
             )
             setPositiveButton(android.R.string.ok) { _, _ ->
                 passkeyLauncherViewModel.saveAppSignature(
@@ -245,6 +258,12 @@ class PasskeyLauncherActivity : AuthenticationLauncherActivity() {
                     temptingApp = temptingApp,
                     nodeId = nodeId
                 )
+            }
+            if (isBrowserApp) {
+                setNeutralButton(R.string.passkeys_missing_signature_open_privileged_apps) { _, _ ->
+                    startActivity(Intent(this@PasskeyLauncherActivity, PasskeysSettingsActivity::class.java))
+                    passkeyLauncherViewModel.cancelResult()
+                }
             }
             setNegativeButton(android.R.string.cancel) { _, _ ->
                 passkeyLauncherViewModel.cancelResult()

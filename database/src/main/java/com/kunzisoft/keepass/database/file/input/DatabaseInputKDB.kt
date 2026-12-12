@@ -93,6 +93,10 @@ class DatabaseInputKDB(database: DatabaseKDB)
             }
 
             mDatabase.transformSeed = header.transformSeed
+            mDatabase.kdfEngine?.setKeyRounds(header.numKeyEncRounds.toULong())
+            databaseLimits?.let {
+                mDatabase.kdfEngine?.checkLimits(it)
+            }
             assignMasterKey.invoke()
 
             // Select algorithm

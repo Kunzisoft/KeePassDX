@@ -50,6 +50,8 @@ android {
         resources {
             // Bouncy castle bug https://github.com/bcgit/bc-java/issues/1685
             pickFirsts.add("META-INF/versions/9/OSGI-INF/MANIFEST.MF")
+            // Same MIT license file in bcprov, bcutil and bcpkix since 1.85
+            pickFirsts.add("META-INF/LICENSE.md")
         }
     }
 }

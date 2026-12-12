@@ -24,7 +24,7 @@ class PrivilegedAppsViewModel(application: Application): AndroidViewModel(applic
             val predefinedPrivilegedApps = retrievePredefinedPrivilegedApps(getApplication())
             val customPrivilegedApps = retrieveCustomPrivilegedApps(getApplication())
             // Only retrieve browser apps that are not already in the predefined list
-            val browserApps = getInstalledBrowsersWithSignatures(getApplication()).filter {
+            val browserApps = getApplication<Application>().getInstalledBrowsersWithSignatures().filter {
                 predefinedPrivilegedApps.none { privilegedApp ->
                     privilegedApp.packageName == it.packageName
                             && privilegedApp.fingerprints.any {

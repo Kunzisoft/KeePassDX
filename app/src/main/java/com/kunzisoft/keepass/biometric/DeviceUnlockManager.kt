@@ -43,7 +43,6 @@ import java.security.UnrecoverableKeyException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
-import javax.crypto.spec.IvParameterSpec
 
 @RequiresApi(api = Build.VERSION_CODES.M)
 class DeviceUnlockManager(private var appContext: Context) {
@@ -61,14 +60,10 @@ class DeviceUnlockManager(private var appContext: Context) {
                 try {
                     this.keyStore = KeyStore.getInstance(DEVICE_UNLOCK_KEYSTORE)
                     this.keyGenerator = KeyGenerator.getInstance(
-                        DEVICE_UNLOCK_KEY_ALGORITHM,
+                        DeviceUnlockCipherAlgorithm.AES_GCM_NO_PADDING.algorithm,
                         DEVICE_UNLOCK_KEYSTORE
                     )
-                    this.cipher = Cipher.getInstance(
-                        DEVICE_UNLOCK_KEY_ALGORITHM + "/"
-                                + DEVICE_UNLOCK_BLOCKS_MODES + "/"
-                                + DEVICE_UNLOCK_ENCRYPTION_PADDING
-                    )
+                    this.cipher = Cipher.getInstance(DeviceUnlockCipherAlgorithm.AES_GCM_NO_PADDING.transformation)
                     if (keyStore == null) {
                         throw SecurityException("Unable to initialize the keystore")
                     }
@@ -88,70 +83,78 @@ class DeviceUnlockManager(private var appContext: Context) {
         }
     }
 
-    @Synchronized private fun getSecretKey(): SecretKey? {
+    @Synchronized private fun getSecretKey(
+        cipherAlgorithm: DeviceUnlockCipherAlgorithm = DeviceUnlockCipherAlgorithm.AES_GCM_NO_PADDING,
+        allowCreate: Boolean = true
+    ): SecretKey? {
         try {
             // Create new key if needed
             keyStore?.let { keyStore ->
                 keyStore.load(null)
                 try {
-                    if (!keyStore.containsAlias(DEVICE_UNLOCK_KEYSTORE_KEY)) {
+                    if (!keyStore.containsAlias(cipherAlgorithm.keyAlias)) {
+                        if (!allowCreate) {
+                            return null
+                        }
                         // Set the alias of the entry in Android KeyStore where the key will appear
                         // and the constraints (purposes) in the constructor of the Builder
                         keyGenerator?.init(
-                                KeyGenParameterSpec.Builder(
-                                    DEVICE_UNLOCK_KEYSTORE_KEY,
-                                    KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
-                                    .setBlockModes(DEVICE_UNLOCK_BLOCKS_MODES)
-                                    .setEncryptionPaddings(DEVICE_UNLOCK_ENCRYPTION_PADDING)
-                                    .apply {
-                                        if (biometricUnlockEnable || deviceCredentialUnlockEnable) {
-                                            // Authenticate with biometric or device credential
-                                            // to authorize every use of the key
-                                            setUserAuthenticationRequired(true)
-                                        }
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                                            setInvalidatedByBiometricEnrollment(true)
-                                        }
-                                        if (isDeviceCredentialBiometricOperation(deviceCredentialUnlockEnable)) {
-                                            // Authent with device credential on Android R+
-                                            // define a validity duration to fix "At least one biometric must be enrolled"
-                                            // if no biometric enrolled
-                                            setUserAuthenticationParameters(
-                                                0,
-                                                KeyProperties.AUTH_DEVICE_CREDENTIAL
-                                            )
-                                        } else if (deviceCredentialUnlockEnable) {
-                                            // Authent with device credential on Legacy Android M-Q
-                                            // duration required for PIN/Pattern on older APIs
-                                            @Suppress("DEPRECATION")
-                                            setUserAuthenticationValidityDurationSeconds(5)
-                                        }
-                                        // To store in the security chip
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
-                                            && appContext.packageManager.hasSystemFeature(
-                                                PackageManager.FEATURE_STRONGBOX_KEYSTORE)) {
-                                            setIsStrongBoxBacked(true)
-                                        }
+                            KeyGenParameterSpec.Builder(
+                                cipherAlgorithm.keyAlias,
+                                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+                            )
+                                .setBlockModes(cipherAlgorithm.blockMode)
+                                .setEncryptionPaddings(cipherAlgorithm.encryptionPadding)
+                                .apply {
+                                    if (biometricUnlockEnable || deviceCredentialUnlockEnable) {
+                                        // Authenticate with biometric or device credential
+                                        // to authorize every use of the key
+                                        setUserAuthenticationRequired(true)
                                     }
-                                    .build())
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                                        setInvalidatedByBiometricEnrollment(true)
+                                    }
+                                    if (isDeviceCredentialBiometricOperation(deviceCredentialUnlockEnable)) {
+                                        // Authent with device credential on Android R+
+                                        // define a validity duration to fix "At least one biometric must be enrolled"
+                                        // if no biometric enrolled
+                                        setUserAuthenticationParameters(
+                                            0,
+                                            KeyProperties.AUTH_DEVICE_CREDENTIAL
+                                        )
+                                    } else if (deviceCredentialUnlockEnable) {
+                                        // Authent with device credential on Legacy Android M-Q
+                                        // duration required for PIN/Pattern on older APIs
+                                        @Suppress("DEPRECATION")
+                                        setUserAuthenticationValidityDurationSeconds(5)
+                                    }
+                                    // To store in the security chip
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                                        && appContext.packageManager.hasSystemFeature(
+                                            PackageManager.FEATURE_STRONGBOX_KEYSTORE
+                                        )
+                                    ) {
+                                        setIsStrongBoxBacked(true)
+                                    }
+                                }
+                                .build()
+                        )
                         keyGenerator?.generateKey()
                     }
                 } catch (e: Exception) {
-                    Log.e(TAG, "Unable to create a key in keystore", e)
+                    Log.e(TAG, "Unable to create a key in keystore for alias ${cipherAlgorithm.keyAlias}", e)
                     throw e
                 }
-                return keyStore.getKey(DEVICE_UNLOCK_KEYSTORE_KEY, null) as SecretKey?
+                return keyStore.getKey(cipherAlgorithm.keyAlias, null) as SecretKey?
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Unable to retrieve the key in keystore", e)
+            Log.e(TAG, "Unable to retrieve the key in keystore for alias ${cipherAlgorithm.keyAlias}", e)
             throw e
         }
         return null
     }
 
-    @Synchronized fun initEncryptData(
-        actionIfCypherInit: (cryptoPrompt: DeviceUnlockCryptoPrompt) -> Unit
-    ) {
+    @Synchronized fun initEncryptData(actionIfCypherInit: (cryptoPrompt: DeviceUnlockCryptoPrompt) -> Unit) {
         initEncryptData(true, actionIfCypherInit)
     }
 
@@ -160,33 +163,37 @@ class DeviceUnlockManager(private var appContext: Context) {
         actionIfCypherInit: (cryptoPrompt: DeviceUnlockCryptoPrompt) -> Unit
     ) {
         try {
-            getSecretKey()?.let { secretKey ->
-                cipher?.let { cipher ->
-                    try {
-                        cipher.init(Cipher.ENCRYPT_MODE, secretKey)
-                    } catch (e: Exception) {
-                        if (isUserNotAuthenticatedException(deviceCredentialUnlockEnable, e)) {
-                            // Show the prompt without initialized cipher device credential legacy
-                            Log.i(TAG, "User not authenticated, will initialize cipher after prompt")
-                        } else {
-                            throw e
-                        }
+            val cipherAlgorithm = DeviceUnlockCipherAlgorithm.AES_GCM_NO_PADDING
+            getSecretKey(
+                cipherAlgorithm = cipherAlgorithm,
+                allowCreate = true
+            )?.let { secretKey ->
+                val cipher = Cipher.getInstance(cipherAlgorithm.transformation)
+                this.cipher = cipher
+                try {
+                    cipher.init(Cipher.ENCRYPT_MODE, secretKey)
+                } catch (e: Exception) {
+                    if (isUserNotAuthenticatedException(deviceCredentialUnlockEnable, e)) {
+                        // Show the prompt without initialized cipher device credential legacy
+                        Log.i(TAG, "User not authenticated, will initialize cipher after prompt")
+                    } else {
+                        throw e
                     }
-                    actionIfCypherInit.invoke(
-                        DeviceUnlockCryptoPrompt(
-                            type = DeviceUnlockCryptoPromptType.CREDENTIAL_ENCRYPTION,
-                            cipher = cipher,
-                            titleId = R.string.device_unlock_prompt_store_credential_title,
-                            descriptionId = R.string.device_unlock_prompt_store_credential_message,
-                            isDeviceCredentialOperation = isDeviceCredentialOperation(
-                                deviceCredentialUnlockEnable
-                            ),
-                            isBiometricOperation = isBiometricOperation(
-                                biometricUnlockEnable, deviceCredentialUnlockEnable
-                            )
+                }
+                actionIfCypherInit.invoke(
+                    DeviceUnlockCryptoPrompt(
+                        type = DeviceUnlockCryptoPromptType.CREDENTIAL_ENCRYPTION,
+                        cipher = cipher,
+                        titleId = R.string.device_unlock_prompt_store_credential_title,
+                        descriptionId = R.string.device_unlock_prompt_store_credential_message,
+                        isDeviceCredentialOperation = isDeviceCredentialOperation(
+                            deviceCredentialUnlockEnable
+                        ),
+                        isBiometricOperation = isBiometricOperation(
+                            biometricUnlockEnable, deviceCredentialUnlockEnable
                         )
                     )
-                }
+                )
             }
         } catch (unrecoverableKeyException: UnrecoverableKeyException) {
             Log.e(TAG, "Unable to initialize encrypt data", unrecoverableKeyException)
@@ -217,15 +224,16 @@ class DeviceUnlockManager(private var appContext: Context) {
     ) {
         try {
             if (isDeviceCredentialOperation(deviceCredentialUnlockEnable)) {
-                getSecretKey()?.let { secretKey ->
+                getSecretKey(
+                    cipherAlgorithm = DeviceUnlockCipherAlgorithm.AES_GCM_NO_PADDING,
+                    allowCreate = true
+                )?.let { secretKey ->
                     cipher?.init(Cipher.ENCRYPT_MODE, secretKey)
                 }
             }
             val encrypted = cipher?.doFinal(value) ?: byteArrayOf()
-            // passes updated iv spec on to callback so this can be stored for decryption
-            cipher?.parameters?.getParameterSpec(IvParameterSpec::class.java)?.let{ spec ->
-                handleEncryptedResult.invoke(encrypted, spec.iv)
-            }
+            val iv = cipher?.iv ?: byteArrayOf()
+            handleEncryptedResult.invoke(encrypted, iv)
         } catch (e: Exception) {
             Log.e(TAG, "Unable to encrypt data", e)
             throw e
@@ -241,38 +249,43 @@ class DeviceUnlockManager(private var appContext: Context) {
 
     @Synchronized private fun initDecryptData(
         ivSpecValue: ByteArray,
-        firstLaunch: Boolean = true,
+        firstLaunch: Boolean,
         actionIfCypherInit: (cryptoPrompt: DeviceUnlockCryptoPrompt) -> Unit
     ) {
         try {
-            // important to restore spec here that was used for decryption
-            val spec = IvParameterSpec(ivSpecValue)
-            getSecretKey()?.let { secretKey ->
-                cipher?.let { cipher ->
-                    try {
-                        cipher.init(Cipher.DECRYPT_MODE, secretKey, spec)
-                    } catch (e: Exception) {
-                        if (isUserNotAuthenticatedException(deviceCredentialUnlockEnable, e)) {
-                            Log.i(TAG, "User not authenticated, will initialize cipher after prompt")
-                        } else {
-                            throw e
-                        }
+            val cipherAlgorithm = DeviceUnlockCipherAlgorithm.fromIvSpecValue(ivSpecValue)
+            getSecretKey(
+                cipherAlgorithm = cipherAlgorithm,
+                allowCreate = !cipherAlgorithm.isLegacy
+            )?.let { secretKey ->
+                val cipher = Cipher.getInstance(cipherAlgorithm.transformation)
+                this.cipher = cipher
+                val spec = cipherAlgorithm.buildParameterSpec(ivSpecValue)
+                try {
+                    cipher.init(Cipher.DECRYPT_MODE, secretKey, spec)
+                } catch (e: Exception) {
+                    if (isUserNotAuthenticatedException(deviceCredentialUnlockEnable, e)) {
+                        Log.i(TAG, "User not authenticated, will initialize cipher after prompt")
+                    } else {
+                        throw e
                     }
-                    actionIfCypherInit.invoke(
-                        DeviceUnlockCryptoPrompt(
-                            type = DeviceUnlockCryptoPromptType.CREDENTIAL_DECRYPTION,
-                            cipher = cipher,
-                            titleId = R.string.device_unlock_prompt_extract_credential_title,
-                            descriptionId = R.string.device_unlock_prompt_extract_credential_message,
-                            isDeviceCredentialOperation = isDeviceCredentialOperation(
-                                deviceCredentialUnlockEnable
-                            ),
-                            isBiometricOperation = isBiometricOperation(
-                                biometricUnlockEnable, deviceCredentialUnlockEnable
-                            )
+                }
+                actionIfCypherInit.invoke(
+                    DeviceUnlockCryptoPrompt(
+                        type = DeviceUnlockCryptoPromptType.CREDENTIAL_DECRYPTION,
+                        cipher = cipher,
+                        titleId = R.string.device_unlock_prompt_extract_credential_title,
+                        descriptionId = R.string.device_unlock_prompt_extract_credential_message,
+                        isDeviceCredentialOperation = isDeviceCredentialOperation(
+                            deviceCredentialUnlockEnable
+                        ),
+                        isBiometricOperation = isBiometricOperation(
+                            biometricUnlockEnable, deviceCredentialUnlockEnable
                         )
                     )
-                }
+                )
+            } ?: run {
+                throw KeyPermanentlyInvalidatedException("Key ${cipherAlgorithm.keyAlias} not found in keystore")
             }
         } catch (unrecoverableKeyException: UnrecoverableKeyException) {
             Log.e(TAG, "Unable to initialize decrypt data", unrecoverableKeyException)
@@ -296,20 +309,25 @@ class DeviceUnlockManager(private var appContext: Context) {
         }
     }
 
-    /**
-     * [ivSpecValue] is only used for legacy device credential
-     */
     @Synchronized fun decryptData(
         encryptedValue: ByteArray,
         cipher: Cipher?,
-        ivSpecValue: ByteArray? = null,
+        ivSpecValue: ByteArray?,
         handleDecryptedResult: (decryptedValue: ByteArray) -> Unit
     ) {
         try {
             if (isDeviceCredentialOperation(deviceCredentialUnlockEnable)) {
-                getSecretKey()?.let { secretKey ->
+                val cipherAlgorithm = ivSpecValue?.let {
+                    DeviceUnlockCipherAlgorithm.fromIvSpecValue(it)
+                } ?: DeviceUnlockCipherAlgorithm.AES_GCM_NO_PADDING
+
+                getSecretKey(
+                    cipherAlgorithm = cipherAlgorithm,
+                    allowCreate = !cipherAlgorithm.isLegacy
+                )?.let { secretKey ->
                     if (ivSpecValue != null) {
-                        cipher?.init(Cipher.DECRYPT_MODE, secretKey, IvParameterSpec(ivSpecValue))
+                        val spec = cipherAlgorithm.buildParameterSpec(ivSpecValue)
+                        cipher?.init(Cipher.DECRYPT_MODE, secretKey, spec)
                     } else {
                         cipher?.init(Cipher.DECRYPT_MODE, secretKey)
                     }
@@ -328,7 +346,11 @@ class DeviceUnlockManager(private var appContext: Context) {
     @Synchronized fun deleteKeystoreKey() {
         try {
             keyStore?.load(null)
-            keyStore?.deleteEntry(DEVICE_UNLOCK_KEYSTORE_KEY)
+            DeviceUnlockCipherAlgorithm.entries.forEach { algorithm ->
+                if (keyStore?.containsAlias(algorithm.keyAlias) == true) {
+                    keyStore?.deleteEntry(algorithm.keyAlias)
+                }
+            }
         } catch (e: Exception) {
             Log.e(TAG, "Unable to delete entry key in keystore", e)
             throw e
@@ -340,10 +362,6 @@ class DeviceUnlockManager(private var appContext: Context) {
         private val TAG = DeviceUnlockManager::class.java.name
 
         private const val DEVICE_UNLOCK_KEYSTORE = "AndroidKeyStore"
-        private const val DEVICE_UNLOCK_KEYSTORE_KEY = "com.kunzisoft.keepass.biometric.key"
-        private const val DEVICE_UNLOCK_KEY_ALGORITHM = KeyProperties.KEY_ALGORITHM_AES
-        private const val DEVICE_UNLOCK_BLOCKS_MODES = KeyProperties.BLOCK_MODE_CBC
-        private const val DEVICE_UNLOCK_ENCRYPTION_PADDING = KeyProperties.ENCRYPTION_PADDING_PKCS7
 
         @RequiresApi(api = Build.VERSION_CODES.M)
         fun canAuthenticate(context: Context): Int {
@@ -479,12 +497,9 @@ private fun isDeviceCredentialBiometricOperation(
 }
 
 fun isDeviceCredentialBiometricOperation(context: Context?): Boolean {
-    if (context == null) {
-        return false
-    }
-    return isDeviceCredentialBiometricOperation(
-        isDeviceCredentialUnlockEnable(context)
-    )
+    return context?.let {
+        isDeviceCredentialBiometricOperation(isDeviceCredentialUnlockEnable(it))
+    } ?: false
 }
 
 private fun isUserNotAuthenticatedException(

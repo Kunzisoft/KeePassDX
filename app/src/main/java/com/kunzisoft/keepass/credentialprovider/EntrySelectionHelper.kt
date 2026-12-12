@@ -48,6 +48,7 @@ import com.kunzisoft.keepass.utils.getParcelableList
 import com.kunzisoft.keepass.utils.putEnum
 import com.kunzisoft.keepass.utils.putEnumExtra
 import com.kunzisoft.keepass.utils.putParcelableList
+import com.kunzisoft.keepass.utils.sendInternalBroadcast
 import java.io.IOException
 
 object EntrySelectionHelper {
@@ -77,7 +78,7 @@ object EntrySelectionHelper {
 
         if (lockDatabase) {
             // Close the database
-            this.sendBroadcast(Intent(LOCK_ACTION))
+            this.sendInternalBroadcast(LOCK_ACTION)
         }
     }
 

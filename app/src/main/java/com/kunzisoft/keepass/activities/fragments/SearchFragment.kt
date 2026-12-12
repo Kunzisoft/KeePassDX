@@ -19,7 +19,6 @@
  */
 package com.kunzisoft.keepass.activities.fragments
 
-import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -45,6 +44,7 @@ import com.kunzisoft.keepass.model.SortedNodeInfo
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.utils.BACK_PREVIOUS_KEYBOARD_ACTION
 import com.kunzisoft.keepass.utils.KeyboardUtil.showKeyboard
+import com.kunzisoft.keepass.utils.sendInternalBroadcast
 import com.kunzisoft.keepass.view.SearchFiltersView
 import com.kunzisoft.keepass.viewmodels.GroupViewModel
 import com.kunzisoft.keepass.viewmodels.SearchViewModel
@@ -91,7 +91,7 @@ class SearchFragment: DatabaseFragment() {
             context?.applicationContext?.let { context ->
                 if (PreferencesUtil.isKeyboardPreviousSearchEnable(context)) {
                     // Change to the previous keyboard and show it
-                    context.sendBroadcast(Intent(BACK_PREVIOUS_KEYBOARD_ACTION))
+                    context.sendInternalBroadcast(BACK_PREVIOUS_KEYBOARD_ACTION)
                 }
             }
             val innerEditText = view.findViewById<View>(androidx.appcompat.R.id.search_src_text)

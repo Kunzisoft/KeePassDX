@@ -84,6 +84,7 @@ import com.kunzisoft.keepass.utils.getParcelableList
 import com.kunzisoft.keepass.utils.getSerializableCompat
 import com.kunzisoft.keepass.utils.getSerializableExtraCompat
 import com.kunzisoft.keepass.utils.putParcelableList
+import com.kunzisoft.keepass.utils.sendInternalBroadcast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -400,7 +401,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                         if (isMainAction) {
                             TimeoutHelper.temporarilyDisableTimeout()
 
-                            sendBroadcast(Intent(DATABASE_START_TASK_ACTION).apply {
+                            sendInternalBroadcast(Intent(DATABASE_START_TASK_ACTION).apply {
                                 putExtra(DATABASE_TASK_TITLE_KEY, mProgressMessage.titleId)
                                 putExtra(DATABASE_TASK_MESSAGE_KEY, mProgressMessage.messageId)
                                 putExtra(DATABASE_TASK_WARNING_KEY, mProgressMessage.warningId)
@@ -480,7 +481,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                                 }
                                 mTaskRemovedRequested = false
                             }
-                            sendBroadcast(Intent(DATABASE_STOP_TASK_ACTION))
+                            sendInternalBroadcast(DATABASE_STOP_TASK_ACTION)
                         }
                         mActionRunning--
                         if (mActionRunning == 0) {

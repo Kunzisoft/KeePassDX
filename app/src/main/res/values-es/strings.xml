@@ -769,4 +769,6 @@
     <string name="get_keepro">Adquirir KeePro Support</string>
     <string name="html_about_get_keepro">Al comprar &lt;strong&gt;KeePro Support&lt;/strong&gt;, contribuyes directamente a financiar el desarrollo activo continuo, futuras funciones, y desbloqueas estilos visuales opcionales.</string>
     <string name="invalid_db_hmac">La verificación de la firma de la base de datos ha fallado. Esto puede deberse a que el archivo está dañado o ha sido modificado por una aplicación externa.</string>
+    <string name="show_database_action_messages_title">Mostrar mensajes de carga y guardado</string>
+    <string name="show_database_action_messages_summary">Mostrar un mensaje emergente cuando la base de datos se cargue, guarde, fusione o recargue</string>
 </resources>

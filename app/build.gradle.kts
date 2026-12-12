@@ -20,8 +20,8 @@ android {
         applicationId = "com.kunzisoft.keepass"
         minSdk = 19
         targetSdk = 36
-        versionCode = 46001
-        versionName = "4.6.0"
+        versionCode = 46100
+        versionName = "4.6.1"
         multiDexEnabled = true
 
         testApplicationId = "com.kunzisoft.keepass.tests"
@@ -119,6 +119,8 @@ android {
     packaging {
         resources {
             pickFirsts.add("META-INF/versions/9/OSGI-INF/MANIFEST.MF")
+            // Same MIT license file in bcprov, bcutil and bcpkix since 1.85
+            pickFirsts.add("META-INF/LICENSE.md")
         }
     }
 

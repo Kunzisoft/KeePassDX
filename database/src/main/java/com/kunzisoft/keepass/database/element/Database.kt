@@ -557,7 +557,6 @@ open class Database {
         this.allowUserVerification = allowUserVerification
 
         try {
-            kdfEngine?.checkLimits(limits)
             // Read database stream for the first time
             readDatabaseStream(databaseStream,
                     { databaseInputStream ->
@@ -565,15 +564,16 @@ open class Database {
                             binaryCache.cacheDirectory = cacheDirectory
                             changeDuplicateId = fixDuplicateUUID
                         }
-                        DatabaseInputKDB(databaseKDB)
-                            .openDatabase(
-                                databaseInputStream,
-                                progressTaskUpdater
-                            ) {
-                                 databaseKDB.deriveMasterKey(
-                                     masterCredential
-                                 )
-                            }
+                        DatabaseInputKDB(databaseKDB).apply {
+                            setLimits(limits)
+                        }.openDatabase(
+                            databaseInputStream,
+                            progressTaskUpdater
+                        ) {
+                             databaseKDB.deriveMasterKey(
+                                 masterCredential
+                             )
+                        }
                         setDatabaseKDB(databaseKDB)
                     },
                     { databaseInputStream ->
@@ -582,18 +582,18 @@ open class Database {
                             changeDuplicateId = fixDuplicateUUID
                         }
                         DatabaseInputKDBX(databaseKDBX).apply {
+                            setLimits(limits)
                             setMethodToCheckMemoryForBinary { memoryWanted ->
                                 limits.isMemorySufficientForBinary(memoryWanted)
                             }
-                            openDatabase(
-                                databaseInputStream,
-                                progressTaskUpdater
-                            ) {
-                                databaseKDBX.deriveMasterKey(
-                                    masterCredential,
-                                    challengeResponseRetriever
-                                )
-                            }
+                        }.openDatabase(
+                            databaseInputStream,
+                            progressTaskUpdater
+                        ) {
+                            databaseKDBX.deriveMasterKey(
+                                masterCredential,
+                                challengeResponseRetriever
+                            )
                         }
                         setDatabaseKDBX(databaseKDBX)
                     }
@@ -631,44 +631,43 @@ open class Database {
             throw MergeDatabaseKDBException()
         }
 
-        kdfEngine?.checkLimits(limits)
         // New database instance to get new changes
         val databaseToMerge = Database()
         try {
-            databaseToMerge.kdfEngine?.checkLimits(limits)
             readDatabaseStream(databaseToMergeStream,
                 { databaseInputStream ->
                     val databaseToMergeKDB = DatabaseKDB()
-                    DatabaseInputKDB(databaseToMergeKDB)
-                        .openDatabase(databaseInputStream, progressTaskUpdater) {
-                            if (databaseToMergeMasterCredential != null) {
-                                databaseToMergeKDB.deriveMasterKey(
-                                    databaseToMergeMasterCredential
-                                )
-                            } else {
-                                this@Database.mDatabaseKDB?.let { thisDatabaseKDB ->
-                                    databaseToMergeKDB.copyMasterKeyFrom(thisDatabaseKDB)
-                                }
+                    DatabaseInputKDB(databaseToMergeKDB).apply {
+                        setLimits(limits)
+                    }.openDatabase(databaseInputStream, progressTaskUpdater) {
+                        if (databaseToMergeMasterCredential != null) {
+                            databaseToMergeKDB.deriveMasterKey(
+                                databaseToMergeMasterCredential
+                            )
+                        } else {
+                            this@Database.mDatabaseKDB?.let { thisDatabaseKDB ->
+                                databaseToMergeKDB.copyMasterKeyFrom(thisDatabaseKDB)
                             }
                         }
+                    }
                     databaseToMerge.setDatabaseKDB(databaseToMergeKDB)
                 },
                 { databaseInputStream ->
                     val databaseToMergeKDBX = DatabaseKDBX()
                     DatabaseInputKDBX(databaseToMergeKDBX).apply {
+                        setLimits(limits)
                         setMethodToCheckMemoryForBinary { memoryWanted ->
                             limits.isMemorySufficientForBinary(memoryWanted)
                         }
-                        openDatabase(databaseInputStream, progressTaskUpdater) {
-                            if (databaseToMergeMasterCredential != null) {
-                                databaseToMergeKDBX.deriveMasterKey(
-                                    databaseToMergeMasterCredential,
-                                    databaseToMergeChallengeResponseRetriever
-                                )
-                            } else {
-                                this@Database.mDatabaseKDBX?.let { thisDatabaseKDBX ->
-                                    databaseToMergeKDBX.copyMasterKeyFrom(thisDatabaseKDBX)
-                                }
+                    }.openDatabase(databaseInputStream, progressTaskUpdater) {
+                        if (databaseToMergeMasterCredential != null) {
+                            databaseToMergeKDBX.deriveMasterKey(
+                                databaseToMergeMasterCredential,
+                                databaseToMergeChallengeResponseRetriever
+                            )
+                        } else {
+                            this@Database.mDatabaseKDBX?.let { thisDatabaseKDBX ->
+                                databaseToMergeKDBX.copyMasterKeyFrom(thisDatabaseKDBX)
                             }
                         }
                     }
@@ -707,29 +706,29 @@ open class Database {
         progressTaskUpdater: ProgressTaskUpdater?
     ) {
         try {
-            kdfEngine?.checkLimits(limits)
             // Retrieve the stream from the old database
             readDatabaseStream(databaseStream,
                 { databaseInputStream ->
                     val databaseKDB = DatabaseKDB()
-                    DatabaseInputKDB(databaseKDB)
-                        .openDatabase(databaseInputStream, progressTaskUpdater) {
-                            this@Database.mDatabaseKDB?.let { thisDatabaseKDB ->
-                                databaseKDB.copyMasterKeyFrom(thisDatabaseKDB)
-                            }
+                    DatabaseInputKDB(databaseKDB).apply {
+                        setLimits(limits)
+                    }.openDatabase(databaseInputStream, progressTaskUpdater) {
+                        this@Database.mDatabaseKDB?.let { thisDatabaseKDB ->
+                            databaseKDB.copyMasterKeyFrom(thisDatabaseKDB)
                         }
+                    }
                     setDatabaseKDB(databaseKDB)
                 },
                 { databaseInputStream ->
                     val databaseKDBX = DatabaseKDBX()
                     DatabaseInputKDBX(databaseKDBX).apply {
+                        setLimits(limits)
                         setMethodToCheckMemoryForBinary { memoryWanted ->
                             limits.isMemorySufficientForBinary(memoryWanted)
                         }
-                        openDatabase(databaseInputStream, progressTaskUpdater) {
-                            this@Database.mDatabaseKDBX?.let { thisDatabaseKDBX ->
-                                databaseKDBX.copyMasterKeyFrom(thisDatabaseKDBX)
-                            }
+                    }.openDatabase(databaseInputStream, progressTaskUpdater) {
+                        this@Database.mDatabaseKDBX?.let { thisDatabaseKDBX ->
+                            databaseKDBX.copyMasterKeyFrom(thisDatabaseKDBX)
                         }
                     }
                     setDatabaseKDBX(databaseKDBX)

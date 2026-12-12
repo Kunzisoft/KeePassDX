@@ -1099,7 +1099,7 @@ class GroupActivity : DatabaseLockActivity() {
             prepareDatabaseNavMenu()
 
             // Launch education screen
-            Handler(Looper.getMainLooper()).post {
+            launchEducationalHints {
                 performedNextEducation(menu)
             }
         }

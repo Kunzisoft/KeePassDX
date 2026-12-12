@@ -27,6 +27,7 @@ import com.kunzisoft.keepass.BuildConfig
 import com.kunzisoft.keepass.credentialprovider.passkey.data.AndroidPrivilegedApp
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.utils.AppUtil
+import com.kunzisoft.keepass.utils.AppUtil.getInstalledBrowsersWithSignatures
 import org.json.JSONObject
 import java.io.File
 import java.io.FileNotFoundException
@@ -188,7 +189,7 @@ object PrivilegedAllowLists {
     ) {
         val callingPackage = searchInfo?.applicationId ?: return
         val isBrowser = searchInfo.webDomain != null
-                || AppUtil.getInstalledBrowsersWithSignatures(context).any {
+                || context.getInstalledBrowsersWithSignatures().any {
                     it.packageName == callingPackage
                 }
         if (isBrowser) {
