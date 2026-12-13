@@ -1,0 +1,1 @@
+ * Correction du bouton de verrouillage dans les notifications #2853

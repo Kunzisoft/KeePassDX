@@ -1,3 +1,6 @@
+KeePassDX(4.6.2)
+ * Fix lock button in notification #2853
+
 KeePassDX(4.6.1)
  * Improve Passkey signature if the applicationId is a browser #2659
  * Remove unlocking by param #2840
