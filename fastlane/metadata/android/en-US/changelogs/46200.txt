@@ -1,0 +1,2 @@
+ * Fix lock button in notification #2853
+ * Fix unwanted lock after reload or merge #2852

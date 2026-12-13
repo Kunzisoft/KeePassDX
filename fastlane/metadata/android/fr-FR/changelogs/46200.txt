@@ -1,0 +1,2 @@
+ * Correction du bouton de verrouillage dans les notifications #2853
+ * Correction du verrouillage non désiré après rechargement ou fusion #2852
