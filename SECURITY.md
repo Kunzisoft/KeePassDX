@@ -23,10 +23,10 @@ Please avoid including real passwords, private databases, or other sensitive per
 
 ## Our Process
 
-* **Triage:** We conduct an impact assessment to evaluate the severity of the vulnerability.
-* **Fix:** A patch is developed and tested.
-* **Release:** A version containing the fix is released.
-* **Disclosure:** As soon as a fixed version is publicly available, we coordinate the disclosure with the reporter, taking into account the availability of the update through the various distribution channels.
+ * **Triage:** We conduct an impact assessment to evaluate the severity of the vulnerability.
+ * **Fix:** A patch is developed and tested.
+ * **Release:** A version containing the fix is released.
+ * **Disclosure:** As soon as a fixed version is publicly available, we coordinate the disclosure with the reporter, taking into account the availability of the update through the various distribution channels.
 
 After submitting a report, you will receive updates on the progress of the investigation and may be contacted for further details.
 
@@ -55,7 +55,7 @@ Thank you to all the contributors who help keep open-source applications secure.
 | Patched Version | Affected Version | Issue | Severity | Thanks |
 | :--- | :--- | :--- | :--- | :--- |
 | 4.6.1 | < 4.6.1 | Broadcast receiver unwanted call | Medium | @xcyraxx |
-| 4.6.1 | < 4.6.1 | [Bouncy Castle 1.84 (CVE-2026-8763, CVE-2026-13506)](https://github.com/Kunzisoft/KeePassDX/issues/2844) | Low | @xcyraxx |
+| 4.6.1 | < 4.6.1 | [Bouncy Castle 1.84 (CVE-2026-8763, CVE-2026-13506)](https://github.com/Kunzisoft/KeePassDX/issues/2844) | Low | @JonMusker |
 | 4.6.0 | < 4.6.0 | Insensitive substring app signature | Medium | @xcyraxx |
 | 4.6.0 | < 4.6.0 | Extraction from Autofill workflow | High | @xcyraxx |
 | 4.5.3 | > 4.4.0beta01 < 4.5.3 | [32 zero-bytes Keyfile](https://github.com/Kunzisoft/keepassdx/wiki/Opening-Error#bug) | Medium | @Selaron |
