@@ -785,4 +785,7 @@
     <string name="html_about_get_keepro">Zakoupením &lt;strong&gt;podpory KeePro&lt;/strong&gt; přímo podpoříte další aktivní vývoj, budoucí funkce a odemknete si další vizuální styly.</string>
     <string name="show_database_action_messages_title">Zobrazit zprávy o načtení a uložení</string>
     <string name="show_database_action_messages_summary">Zobrazit vyskakovací zprávu po načtení, uložení, sloučení nebo obnovení databáze</string>
+    <string name="error_app_origin_signature_mismatch">Podpis aplikace se neshoduje. Tuto položku nelze vybrat.</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">VAROVÁNÍ: %1$s vypadá jako prohlížeč. Přidání podpisu prohlížeče přímo k položce přístupového klíče není doporučeno, jelikož rozbije přenositelnost mezi prohlížeči a zařízeními.\n\nNamísto toho povolte tento prohlížeč v seznamu privilegovaných aplikací v nastavení.</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">Nastavení privilegovaných aplikací</string>
 </resources>
