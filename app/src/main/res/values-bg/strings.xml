@@ -758,4 +758,11 @@
     <string name="save_success">Запазено</string>
     <string name="words">Думи</string>
     <string name="invalid_db_hmac">Подписът на хранилището не може да бъде проверен. Може да е причинено от повреден файл или промяна от друго приложение.</string>
+    <string name="get_keepro">Купете KeePro Support</string>
+    <string name="error_app_origin_signature_mismatch">Подписа на приложението не съвпада. Този елемент не може да бъде избиран.</string>
+    <string name="html_about_get_keepro">С покупката на &lt;strong&gt;KeePro Support&lt;/strong&gt; директно финансирате постоянна активна разработка, бъдещи възможности и отключвате допълнителни визуални стилове.</string>
+    <string name="show_database_action_messages_title">Съобщения за зареждане и запазване</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">Настройки на привилегировани приложения</string>
+    <string name="show_database_action_messages_summary">Показване на плуващо съобщение при зареждане, запазване, обединяване или повторно зареждане на хранилища</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">ВНИМАНИЕ: приложението „%1$s“ изглежда е мрежов четец. Добавяне на подпис на мрежов четец направо към запис на ключ за достъп е непрепоръчително, защото нарушава преносимостта между четци и устройства&#13;\n&#13;\nВместо това, добавете четеца в списъка с привилегировани приложения в настройките.</string>
 </resources>
