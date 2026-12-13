@@ -459,9 +459,7 @@
     <string name="warning_sure_remove_data">Diese Daten trotzdem entfernen\?</string>
     <string name="warning_remove_unlinked_attachment">Das Entfernen nicht verknüpfter Daten kann die Größe der Datenbank reduzieren, allerdings auch Daten löschen, die von KeePass-Plugins genutzt werden.</string>
     <string name="warning_replace_file">Das Hinzufügen dieser Datei wird die bestehende Datei ersetzen.</string>
-    <string name="warning_file_too_big">Eine KeePass-Datenbank soll nur kleine Dateien beinhalten (wie z. B. PGP-Schlüsseldateien).
-\n
-\nMit diesem Anhang könnte die Datenbank sehr groß werden und damit die Leistung beeinträchtigen.</string>
+    <string name="warning_file_too_big">Eine KeePass-Datenbank sollte eigentlich nur kleine Dateien beinhalten (wie z. B. PGP-Schlüsseldateien). \n \nMit diesem Anhang könnte die Datenbank sehr groß werden und damit die Leistung beeinträchtigen.</string>
     <string name="upload_attachment">%1$s hochladen</string>
     <string name="education_add_attachment_title">Anhang hinzufügen</string>
     <string name="database_data_remove_unlinked_attachments_summary">Entfernt Anhänge, die in der Datenbank enthalten, aber keinem Eintrag zugeordnet sind</string>
@@ -505,7 +503,7 @@
     <string name="backspace">Rücktaste</string>
     <string name="select_entry">Eintrag auswählen</string>
     <string name="back_to_previous_keyboard">Zurück zur vorherigen Tastatur</string>
-    <string name="custom_fields">Benutzerdefinierte Felder</string>
+    <string name="custom_fields">Eigene Felder</string>
     <string name="device_unlock_delete_all_key_warning">Alle zur Geräteentsperrung zugehörigen Verschlüsselungsschlüssel löschen\?</string>
     <string name="device_credential_unlock_enable_title">Entsperrung mit Geräteanmeldedaten</string>
     <string name="device_credential">Geräteanmeldedaten</string>
@@ -719,7 +717,7 @@
     <string name="passkeys_explanation_summary">Passkeys für eine schnelle und sichere Anmeldung ohne Passwort konfigurieren</string>
     <string name="privileged_apps_summary">Browser in der benutzerdefinierten Liste privilegierter Apps verwalten</string>
     <string name="privileged_apps_explanation">WARNUNG: Eine privilegierte App fungiert als Gateway, um die Herkunft einer Authentifizierung abzurufen. Zur Vermeidung von Sicherheitsproblemen ist ihre Legitimität sicherzustellen.</string>
-    <string name="privileged_apps_ask_message">%1$s versucht, eine Anmeldeinformations-Aktion auszuführen.\n\nZur Liste der privilegierten Apps hinzufügen?</string>
+    <string name="privileged_apps_ask_message">%1$s versucht, eine Aktion mit Anmeldedaten durchzuführen.\n\nZur Liste der privilegierten Apps hinzufügen?</string>
     <string name="passkeys_missing_signature_app_ask_explanation">WARNUNG: Der Passkey wurde von einem anderen Client erstellt oder die Signatur wurde gelöscht. Um Sicherheitsrisiken zu vermeiden, sollte die zu authentifizierende App zum selben Dienst gehören und legitimiert sein.\nWenn es sich bei der App um einen Browser handelt, dann die Signatur nicht zum Eintrag, sondern zur Liste der privilegierten Apps in den Einstellungen hinzufügen.</string>
     <string name="passkeys_missing_signature_app_ask_message">%1$s wird nicht erkannt und versucht, sich mit einem vorhandenen Passkey zu authentifizieren.</string>
     <string name="passkeys_missing_signature_app_ask_question">App-Signatur zum Passkey-Eintrag hinzufügen?</string>
@@ -783,4 +781,5 @@
     <string name="html_about_get_keepro">Mit dem Kauf von &lt;strong&gt;KeePro-Support&lt;/strong&gt; unterstützt du direkt die weitere aktive Entwicklung, zukünftige Funktionen und erhältst Zugriff auf optionale visuelle Stile.</string>
     <string name="show_database_action_messages_title">Meldungen für das Laden und Speichern anzeigen</string>
     <string name="show_database_action_messages_summary">Eine Meldung anzeigen, wenn die Datenbank geladen, gespeichert, zusammengeführt oder neu geladen wird</string>
+    <string name="error_app_origin_signature_mismatch">Die App-Signatur stimmt nicht überein. Dieser Eintrag kann nicht ausgewählt werden.</string>
 </resources>
