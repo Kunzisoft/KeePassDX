@@ -48,6 +48,8 @@ import com.kunzisoft.keepass.model.GroupInfo
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.tasks.ActionRunnable
+import com.kunzisoft.keepass.database.exception.KDFMemoryDatabaseException
+import com.kunzisoft.keepass.database.exception.NoMemoryDatabaseException
 import com.kunzisoft.keepass.timeout.TimeoutHelper
 import com.kunzisoft.keepass.utils.LOCK_ACTION
 import com.kunzisoft.keepass.utils.LockReceiver
@@ -194,7 +196,10 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
                         }
                     )
                 } else {
-                    lockAndExit()
+                    if (result.exception !is NoMemoryDatabaseException &&
+                        result.exception !is KDFMemoryDatabaseException) {
+                        lockAndExit()
+                    }
                 }
             }
             else -> {
