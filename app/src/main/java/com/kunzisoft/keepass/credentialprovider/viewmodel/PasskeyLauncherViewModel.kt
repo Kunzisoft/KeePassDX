@@ -214,6 +214,10 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
                 nodeId?.let { nodeId ->
                     autoSelectPasskeyAndSetResult(database, nodeId, appOrigin)
                 } ?: run {
+                    // The picker checks stored app signatures against the system-provided caller.
+                    val pickerSearchInfo = SearchInfo(searchInfo).apply {
+                        this.appOrigin = usageParameters.appOrigin
+                    }
                     SearchHelper.checkAutoSearchInfo(
                         context = getApplication(),
                         database = database,
@@ -233,7 +237,7 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
                             mCredentialUiState.value =
                                 CredentialState.LaunchGroupActivityForSelection(
                                     database = openedDatabase,
-                                    searchInfo = searchInfo,
+                                    searchInfo = pickerSearchInfo,
                                     typeMode = TypeMode.PASSKEY
                                 )
                         },
@@ -241,7 +245,7 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
                             Log.d(TAG, "Manual passkey selection in closed database")
                             mCredentialUiState.value =
                                 CredentialState.LaunchFileDatabaseSelectActivityForSelection(
-                                    searchInfo = searchInfo,
+                                    searchInfo = pickerSearchInfo,
                                     typeMode = TypeMode.PASSKEY
                                 )
                         }
