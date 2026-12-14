@@ -778,4 +778,7 @@
     <string name="html_about_get_keepro">A &lt;strong&gt;KeePro Support&lt;/strong&gt; megvásárlásával közvetlenül támogatja a folyamatos fejlesztést, a jövőbeli funkciók megvalósítását, valamint hozzáférést biztosít az opcionális vizuális stílusokhoz.</string>
     <string name="show_database_action_messages_title">Betöltési és mentési üzenetek megjelenítése</string>
     <string name="show_database_action_messages_summary">Az adatbázis betöltésekor, mentésekor, egyesítésekor vagy újratöltésekor megjelenik egy felugró értesítés</string>
+    <string name="error_app_origin_signature_mismatch">Az alkalmazás aláírása nem egyezik. Ez a bejegyzés nem választható ki.</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">FIGYELMEZTETÉS: Úgy tűnik, hogy a(z) %1$s egy böngésző. A böngésző aláírásának közvetlen hozzáadása egy Passkey-bejegyzéshez nem ajánlott, mert ez megszünteti a böngészők és eszközök közötti hordozhatóságot.\n\nEhelyett engedélyezze ezt a böngészőt a beállításokban, a Emelt jogosultságú alkalmazások listájában.</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">Emelt jogosultságú alkalmazások beállításai</string>
 </resources>
