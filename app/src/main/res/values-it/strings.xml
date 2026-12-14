@@ -787,4 +787,7 @@
     <string name="invalid_db_hmac">Verifica della firma del database fallita. Può essere causato da un file corrotto o una modifica esterna all\'app.</string>
     <string name="show_database_action_messages_title">Mostra messaggi di caricamento e salvataggio</string>
     <string name="show_database_action_messages_summary">Mostra un messaggio quando il database viene caricato, salvato, fuso o ricaricato</string>
+    <string name="error_app_origin_signature_mismatch">La firma dell\'app non corrisponde. Questa voce non può essere selezionata.</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">ATTENZIONE: %1$s sembra essere un browser. Aggiungendo una firma del browser direttamente a una voce Passkey non è consigliato, in quanto rompe la portabilità attraverso browser e dispositivi.\n\nPiuttosto, attiva questo browser nell\'elenco di app privilegiate nelle impostazioni.</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">Impostazioni di app privilegiate</string>
 </resources>
