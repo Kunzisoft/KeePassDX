@@ -5,6 +5,8 @@ import com.kunzisoft.encrypt.Signature.createPrivateKey
 import com.kunzisoft.encrypt.Signature.fingerprintToUrlSafeBase64
 import com.kunzisoft.encrypt.Signature.generateKeyPair
 import com.kunzisoft.encrypt.Signature.sign
+import org.bouncycastle.jcajce.provider.asymmetric.ec.BCECPrivateKey
+import org.bouncycastle.jce.spec.ECNamedCurveSpec
 import org.junit.Assert
 import org.junit.Test
 
@@ -59,6 +61,130 @@ class SignatureTest {
         assert(privateKeyPemString.contains("-----BEGIN PRIVATE KEY-----", true))
         assert(privateKeyPemString.contains("-----BEGIN EC PRIVATE KEY-----", true).not())
 
+    }
+
+    // endregion
+
+    // region ES384 and ES512
+
+    @Test
+    fun testEC384GenerateAndSign() {
+        val (keyPair, keyTypeId) = generateKeyPair(listOf(Signature.ES384_ALGORITHM))!!
+        val privateKeyPem = convertPrivateKeyToPem(keyPair.private)
+
+        Assert.assertEquals(Signature.ES384_ALGORITHM, keyTypeId)
+
+        // the named curve secp384r1 must be preserved through the PEM round trip
+        checkCurveName(privateKeyPem.copyOf(), "secp384r1")
+
+        val message = "test message".toByteArray()
+        val signature = sign(privateKeyPem, message)
+
+        Assert.assertNotNull(signature)
+        Assert.assertTrue(signature.isNotEmpty())
+
+        // ES384 requires SHA-384, not the SHA-256 used for ES256
+        val sig = java.security.Signature.getInstance("SHA384withECDSA", "BC")
+        sig.initVerify(keyPair.public)
+        sig.update(message)
+        Assert.assertTrue(sig.verify(signature))
+    }
+
+    @Test
+    fun testEC512GenerateAndSign() {
+        val (keyPair, keyTypeId) = generateKeyPair(listOf(Signature.ES512_ALGORITHM))!!
+        val privateKeyPem = convertPrivateKeyToPem(keyPair.private)
+
+        Assert.assertEquals(Signature.ES512_ALGORITHM, keyTypeId)
+
+        // the named curve secp521r1 must be preserved through the PEM round trip
+        checkCurveName(privateKeyPem.copyOf(), "secp521r1")
+
+        val message = "test message".toByteArray()
+        val signature = sign(privateKeyPem, message)
+
+        Assert.assertNotNull(signature)
+        Assert.assertTrue(signature.isNotEmpty())
+
+        // ES512 requires SHA-512, not the SHA-256 used for ES256
+        val sig = java.security.Signature.getInstance("SHA512withECDSA", "BC")
+        sig.initVerify(keyPair.public)
+        sig.update(message)
+        Assert.assertTrue(sig.verify(signature))
+    }
+
+    @Test
+    fun testEC256SignsAsBefore() {
+        val (keyPair, keyTypeId) = generateKeyPair(listOf(Signature.ES256_ALGORITHM))!!
+        val privateKeyPem = convertPrivateKeyToPem(keyPair.private)
+
+        Assert.assertEquals(Signature.ES256_ALGORITHM, keyTypeId)
+
+        checkCurveName(privateKeyPem.copyOf(), "secp256r1")
+
+        val message = "test message".toByteArray()
+        val signature = sign(privateKeyPem, message)
+
+        val sig = java.security.Signature.getInstance("SHA256withECDSA", "BC")
+        sig.initVerify(keyPair.public)
+        sig.update(message)
+        Assert.assertTrue(sig.verify(signature))
+    }
+
+    @Test
+    fun testECUnsupportedCurveIsRefused() {
+        val keyPairGen = java.security.KeyPairGenerator.getInstance("EC", "BC")
+        keyPairGen.initialize(java.security.spec.ECGenParameterSpec("secp256k1"))
+        val privateKeyPem = convertPrivateKeyToPem(keyPairGen.genKeyPair().private)
+
+        try {
+            sign(privateKeyPem, "test message".toByteArray())
+
+            Assert.fail("sign should refuse the secp256k1 curve")
+        } catch (e: SecurityException) {
+            Assert.assertTrue("secp256k1" in (e.message ?: "").lowercase())
+        }
+    }
+
+    @Test
+    fun testEC384PublicKeyCoseMap() {
+        val (keyPair, keyTypeId) = generateKeyPair(listOf(Signature.ES384_ALGORITHM))!!
+        val publicKeyMap = Signature.convertPublicKeyToMap(keyPair.public, keyTypeId)
+
+        Assert.assertNotNull(publicKeyMap)
+        Assert.assertEquals(2, publicKeyMap!![1]) // COSE key type: EC2
+        Assert.assertEquals(Signature.ES384_ALGORITHM, publicKeyMap[3])
+        Assert.assertEquals(2, publicKeyMap[-1]) // COSE curve: NIST P-384
+        Assert.assertNotNull(publicKeyMap[-2])
+        Assert.assertNotNull(publicKeyMap[-3])
+    }
+
+    @Test
+    fun testEC512PublicKeyCoseMap() {
+        val (keyPair, keyTypeId) = generateKeyPair(listOf(Signature.ES512_ALGORITHM))!!
+        val publicKeyMap = Signature.convertPublicKeyToMap(keyPair.public, keyTypeId)
+
+        Assert.assertNotNull(publicKeyMap)
+        Assert.assertEquals(2, publicKeyMap!![1]) // COSE key type: EC2
+        Assert.assertEquals(Signature.ES512_ALGORITHM, publicKeyMap[3])
+        Assert.assertEquals(3, publicKeyMap[-1]) // COSE curve: NIST P-521
+        Assert.assertNotNull(publicKeyMap[-2])
+        Assert.assertNotNull(publicKeyMap[-3])
+    }
+
+    /**
+     * Checks that the EC private key held in [privateKeyPem] carries the
+     * expected [expectedCurveName] named curve.
+     */
+    private fun checkCurveName(
+        privateKeyPem: CharArray,
+        expectedCurveName: String
+    ) {
+        val privateKey = createPrivateKey(privateKeyPem)
+        Assert.assertTrue(privateKey is BCECPrivateKey)
+        val params = (privateKey as BCECPrivateKey).params
+        Assert.assertTrue(params is ECNamedCurveSpec)
+        Assert.assertEquals(expectedCurveName, (params as ECNamedCurveSpec).name)
     }
 
     // endregion

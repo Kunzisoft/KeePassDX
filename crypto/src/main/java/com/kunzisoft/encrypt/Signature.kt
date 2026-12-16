@@ -28,7 +28,9 @@ import org.bouncycastle.asn1.pkcs.PrivateKeyInfo
 import org.bouncycastle.crypto.params.Ed25519PublicKeyParameters
 import org.bouncycastle.jcajce.interfaces.MLDSAPrivateKey
 import org.bouncycastle.jcajce.interfaces.MLDSAPublicKey
+import org.bouncycastle.jcajce.provider.asymmetric.ec.BCECPrivateKey
 import org.bouncycastle.jcajce.provider.asymmetric.ec.BCECPublicKey
+import org.bouncycastle.jce.spec.ECNamedCurveSpec
 import org.bouncycastle.jcajce.provider.asymmetric.edec.BCEdDSAPrivateKey
 import org.bouncycastle.jcajce.provider.asymmetric.edec.BCEdDSAPublicKey
 import org.bouncycastle.jcajce.provider.asymmetric.mldsa.BCMLDSAPrivateKey
@@ -58,6 +60,8 @@ object Signature {
 
     // see at https://www.iana.org/assignments/cose/cose.xhtml
     const val ES256_ALGORITHM: Long = -7
+    const val ES384_ALGORITHM: Long = -35
+    const val ES512_ALGORITHM: Long = -36
     const val RS256_ALGORITHM: Long = -257
     private const val RS256_KEY_SIZE_IN_BITS = 2048
 
@@ -98,7 +102,16 @@ object Signature {
     fun sign(privateKeyPem: CharArray, message: ByteArray): ByteArray {
         val privateKey = createPrivateKey(privateKeyPem)
         val algorithmSignature = when (val algorithmKey = privateKey.algorithm) {
-            "EC", "ECDSA", OID_EC -> "SHA256withECDSA"
+            "EC", "ECDSA", OID_EC -> {
+                val ecKey = privateKey as? BCECPrivateKey
+                    ?: throw SecurityException("Private key is not a BouncyCastle EC key")
+                when (val curveName = (ecKey.params as? ECNamedCurveSpec)?.name) {
+                    "secp256r1" -> "SHA256withECDSA"
+                    "secp384r1" -> "SHA384withECDSA"
+                    "secp521r1" -> "SHA512withECDSA"
+                    else -> throw SecurityException("Unsupported EC curve: $curveName")
+                }
+            }
             "RSA", OID_RSA -> "SHA256withRSA"
             "Ed25519", OID_ED25519 -> "Ed25519"
             "ML-DSA-44", OID_ML_DSA_44 -> "ML-DSA-44"
@@ -244,6 +257,20 @@ object Signature {
                         parameterSpec = ECGenParameterSpec("secp256r1")
                     )
                 }
+                ES384_ALGORITHM -> {
+                    return generateKeyPairAlgorithm(
+                        algorithm = "EC",
+                        algorithmTypeId = typeId,
+                        parameterSpec = ECGenParameterSpec("secp384r1")
+                    )
+                }
+                ES512_ALGORITHM -> {
+                    return generateKeyPairAlgorithm(
+                        algorithm = "EC",
+                        algorithmTypeId = typeId,
+                        parameterSpec = ECGenParameterSpec("secp521r1")
+                    )
+                }
                 RS256_ALGORITHM -> {
                     return generateKeyPairAlgorithm(
                         algorithm = "RSA",
@@ -299,7 +326,7 @@ object Signature {
     }
 
     fun convertPublicKey(publicKeyIn: PublicKey, keyTypeId: Long): ByteArray? {
-        if (keyTypeId == ES256_ALGORITHM) {
+        if (keyTypeId == ES256_ALGORITHM || keyTypeId == ES384_ALGORITHM || keyTypeId == ES512_ALGORITHM) {
             if (publicKeyIn is BCECPublicKey) {
                 publicKeyIn.setPointFormat("UNCOMPRESSED")
                 return publicKeyIn.encoded
@@ -343,6 +370,44 @@ object Signature {
 
                 return publicKeyMap
 
+            }
+            ES384_ALGORITHM -> {
+                if (publicKeyIn !is BCECPublicKey) {
+                    Log.e(
+                        this::class.java.simpleName,
+                        "publicKey object has wrong type for keyTypeId $ES384_ALGORITHM: ${publicKeyIn.javaClass.canonicalName}"
+                    )
+                    return null
+                }
+                val publicKeyMap = mutableMapOf<Int, Any>()
+                val es384KeyTypeId = 2
+                val es384EllipticCurveP384Id = 2
+                publicKeyMap[COSE_KEY_TYPE_LABEL] = es384KeyTypeId
+                publicKeyMap[COSE_ALGORITHM_LABEL] = ES384_ALGORITHM
+                publicKeyMap[-1] = es384EllipticCurveP384Id
+                val ecPoint = publicKeyIn.q
+                publicKeyMap[-2] = ecPoint.xCoord.encoded
+                publicKeyMap[-3] = ecPoint.yCoord.encoded
+                return publicKeyMap
+            }
+            ES512_ALGORITHM -> {
+                if (publicKeyIn !is BCECPublicKey) {
+                    Log.e(
+                        this::class.java.simpleName,
+                        "publicKey object has wrong type for keyTypeId $ES512_ALGORITHM: ${publicKeyIn.javaClass.canonicalName}"
+                    )
+                    return null
+                }
+                val publicKeyMap = mutableMapOf<Int, Any>()
+                val es512KeyTypeId = 2
+                val es512EllipticCurveP521Id = 3
+                publicKeyMap[COSE_KEY_TYPE_LABEL] = es512KeyTypeId
+                publicKeyMap[COSE_ALGORITHM_LABEL] = ES512_ALGORITHM
+                publicKeyMap[-1] = es512EllipticCurveP521Id
+                val ecPoint = publicKeyIn.q
+                publicKeyMap[-2] = ecPoint.xCoord.encoded
+                publicKeyMap[-3] = ecPoint.yCoord.encoded
+                return publicKeyMap
             }
             RS256_ALGORITHM -> {
                 if (publicKeyIn !is BCRSAPublicKey) {
