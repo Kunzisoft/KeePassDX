@@ -97,7 +97,7 @@ open class PasswordTextFieldView @JvmOverloads constructor(
         mPasswordEntropyCalculator.getEntropyStrength(passwordText) { entropyStrength ->
             labelView.apply {
                 post {
-                    val strengthColor = entropyStrength.strength.color
+                    val strengthColor = resolveIndicatorColor(entropyStrength)
                     indicatorDrawable?.let { drawable ->
                         DrawableCompat.setTint(drawable, strengthColor)
                     }
@@ -110,5 +110,16 @@ open class PasswordTextFieldView @JvmOverloads constructor(
     companion object {
         private const val ICON_STRING = "[icon]"
         private const val ICON_STRING_SPACES = "  $ICON_STRING"
+
+        /**
+         * Keep the strength shield transparent until entropy calculation completes.
+         */
+        internal fun resolveIndicatorColor(entropyStrength: PasswordEntropy.EntropyStrength): Int {
+            return if (entropyStrength.isCalculating) {
+                Color.TRANSPARENT
+            } else {
+                entropyStrength.strength.color
+            }
+        }
     }
 }

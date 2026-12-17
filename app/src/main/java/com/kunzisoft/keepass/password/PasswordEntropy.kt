@@ -65,6 +65,12 @@ class PasswordEntropy(actionOnInitFinished: (() -> Unit)? = null) {
     data class EntropyStrength(val strength: Strength,
                                val entropy: Double,
                                val estimationPercent: Int) {
+        /**
+         * True while password entropy calculation is still in progress.
+         */
+        val isCalculating: Boolean
+            get() = entropy == CALCULATE_ENTROPY
+
         override fun toString(): String {
             return "EntropyStrength(strength=$strength, entropy=$entropy, estimationPercent=$estimationPercent)"
         }
