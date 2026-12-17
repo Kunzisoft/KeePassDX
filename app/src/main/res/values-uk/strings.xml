@@ -263,7 +263,7 @@
     <string name="html_text_donation">Роблячи &lt;strong&gt;внесок&lt;/strong&gt; у проєкт &lt;i&gt;(фінансово, кодом чи перекладом)&lt;/i&gt;, ви допомагаєте йому жити й розвиватися, а також отримуєте право на розблокування &lt;strong&gt;тем оформлення&lt;/strong&gt;.</string>
     <string name="html_text_feature_generosity">Цей &lt;strong&gt;стиль оформлення&lt;/strong&gt; доступний завдяки вашій щедрості.</string>
     <string name="html_text_buy_pro">Придбавши Pro-версію, ви отримаєте доступ до цього &lt;strong&gt;стилю оформлення&lt;/strong&gt;, а головне — підтримаєте &lt;strong&gt;реалізацію проєктів спільноти.&lt;/strong&gt;</string>
-    <string name="html_text_ad_free">На відміну від багатьох менеджерів паролів, цей додаток &lt;strong&gt;не містить реклами&lt;/strong&gt;, є &lt;strong&gt;вільним програмним забезпеченням із копілефтом&lt;/strong&gt; і не збирає персональні дані на своїх серверах, незалежно від того, якою версією ви користуєтеся.</string>
+    <string name="html_text_ad_free">На відміну від багатьох менеджерів паролів, цей застосунок &lt;strong&gt;не містить реклами&lt;/strong&gt;, є &lt;strong&gt;вільним програмним забезпеченням із копілефтом&lt;/strong&gt; і не збирає персональні дані на своїх серверах, незалежно від того, якою версією ви користуєтеся.</string>
     <string name="education_donation_summary">Допоможіть підвищити стабільність і безпеку додатку та додати нові функції.</string>
     <string name="education_donation_title">Долучайтеся</string>
     <string name="education_sort_summary">Виберіть порядок сортування записів і груп.</string>
@@ -634,7 +634,7 @@
     <string name="error_location_unknown">Розташування бази даних невідоме — дію з базою виконати неможливо.</string>
     <string name="error_empty_key">Ключ не може бути порожнім.</string>
     <string name="corrupted_file">Файл пошкоджено.</string>
-    <string name="html_about_privacy">&lt;strong&gt;Жодні дані користувача не збираються&lt;/strong&gt;: цей додаток не під’єднується до жодних серверів, працює лише локально та повністю поважає приватність користувачів.</string>
+    <string name="html_about_privacy">&lt;strong&gt;Жодні дані користувача не збираються&lt;/strong&gt;: цей застосунок не під’єднується до жодних серверів, працює лише локально та повністю поважає приватність користувачів.</string>
     <string name="auto_type">Автовведення</string>
     <string name="merge_success">Об’єднання успішно завершено</string>
     <string name="menu_app_settings_summary">Пошук, блокування, історія, властивості</string>
@@ -683,7 +683,7 @@
     <string name="passkeys_preference_title">Налаштування ключів доступу</string>
     <string name="passkeys_close_database_title">Закривати базу даних</string>
     <string name="passkeys_close_database_summary">Закривати базу даних після вибору ключа доступу</string>
-    <string name="privileged_apps_title">Привілейовані додатки</string>
+    <string name="privileged_apps_title">Привілейовані застосунки</string>
     <string name="privileged_apps_summary">Керування браузерами у власному списку привілейованих додатків</string>
     <string name="privileged_apps_explanation">УВАГА: Привілейований додаток діє як шлюз для отримання джерела автентифікації. Переконайтеся в його надійності, щоб уникнути проблем із безпекою.</string>
     <string name="privileged_apps_ask_title">Додаток не розпізнано</string>
@@ -765,7 +765,7 @@
     <string name="html_about_get_keepro">Придбавши &lt;strong&gt;KeePro Support&lt;/strong&gt;, ви безпосередньо фінансуєте подальшу активну розробку, майбутні функції та відкриваєте додаткові стилі оформлення.</string>
     <string name="show_database_action_messages_title">Показувати повідомлення про завантаження і збереження</string>
     <string name="show_database_action_messages_summary">Показувати спливне повідомлення після завантаження, збереження, об’єднання або перезавантаження бази даних</string>
-    <string name="error_app_origin_signature_mismatch">Підпис додатку не збігається. Цей запис неможливо вибрати.</string>
-    <string name="passkeys_missing_signature_browser_ask_explanation">УВАГА: Схоже, %1$s є браузером. Додавати підпис браузера безпосередньо до запису ключа доступу не рекомендується, оскільки це порушує сумісність між браузерами та пристроями.\n\nНатомість увімкніть цей браузер у списку «Привілейовані додатки» в налаштуваннях.</string>
-    <string name="passkeys_missing_signature_open_privileged_apps">Налаштування привілейованих додатків</string>
+    <string name="error_app_origin_signature_mismatch">Підпис застосунку не збігається. Цей запис неможливо вибрати.</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">УВАГА: Схоже, %1$s є браузером. Додавати підпис браузера безпосередньо до запису ключа доступу не рекомендується, оскільки це порушує сумісність між браузерами та пристроями.\n\nНатомість увімкніть цей браузер у списку «Привілейовані застосунки» в налаштуваннях.</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">Налаштування привілейованих застосунків</string>
 </resources>
