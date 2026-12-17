@@ -103,7 +103,8 @@ object PrivilegedAllowLists {
                         val attemptApp = AndroidPrivilegedApp(
                             packageName = callingAppInfo.packageName,
                             fingerprints = callingAppInfo.signingInfo
-                                .getAllFingerprints() ?: emptySet()
+                                .getAllFingerprints() ?: emptySet(),
+                            appName = AppUtil.resolveAppName(context.packageManager, callingAppInfo.packageName)
                         )
                         throw PrivilegedException(
                             temptingApp = attemptApp,

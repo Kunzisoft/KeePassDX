@@ -37,6 +37,7 @@ import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.model.AndroidOrigin
 import com.kunzisoft.keepass.model.AppOrigin
 import com.kunzisoft.keepass.utils.AppUtil.isInstalledBrowser
+import com.kunzisoft.keepass.utils.AppUtil.resolveAppName
 import com.kunzisoft.keepass.utils.StringUtil.toHexString
 import com.kunzisoft.keepass.utils.getParcelableExtraCompat
 import kotlinx.coroutines.Dispatchers
@@ -239,7 +240,8 @@ object PassHelper {
             if (context.isInstalledBrowser(callingAppInfo.packageName) && callOrigin.isNullOrEmpty()) {
                 val attemptApp = AndroidPrivilegedApp(
                     packageName = callingAppInfo.packageName,
-                    fingerprints = callingAppInfo.signingInfo.getAllFingerprints() ?: emptySet()
+                    fingerprints = callingAppInfo.signingInfo.getAllFingerprints() ?: emptySet(),
+                    appName = resolveAppName(context.packageManager, callingAppInfo.packageName)
                 )
                 throw PrivilegedAllowLists.PrivilegedException(
                     temptingApp = attemptApp,
