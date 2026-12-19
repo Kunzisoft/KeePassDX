@@ -1,2 +1,2 @@
  * Support de Passkeys ES384 et ES512 #2850 (@yusei36)
- * Correction de la signature du passkey lors de la sélection manuelle #2857 (@miakh)
+ * Correction de la signature du passkey lors de la sélection manuelle #2857 #2858 (@miakh)
