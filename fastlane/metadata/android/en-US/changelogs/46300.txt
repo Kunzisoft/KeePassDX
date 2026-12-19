@@ -1,1 +1,2 @@
  * Support Passkeys ES384 and ES512 #2850 (@yusei36)
+ * Fix Passkey signature during manual selection #2857 (@miakh)
