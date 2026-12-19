@@ -63,7 +63,7 @@ object Signature {
     const val ES384_ALGORITHM: Long = -35
     const val ES512_ALGORITHM: Long = -36
     const val RS256_ALGORITHM: Long = -257
-    private const val RS256_KEY_SIZE_IN_BITS = 2048
+    private const val RS256_KEY_SIZE_IN_BITS = 3072
 
     const val ED_DSA_ALGORITHM: Long = -8
 
@@ -402,7 +402,7 @@ object Signature {
 
                 // constants see at https://w3c.github.io/webauthn/#example-8dfabc00
 
-                val rs256KeySizeInBytes = RS256_KEY_SIZE_IN_BITS / 8
+                val rs256KeySizeInBytes = (publicKeyIn.modulus.bitLength() + 7) / 8
                 val rs256KeyTypeId = 3
                 val rs256ExponentSizeInBytes = 3
 
