@@ -75,7 +75,7 @@ class SignatureTest {
         Assert.assertEquals(Signature.ES384_ALGORITHM, keyTypeId)
 
         // the named curve secp384r1 must be preserved through the PEM round trip
-        checkCurveName(privateKeyPem.copyOf(), "secp384r1")
+        checkCurveName(privateKeyPem.copyOf(), setOf("secp384r1"), 384)
 
         val message = "test message".toByteArray()
         val signature = sign(privateKeyPem, message)
@@ -98,7 +98,7 @@ class SignatureTest {
         Assert.assertEquals(Signature.ES512_ALGORITHM, keyTypeId)
 
         // the named curve secp521r1 must be preserved through the PEM round trip
-        checkCurveName(privateKeyPem.copyOf(), "secp521r1")
+        checkCurveName(privateKeyPem.copyOf(), setOf("secp521r1"), 521)
 
         val message = "test message".toByteArray()
         val signature = sign(privateKeyPem, message)
@@ -120,7 +120,9 @@ class SignatureTest {
 
         Assert.assertEquals(Signature.ES256_ALGORITHM, keyTypeId)
 
-        checkCurveName(privateKeyPem.copyOf(), "secp256r1")
+        // BouncyCastle's canonical name for P-256 is "prime256v1" or "secp256r1"
+        // depending on the version
+        checkCurveName(privateKeyPem.copyOf(), setOf("secp256r1", "prime256v1"), 256)
 
         val message = "test message".toByteArray()
         val signature = sign(privateKeyPem, message)
@@ -155,8 +157,9 @@ class SignatureTest {
         Assert.assertEquals(2, publicKeyMap!![1]) // COSE key type: EC2
         Assert.assertEquals(Signature.ES384_ALGORITHM, publicKeyMap[3])
         Assert.assertEquals(2, publicKeyMap[-1]) // COSE curve: NIST P-384
-        Assert.assertNotNull(publicKeyMap[-2])
-        Assert.assertNotNull(publicKeyMap[-3])
+        // WebAuthn requires fixed-size coordinates: 48 bytes for P-384
+        Assert.assertEquals(48, (publicKeyMap[-2] as ByteArray).size)
+        Assert.assertEquals(48, (publicKeyMap[-3] as ByteArray).size)
     }
 
     @Test
@@ -168,23 +171,33 @@ class SignatureTest {
         Assert.assertEquals(2, publicKeyMap!![1]) // COSE key type: EC2
         Assert.assertEquals(Signature.ES512_ALGORITHM, publicKeyMap[3])
         Assert.assertEquals(3, publicKeyMap[-1]) // COSE curve: NIST P-521
-        Assert.assertNotNull(publicKeyMap[-2])
-        Assert.assertNotNull(publicKeyMap[-3])
+        // WebAuthn requires fixed-size coordinates: 66 bytes for P-521
+        Assert.assertEquals(66, (publicKeyMap[-2] as ByteArray).size)
+        Assert.assertEquals(66, (publicKeyMap[-3] as ByteArray).size)
     }
 
     /**
-     * Checks that the EC private key held in [privateKeyPem] carries the
-     * expected [expectedCurveName] named curve.
+     * Checks that the EC private key held in [privateKeyPem] carries one of the
+     * expected [expectedCurveNames] named curves, with a group order of
+     * [expectedOrderBits] bits. Several names are accepted because BouncyCastle's
+     * canonical name for P-256 is either "secp256r1" or "prime256v1" depending
+     * on the version.
      */
     private fun checkCurveName(
         privateKeyPem: CharArray,
-        expectedCurveName: String
+        expectedCurveNames: Set<String>,
+        expectedOrderBits: Int
     ) {
         val privateKey = createPrivateKey(privateKeyPem)
         Assert.assertTrue(privateKey is BCECPrivateKey)
         val params = (privateKey as BCECPrivateKey).params
         Assert.assertTrue(params is ECNamedCurveSpec)
-        Assert.assertEquals(expectedCurveName, (params as ECNamedCurveSpec).name)
+        val curveSpec = params as ECNamedCurveSpec
+        Assert.assertTrue(
+            "unexpected curve name ${curveSpec.name}",
+            curveSpec.name in expectedCurveNames
+        )
+        Assert.assertEquals(expectedOrderBits, curveSpec.order.bitLength())
     }
 
     // endregion
