@@ -1,3 +1,6 @@
+KeePassDX(4.6.3)
+ * Support Passkeys ES384 and ES512 #2850 (@yusei36)
+
 KeePassDX(4.6.2)
  * Fix lock button in notification #2853
  * Fix unwanted lock after reload or merge #2852
