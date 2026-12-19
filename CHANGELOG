@@ -9,7 +9,7 @@ KeePassDX(4.6.2)
 KeePassDX(4.6.1)
  * Improve Passkey signature if the applicationId is a browser #2659
  * Remove unlocking by param #2840
- * Add AES-GCM to replace AES-CCM algorithm for device unlock #2486
+ * Add AES-GCM to replace AES-CBC algorithm for device unlock #2486
  * Update Bouncy Castle to 1.87 #2830 #2844 (@JonMusker @Dio77799)
  * Fix broadcast receivers (@xcyraxx)
  * Fix debug autofill log #2487 (@grenudi)
