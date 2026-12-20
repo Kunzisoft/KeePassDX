@@ -74,6 +74,7 @@ import com.kunzisoft.keepass.services.ClipboardEntryNotificationService
 import com.kunzisoft.keepass.services.KeyboardEntryNotificationService
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.utils.AppUtil
+import com.kunzisoft.keepass.utils.AppUtil.buildSearchInfo
 import com.kunzisoft.keepass.utils.AppUtil.isElementAllowed
 import com.kunzisoft.keepass.utils.AppUtil.isSafeCall
 import com.kunzisoft.keepass.utils.AppUtil.isSafeWebCall
@@ -126,6 +127,7 @@ class MagikeyboardService : InputMethodService(),
     private var fieldsAdapter: KeyboardFieldsAdapter? = null
     private var playSoundDuringCLick: Boolean = false
 
+    private var lastWebDomainSearchInfo: SearchInfo? = null
     private var lockReceiver: LockReceiver? = null
 
     private val onScreenshotModePrefListener = OnSharedPreferenceChangeListener { _, key ->
@@ -396,6 +398,22 @@ class MagikeyboardService : InputMethodService(),
             databaseColorView?.visibility = VISIBLE
         } else {
             databaseColorView?.visibility = GONE
+        }
+    }
+
+    override fun onStartInput(
+        info: EditorInfo?,
+        restarting: Boolean
+    ) {
+        super.onStartInput(info, restarting)
+        info?.packageName?.let { packageName ->
+            addSearchInfo(
+                context = this,
+                value = buildSearchInfo(
+                    applicationId = packageName,
+                    webDomain = null
+                )
+            )
         }
     }
 
@@ -701,33 +719,18 @@ class MagikeyboardService : InputMethodService(),
         /**
          *  Add the search info to the magikeyboard service if not browser ot app blocked
          */
-        fun addSearchInfo(context: Context, value: SearchInfo, from: TypeMode) {
+        fun addSearchInfo(context: Context, value: SearchInfo) {
             val newSearchInfo = value.withoutBrowserOrAppBlocked(context)
-            // With Autofill sharing, keep the autofill search context
-            if (context.isCredentialProviderActivated()
-                && PreferencesUtil.isAutofillSharedToMagikeyboardEnable(context)) {
-                when (from) {
-                    TypeMode.AUTOFILL -> {
-                        newSearchInfo?.let {
-                            // Condition to manually select another entry
-                            if (_searchInfo.value != newSearchInfo) {
-                                this.onlyAllowedFromMagikeyboard = false
-                                _searchInfo.value = newSearchInfo
-                            }
-                        }
-                    }
-                    TypeMode.MAGIKEYBOARD -> {
-                        newSearchInfo?.let {
-                            this.onlyAllowedFromMagikeyboard = false
-                            _searchInfo.value = newSearchInfo
-                        }
-                    }
-                    else -> {}
+            newSearchInfo?.let {
+                if (_searchInfo.value != newSearchInfo) {
+                    this.onlyAllowedFromMagikeyboard = false
+                    _searchInfo.value = newSearchInfo
                 }
-            } else {
+            }
+            if (!context.isCredentialProviderActivated()
+                || !PreferencesUtil.isAutofillSharedToMagikeyboardEnable(context)
+            ) {
                 // Without context sharing, Magikeyboard manages itself and filter browsers
-                this.onlyAllowedFromMagikeyboard = false
-                _searchInfo.value = newSearchInfo
                 _shareBrowser.value = if (isElementAllowed(
                         value.applicationId,
                         PreferencesUtil.applicationIdBlocklist(context)))

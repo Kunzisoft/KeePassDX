@@ -1,2 +1,3 @@
  * Support de Passkeys ES384 et ES512 #2850 (@yusei36)
  * Correction de la signature du passkey lors de la sélection manuelle #2857 #2858 (@miakh)
+ * Correction de la détection de l'ApplicationId depuis le Magiclavier #2847 (@esammier)

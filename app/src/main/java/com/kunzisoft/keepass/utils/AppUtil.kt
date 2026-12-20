@@ -295,23 +295,33 @@ object AppUtil {
 
     /**
      * Create a new SearchInfo according to the browser package and blocklists
+     * Do not allow browser applicationId without domain
      * @param context Context to retrieve blocklists
      */
     fun SearchInfo.withoutBrowserOrAppBlocked(context: Context): SearchInfo? {
         val searchInfo = SearchInfo(this)
         val applicationId = searchInfo.applicationId
 
+        // Block applicationId
         if (!isElementAllowed(
                 applicationId,
                 PreferencesUtil.applicationIdBlocklist(context))) {
             searchInfo.applicationId = null
             searchInfo.webDomain = null
         }
+        // Block WebDomain
         if (!isElementAllowed(
                 searchInfo.webDomain,
                 PreferencesUtil.webDomainBlocklist(context))) {
             searchInfo.webDomain = null
         }
+        // Block web browser applicationId
+        val isBrowserApplicationId = applicationId?.let { context.isInstalledBrowser(it) } ?: false
+        if (isBrowserApplicationId && !searchInfo.isDomainSearch) {
+            searchInfo.applicationId = null
+            searchInfo.webDomain = null
+        }
+
         return if (searchInfo.applicationId == null && searchInfo.webDomain == null) null
         else searchInfo
     }
