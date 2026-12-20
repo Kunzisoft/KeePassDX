@@ -168,7 +168,7 @@ class EntrySelectionViewModel(application: Application): CredentialLauncherViewM
                                 typeMode = TypeMode.MAGIKEYBOARD
                             )
                     } else {
-                        populateKeyboard(items)
+                        populateKeyboard(items, searchInfo)
                     }
                 } else {
                     mUiState.value = UIState.LaunchGroupActivityForSearch(
@@ -226,9 +226,9 @@ class EntrySelectionViewModel(application: Application): CredentialLauncherViewM
         )
     }
 
-    private fun populateKeyboard(entryInfoList: List<EntryInfo>) {
+    private fun populateKeyboard(entryInfoList: List<EntryInfo>, searchInfo: SearchInfo?) {
         // Automatically populate keyboard
-        mUiState.value = UIState.PopulateKeyboard(entryInfoList)
+        mUiState.value = UIState.PopulateKeyboard(entryInfoList, searchInfo)
         setResult(Intent(), lockDatabase = mLockDatabaseAfterSelection)
     }
 
@@ -251,7 +251,7 @@ class EntrySelectionViewModel(application: Application): CredentialLauncherViewM
                         val entries = intent.retrieveAndRemoveEntries(database)
                         withContext(Dispatchers.Main) {
                             // Populate Magikeyboard with entry
-                            populateKeyboard(entries)
+                            populateKeyboard(entries, intent.retrieveSearchInfo())
                         }
                     }
                 }
@@ -290,7 +290,8 @@ class EntrySelectionViewModel(application: Application): CredentialLauncherViewM
     sealed class UIState {
         object Loading: UIState()
         data class PopulateKeyboard(
-            val entryInfoList: List<EntryInfo>
+            val entryInfoList: List<EntryInfo>,
+            val searchInfo: SearchInfo?
         ): UIState()
         data class LaunchFileDatabaseSelectForSearch(
             val searchInfo: SearchInfo

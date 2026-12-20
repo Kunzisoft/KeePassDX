@@ -30,6 +30,7 @@ import com.kunzisoft.keepass.database.element.Attachment
 import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.FieldProtection
+import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.otp.OtpElement
 import com.kunzisoft.keepass.otp.OtpType
 import com.kunzisoft.keepass.settings.PreferencesUtil
@@ -234,12 +235,13 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
     /**
      * Populate entry in Magikeyboard and launch keyboard notification if allowed
      */
-    fun sendToMagikeyboard() {
+    fun sendToMagikeyboard(searchInfo: SearchInfo?) {
         viewModelScope.launch {
             mEntryInfo?.let { entryInfo ->
                 _entryEvents.emit(
                     EntryEvent.AddToMagikeyboard(
                         entryInfo = entryInfo,
+                        searchInfo = searchInfo,
                         autoSwitch = autoSwitchToMagikeyboard
                     )
                 )
@@ -265,6 +267,7 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
 
         data class AddToMagikeyboard(
             val entryInfo: EntryInfo,
+            val searchInfo: SearchInfo?,
             val autoSwitch: Boolean,
         ) : EntryEvent()
 

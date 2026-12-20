@@ -170,6 +170,7 @@ class KeeAutofillService : AutofillService() {
                             if (autofillSharedToMagikeyboard) {
                                 MagikeyboardService.addEntries(
                                     context = this,
+                                    searchInfo = searchInfo,
                                     entryList = items,
                                     autoSwitchKeyboard = switchToMagikeyboard,
                                     from = TypeMode.AUTOFILL

@@ -23,8 +23,6 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
@@ -51,8 +49,8 @@ import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.tabs.TabLayout
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.activities.fragments.EntryFragment
-import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.registerCreateFile
 import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.createFile
+import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.registerCreateFile
 import com.kunzisoft.keepass.activities.legacy.DatabaseLockActivity
 import com.kunzisoft.keepass.adapters.TagsAdapter
 import com.kunzisoft.keepass.credentialprovider.SpecialMode
@@ -232,7 +230,7 @@ class EntryActivity : DatabaseLockActivity() {
         }
 
         titleIconView?.setOnClickListener {
-            mEntryViewModel.sendToMagikeyboard()
+            mEntryViewModel.sendToMagikeyboard(retrieveSearchInfo())
         }
 
         lockView?.setOnClickListener {
@@ -303,6 +301,7 @@ class EntryActivity : DatabaseLockActivity() {
                             is EntryViewModel.EntryEvent.AddToMagikeyboard -> {
                                 MagikeyboardService.addEntry(
                                     context = this@EntryActivity,
+                                    searchInfo = event.searchInfo,
                                     entry = event.entryInfo,
                                     autoSwitchKeyboard = event.autoSwitch,
                                     notify = true
