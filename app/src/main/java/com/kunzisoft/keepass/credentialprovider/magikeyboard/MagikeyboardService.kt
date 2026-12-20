@@ -76,6 +76,7 @@ import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.utils.AppUtil
 import com.kunzisoft.keepass.utils.AppUtil.buildSearchInfo
 import com.kunzisoft.keepass.utils.AppUtil.isElementAllowed
+import com.kunzisoft.keepass.utils.AppUtil.isInstalledBrowser
 import com.kunzisoft.keepass.utils.AppUtil.isSafeCall
 import com.kunzisoft.keepass.utils.AppUtil.isSafeWebCall
 import com.kunzisoft.keepass.utils.AppUtil.withoutBrowserOrAppBlocked
@@ -349,7 +350,12 @@ class MagikeyboardService : InputMethodService(),
             packageText?.text = searchString
             containerPackageText?.visibility = VISIBLE
             containerShareText?.visibility = GONE
-            safetyIcon?.setImageDrawable(safetyImageDrawable(isSafeCall(searchInfo), defaultBackground = false))
+            safetyIcon?.setImageDrawable(safetyImageDrawable(
+                isSafeCall(searchInfo)
+                        && (searchInfo.applicationId?.let {
+                            isInstalledBrowser(it)
+                        } != true || searchInfo.isDomainSearch),
+                defaultBackground = false))
         } else {
             containerPackageText?.visibility = GONE
             shareBrowserText?.text = _shareBrowser.value?.let {
@@ -495,7 +501,7 @@ class MagikeyboardService : InputMethodService(),
             KEY_ENTRY -> {
                 // Filter browser and app blocked to prevent unwanted auto save
                 actionKeyEntry(
-                    _searchInfo.value?.withoutBrowserOrAppBlocked(this) ?: manualSearchInfo()
+                    (_searchInfo.value ?: manualSearchInfo()).withoutBrowserOrAppBlocked(this) ?: SearchInfo()
                 )
             }
             KEY_ENTRY_ALT -> {
@@ -734,7 +740,7 @@ class MagikeyboardService : InputMethodService(),
          *  Add the search info to the magikeyboard service if not browser ot app blocked
          */
         fun addSearchInfo(context: Context, value: SearchInfo, from: TypeMode) {
-            val newSearchInfo = value.withoutBrowserOrAppBlocked(context)
+            val newSearchInfo = value.withoutBrowserOrAppBlocked(context, allowBrowser = true)
             // With Autofill sharing, keep the autofill search context
             when (from) {
                 TypeMode.AUTOFILL -> {
