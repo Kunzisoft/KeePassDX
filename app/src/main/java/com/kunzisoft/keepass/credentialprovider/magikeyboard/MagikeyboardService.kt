@@ -199,6 +199,7 @@ class MagikeyboardService : InputMethodService(),
                     entriesAdapter?.setEntries(
                         entryIdList.mapNotNull {
                             getEntryInfo(it)?.let { entry ->
+                                val searchInfo = _searchInfo.value
                                 KeyboardEntriesAdapter.KeyboardEntry(
                                     id = entry.nodeId.id,
                                     icon = mDatabase?.let { database ->
@@ -211,7 +212,7 @@ class MagikeyboardService : InputMethodService(),
                                     },
                                     title = entry.getVisualTitle(),
                                     subtitle = entry.username,
-                                    safeSource = entry.isSafetySigned(_safeWebCall.value)
+                                    safeSource = searchInfo != null && entry.isSafetySigned(isSafeWebCall(searchInfo))
                                 )
                             }
                         }
@@ -232,11 +233,6 @@ class MagikeyboardService : InputMethodService(),
                 }
                 launch {
                     _searchInfo.collect {
-                        updateEntries()
-                    }
-                }
-                launch {
-                    _safeWebCall.collect {
                         updateEntries()
                     }
                 }
@@ -352,7 +348,6 @@ class MagikeyboardService : InputMethodService(),
             containerPackageText?.visibility = VISIBLE
             containerShareText?.visibility = GONE
             safetyIcon?.setImageDrawable(safetyImageDrawable(isSafeCall(searchInfo), defaultBackground = false))
-            checkPrivilegedApps(this)
         } else {
             containerPackageText?.visibility = GONE
             shareBrowserText?.text = _shareBrowser.value?.let {
@@ -716,7 +711,6 @@ class MagikeyboardService : InputMethodService(),
         const val KEY_FIELDS = 530
 
         private val _searchInfo = MutableStateFlow<SearchInfo?>(null)
-        private val _safeWebCall = MutableStateFlow(false)
         private val _shareBrowser = MutableStateFlow<String?>(null)
         private val _entryUUIDList = MutableStateFlow<List<UUID>?>(null)
 
@@ -729,10 +723,6 @@ class MagikeyboardService : InputMethodService(),
         fun removeEntry(context: Context) {
             removeEntryInfo()
             context.sendInternalBroadcast(REMOVE_ENTRY_MAGIKEYBOARD_ACTION)
-        }
-
-        fun checkPrivilegedApps(context: Context) {
-            _safeWebCall.value = context.isSafeWebCall(_searchInfo.value)
         }
 
         /**
@@ -749,7 +739,6 @@ class MagikeyboardService : InputMethodService(),
                     if (_searchInfo.value != newSearchInfo) {
                         this.onlyAllowedFromMagikeyboard = false
                         _searchInfo.value = newSearchInfo
-                        checkPrivilegedApps(context)
                     }
                 }
             } else {
@@ -760,14 +749,12 @@ class MagikeyboardService : InputMethodService(),
                         value.applicationId,
                         PreferencesUtil.applicationIdBlocklist(context))
                     ) value.applicationId else null
-                checkPrivilegedApps(context)
             }
         }
 
         fun removeSearchInfo() {
             this.onlyAllowedFromMagikeyboard = false
             _searchInfo.value = null
-            _safeWebCall.value = false
         }
 
         private fun preventAutoFill() {
