@@ -731,24 +731,26 @@ class MagikeyboardService : InputMethodService(),
         fun addSearchInfo(context: Context, value: SearchInfo, from: TypeMode) {
             val newSearchInfo = value.withoutBrowserOrAppBlocked(context)
             // With Autofill sharing, keep the autofill search context
-            if (from == TypeMode.AUTOFILL
-                && context.isCredentialProviderActivated()
-                && PreferencesUtil.isAutofillSharedToMagikeyboardEnable(context)) {
-                // Condition to manually select another entry
-                newSearchInfo?.let {
-                    if (_searchInfo.value != newSearchInfo) {
-                        this.onlyAllowedFromMagikeyboard = false
-                        _searchInfo.value = newSearchInfo
+            when (from) {
+                TypeMode.AUTOFILL -> {
+                    if (context.isCredentialProviderActivated()
+                        && PreferencesUtil.isAutofillSharedToMagikeyboardEnable(context)) {
+                        // Condition to manually select another entry
+                        newSearchInfo?.let {
+                            this.onlyAllowedFromMagikeyboard = false
+                            _searchInfo.value = newSearchInfo
+                        }
                     }
                 }
-            } else {
-                // Without context sharing, Magikeyboard manages itself and filter browsers
-                this.onlyAllowedFromMagikeyboard = false
-                _searchInfo.value = newSearchInfo
-                _shareBrowser.value = if (isElementAllowed(
-                        value.applicationId,
-                        PreferencesUtil.applicationIdBlocklist(context))
+                else -> {
+                    // Without context sharing, Magikeyboard manages itself and filter browsers
+                    this.onlyAllowedFromMagikeyboard = false
+                    _searchInfo.value = newSearchInfo
+                    _shareBrowser.value = if (isElementAllowed(
+                            value.applicationId,
+                            PreferencesUtil.applicationIdBlocklist(context))
                     ) value.applicationId else null
+                }
             }
         }
 
