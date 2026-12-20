@@ -407,13 +407,32 @@ class MagikeyboardService : InputMethodService(),
     ) {
         super.onStartInput(info, restarting)
         info?.packageName?.let { packageName ->
-            addSearchInfo(
-                context = this,
-                value = buildSearchInfo(
-                    applicationId = packageName,
-                    webDomain = null
-                )
-            )
+            val currentSearchInfo = _searchInfo.value
+            val lastWebDomainApplicationId = lastWebDomainSearchInfo?.applicationId
+            // Store the latest webDomain
+            if (lastWebDomainApplicationId != currentSearchInfo?.applicationId
+                && currentSearchInfo?.isDomainSearch == true) {
+                lastWebDomainSearchInfo = _searchInfo.value
+            } else {
+                if (packageName == lastWebDomainApplicationId) {
+                    lastWebDomainSearchInfo?.let {
+                        addSearchInfo(
+                            context = this,
+                            value = it,
+                            from = TypeMode.AUTOFILL
+                        )
+                    }
+                } else {
+                    addSearchInfo(
+                        context = this,
+                        value = buildSearchInfo(
+                            applicationId = packageName,
+                            webDomain = null
+                        ),
+                        from = TypeMode.MAGIKEYBOARD
+                    )
+                }
+            }
         }
     }
 
@@ -719,24 +738,30 @@ class MagikeyboardService : InputMethodService(),
         /**
          *  Add the search info to the magikeyboard service if not browser ot app blocked
          */
-        fun addSearchInfo(context: Context, value: SearchInfo) {
+        fun addSearchInfo(context: Context, value: SearchInfo, from: TypeMode) {
             val newSearchInfo = value.withoutBrowserOrAppBlocked(context)
-            newSearchInfo?.let {
-                if (_searchInfo.value != newSearchInfo) {
-                    this.onlyAllowedFromMagikeyboard = false
-                    _searchInfo.value = newSearchInfo
+            // With Autofill sharing, keep the autofill search context
+            if (from == TypeMode.AUTOFILL
+                && context.isCredentialProviderActivated()
+                && PreferencesUtil.isAutofillSharedToMagikeyboardEnable(context)) {
+                // Condition to manually select another entry
+                newSearchInfo?.let {
+                    if (_searchInfo.value != newSearchInfo) {
+                        this.onlyAllowedFromMagikeyboard = false
+                        _searchInfo.value = newSearchInfo
+                        checkPrivilegedApps(context)
+                    }
                 }
-            }
-            if (!context.isCredentialProviderActivated()
-                || !PreferencesUtil.isAutofillSharedToMagikeyboardEnable(context)
-            ) {
+            } else {
                 // Without context sharing, Magikeyboard manages itself and filter browsers
+                this.onlyAllowedFromMagikeyboard = false
+                _searchInfo.value = newSearchInfo
                 _shareBrowser.value = if (isElementAllowed(
                         value.applicationId,
-                        PreferencesUtil.applicationIdBlocklist(context)))
-                    value.applicationId else null
+                        PreferencesUtil.applicationIdBlocklist(context))
+                    ) value.applicationId else null
+                checkPrivilegedApps(context)
             }
-            checkPrivilegedApps(context)
         }
 
         fun removeSearchInfo() {

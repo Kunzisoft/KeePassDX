@@ -136,7 +136,8 @@ class KeeAutofillService : AutofillService() {
             // Add the search info to the magikeyboard service
             MagikeyboardService.addSearchInfo(
                 context = application,
-                value = searchInfo
+                value = searchInfo,
+                from = TypeMode.AUTOFILL
             )
 
             // Build search info only if applicationId or webDomain are not blocked
