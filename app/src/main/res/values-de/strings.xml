@@ -781,5 +781,7 @@
     <string name="html_about_get_keepro">Mit dem Kauf von &lt;strong&gt;KeePro-Support&lt;/strong&gt; unterstützt du direkt die weitere aktive Entwicklung, zukünftige Funktionen und erhältst Zugriff auf optionale visuelle Stile.</string>
     <string name="show_database_action_messages_title">Meldungen für das Laden und Speichern anzeigen</string>
     <string name="show_database_action_messages_summary">Eine Meldung anzeigen, wenn die Datenbank geladen, gespeichert, zusammengeführt oder neu geladen wird</string>
-    <string name="error_app_origin_signature_mismatch">Die App-Signatur stimmt nicht überein. Dieser Eintrag kann nicht ausgewählt werden.</string>
+    <string name="error_app_origin_signature_mismatch">Die App-Signatur passt nicht. Dieser Eintrag kann nicht ausgewählt werden.</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">WARNUNG: %1$s scheint ein Browser zu sein. Das direkte Hinzufügen einer Browsersignatur zu einem Passkey-Eintrag wird nicht empfohlen, da dadurch die Portabilität zwischen verschiedenen Browsern und Geräten eingeschränkt wird.\n\nStattdessen sollte dieser Browser in den Einstellungen zur Liste der privilegierten Apps hinzugefügt werden.</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">Einstellungen für privilegierte Apps</string>
 </resources>
