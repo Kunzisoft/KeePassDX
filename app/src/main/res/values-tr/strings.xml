@@ -62,7 +62,7 @@
     <string name="decrypting_db">Veri tabanı içeriğinin şifresi çözülüyor…</string>
     <string name="default_checkbox">Öntanımlı veri tabanı olarak kullan</string>
     <string name="digits">Rakamlar</string>
-    <string name="html_about_licence">KeePassDX © %1$d Kunzisoft &lt;strong&gt;açık kaynaklıdır&lt;/strong&gt; ve &lt;strong&gt;reklam içermez&lt;/strong&gt;. \n&lt;strong&gt;GPLv3&lt;/strong&gt; lisansı altında sağlanmaktadır, herhangi bir garanti vermez.</string>
+    <string name="html_about_licence">KeePassDX © %1$d Kunzisoft &lt;strong&gt;açık kaynaklıdır&lt;/strong&gt; , &lt;strong&gt;reklam içermez&lt;/strong&gt;, &lt;strong&gt;bağımsız&lt;/strong&gt; ve tamamen &lt;strong&gt;gönüllü&lt;/strong&gt; gelişim tarafından sürdürülmektedir. \n&lt;strong&gt;GPLv3&lt;/strong&gt; lisansı altında sağlanmaktadır, herhangi bir garanti vermez.</string>
     <string name="entry_expires">Süre sonu</string>
     <string name="entry_keyfile">Anahtar dosya</string>
     <string name="error_arc4">Arcfour akış şifresi desteklenmiyor.</string>
@@ -771,4 +771,11 @@
     <string name="save_success">Kaydetme işlemi başarıyla tamamlandı</string>
     <string name="words">Sözcükler</string>
     <string name="invalid_db_hmac">Veri tabanı imzası doğrulaması başarısız oldu. Bunun nedeni, dosyanın bozulmuş olması veya harici bir uygulama tarafından değiştirilmiş olması olabilir.</string>
+    <string name="get_keepro">KeePro Support Al</string>
+    <string name="html_about_get_keepro">&lt;strong&gt;KeePro Support\'u&lt;/strong&gt; satın alarak, doğrudan devamlı aktif gelişim ve gelecekteki özellikleri finanse edersiniz, ve isteğe bağlı görsel stillerin kilidini açarsınız.</string>
+    <string name="error_app_origin_signature_mismatch">Uygulama imzası uyuşmuyor. Bu girdi seçilemez.</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">UYARI: %1$s bir tarayıcı gibi görünüyor. Bir Passkey girdisine doğrudan tarayıcı imzası eklemek, tarayıcılar ve cihazlar arasında taşınabilirliği bozduğu için önerilmez.\n\nBunun yerine, ayarlardaki “Ayricaklı Uygulamalar” listesinde bu tarayıcıyı etkinleştirin.</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">Ayrıcalıklı Uygulamalar ayarları</string>
+    <string name="show_database_action_messages_title">Yükleme ve kaydetme mesajlarını göster</string>
+    <string name="show_database_action_messages_summary">Veritabanı yüklendiğinde, kaydedildiğinde, birleştirildiğinde veya yeniden yüklendiğinde bir bildirim göster</string>
 </resources>
