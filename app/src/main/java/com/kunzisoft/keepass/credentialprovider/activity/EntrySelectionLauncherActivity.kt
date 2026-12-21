@@ -71,7 +71,6 @@ class EntrySelectionLauncherActivity : DatabaseModeActivity() {
                     is EntrySelectionViewModel.UIState.PopulateKeyboard -> {
                         MagikeyboardService.addEntries(
                             context = this@EntrySelectionLauncherActivity,
-                            searchInfo = uiState.searchInfo,
                             entryList = uiState.entryInfoList,
                             autoSwitchKeyboard = true,
                             from = TypeMode.MAGIKEYBOARD

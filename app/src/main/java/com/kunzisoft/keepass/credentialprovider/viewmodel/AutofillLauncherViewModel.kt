@@ -184,7 +184,6 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
                             if (mAutofillSharedToMagikeyboard) {
                                 MagikeyboardService.addEntries(
                                     context = getApplication(),
-                                    searchInfo = intent.retrieveSearchInfo(),
                                     entryList = entries,
                                     autoSwitchKeyboard = mSwitchToMagikeyboard,
                                     from = TypeMode.AUTOFILL

@@ -213,9 +213,7 @@ class MagikeyboardService : InputMethodService(),
                                     },
                                     title = entry.getVisualTitle(),
                                     subtitle = entry.username,
-                                    safeSource = searchInfo != null
-                                            && _entriesSearchInfo.value == searchInfo
-                                            && entry.isSafetySigned(isSafeWebCall(searchInfo))
+                                    safeSource = searchInfo != null && entry.isSafetySigned(isSafeWebCall(searchInfo))
                                 )
                             }
                         }
@@ -620,7 +618,6 @@ class MagikeyboardService : InputMethodService(),
                     // Automatically populate keyboard
                     addEntries(
                         context = this,
-                        searchInfo = searchInfo,
                         entryList = items,
                         autoSwitchKeyboard = false,
                         from = TypeMode.MAGIKEYBOARD
@@ -723,7 +720,6 @@ class MagikeyboardService : InputMethodService(),
         private val _searchInfo = MutableStateFlow<SearchInfo?>(null)
         private val _shareBrowser = MutableStateFlow<String?>(null)
         private val _entryUUIDList = MutableStateFlow<List<UUID>?>(null)
-        private val _entriesSearchInfo = MutableStateFlow<SearchInfo?>(null)
 
         private var onlyAllowedFromMagikeyboard: Boolean = false
 
@@ -783,14 +779,12 @@ class MagikeyboardService : InputMethodService(),
 
         fun addEntry(
             context: Context,
-            searchInfo: SearchInfo?,
             entry: EntryInfo,
             autoSwitchKeyboard: Boolean,
             notify: Boolean = false
         ) {
             addEntries(
                 context = context,
-                searchInfo = searchInfo,
                 entryList = listOf(entry),
                 autoSwitchKeyboard = autoSwitchKeyboard,
                 notify = notify,
@@ -800,7 +794,6 @@ class MagikeyboardService : InputMethodService(),
 
         fun addEntries(
             context: Context,
-            searchInfo: SearchInfo?,
             entryList: List<EntryInfo>,
             autoSwitchKeyboard: Boolean,
             notify: Boolean = false,
@@ -814,7 +807,6 @@ class MagikeyboardService : InputMethodService(),
                 )
                 // Add a new entry if keyboard activated
                 if (context.isMagikeyboardActivated()) {
-                    _entriesSearchInfo.value = searchInfo
                     val newList = entryList.map { it.nodeId.id }
                     if (entriesAlreadyRetrieved(newList).not()) {
                         _entryUUIDList.value = newList

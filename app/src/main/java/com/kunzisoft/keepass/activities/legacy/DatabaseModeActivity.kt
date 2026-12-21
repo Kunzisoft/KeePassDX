@@ -133,20 +133,12 @@ abstract class DatabaseModeActivity : DatabaseActivity() {
         performModeAction()
     }
 
-    protected fun retrieveRegisterInfo(): RegisterInfo? {
-        return intent.retrieveRegisterInfo()
-    }
-
-    protected fun retrieveSearchInfo(): SearchInfo? {
-        return retrieveRegisterInfo()?.searchInfo ?: intent.retrieveSearchInfo()
-    }
-
     override fun onResume() {
         super.onResume()
 
         performModeAction()
-        val registerInfo: RegisterInfo? = retrieveRegisterInfo()
-        val searchInfo: SearchInfo? = retrieveSearchInfo()
+        val registerInfo: RegisterInfo? = intent.retrieveRegisterInfo()
+        val searchInfo: SearchInfo? = intent.retrieveRegisterInfo()?.searchInfo ?: intent.retrieveSearchInfo()
 
         // To show the selection mode
         mToolbarSpecial = findViewById(R.id.special_mode_view)

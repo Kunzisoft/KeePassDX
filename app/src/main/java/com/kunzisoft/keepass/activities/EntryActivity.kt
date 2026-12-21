@@ -230,7 +230,7 @@ class EntryActivity : DatabaseLockActivity() {
         }
 
         titleIconView?.setOnClickListener {
-            mEntryViewModel.sendToMagikeyboard(retrieveSearchInfo())
+            mEntryViewModel.sendToMagikeyboard()
         }
 
         lockView?.setOnClickListener {
@@ -301,7 +301,6 @@ class EntryActivity : DatabaseLockActivity() {
                             is EntryViewModel.EntryEvent.AddToMagikeyboard -> {
                                 MagikeyboardService.addEntry(
                                     context = this@EntryActivity,
-                                    searchInfo = event.searchInfo,
                                     entry = event.entryInfo,
                                     autoSwitchKeyboard = event.autoSwitch,
                                     notify = true
