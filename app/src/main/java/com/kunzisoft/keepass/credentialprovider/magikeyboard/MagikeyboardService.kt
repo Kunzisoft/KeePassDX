@@ -213,7 +213,9 @@ class MagikeyboardService : InputMethodService(),
                                     },
                                     title = entry.getVisualTitle(),
                                     subtitle = entry.username,
-                                    safeSource = searchInfo != null && entry.isSafetySigned(isSafeWebCall(searchInfo))
+                                    safeSource = searchInfo != null
+                                            && entry.isSafetySigned(isSafeWebCall(searchInfo))
+                                            && entry.isSearchInfoMatching(searchInfo)
                                 )
                             }
                         }
