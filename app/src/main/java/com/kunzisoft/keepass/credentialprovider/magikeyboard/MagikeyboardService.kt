@@ -588,6 +588,14 @@ class MagikeyboardService : InputMethodService(),
     }
 
     private fun performSafeAction(action: () -> Unit) {
+        val currentPackageName = currentInputEditorInfo?.packageName
+        if (boundPackageName != null && currentPackageName != null && boundPackageName != currentPackageName) {
+            Log.w(TAG, "Current editor package $currentPackageName does not match bound package $boundPackageName")
+            removeEntryInfo()
+            removeSearchInfo()
+            assignKeyboardView()
+            return
+        }
         val searchInfo = _searchInfo.value
         if (searchInfo != null && !isSafeCall(searchInfo)) {
             launchEntrySelection(searchInfo)
@@ -724,9 +732,11 @@ class MagikeyboardService : InputMethodService(),
         private val _entryUUIDList = MutableStateFlow<List<UUID>?>(null)
 
         private var onlyAllowedFromMagikeyboard: Boolean = false
+        private var boundPackageName: String? = null
 
         private fun removeEntryInfo() {
             _entryUUIDList.value = null
+            boundPackageName = null
         }
 
         fun removeEntry(context: Context) {
@@ -748,6 +758,7 @@ class MagikeyboardService : InputMethodService(),
                         newSearchInfo?.let {
                             this.onlyAllowedFromMagikeyboard = false
                             _searchInfo.value = newSearchInfo
+                            boundPackageName = newSearchInfo.applicationId
                         }
                     }
                 }
@@ -755,6 +766,7 @@ class MagikeyboardService : InputMethodService(),
                     // Without context sharing, Magikeyboard manages itself and filter browsers
                     this.onlyAllowedFromMagikeyboard = false
                     _searchInfo.value = newSearchInfo
+                    boundPackageName = newSearchInfo?.applicationId
                     _shareBrowser.value = if (isElementAllowed(
                             value.applicationId,
                             PreferencesUtil.applicationIdBlocklist(context))
@@ -766,6 +778,7 @@ class MagikeyboardService : InputMethodService(),
         fun removeSearchInfo() {
             this.onlyAllowedFromMagikeyboard = false
             _searchInfo.value = null
+            boundPackageName = null
         }
 
         private fun preventAutoFill() {
@@ -812,6 +825,7 @@ class MagikeyboardService : InputMethodService(),
                     val newList = entryList.map { it.nodeId.id }
                     if (entriesAlreadyRetrieved(newList).not()) {
                         _entryUUIDList.value = newList
+                        boundPackageName = _searchInfo.value?.applicationId
                         // Auto switch to the Magikeyboard
                         if (autoSwitchKeyboard
                             && context.isAutoSwitchMagikeyboardAllowed()
