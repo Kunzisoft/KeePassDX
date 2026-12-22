@@ -57,14 +57,13 @@ class StructureParser(
                 allowSaveValues = saveValue
                 usernameIdCandidate = null
                 usernameValueCandidate = null
+                applicationId = structure.activityComponent?.packageName
+                if (BuildConfig.DEBUG) {
+                    Log.d(TAG, "Autofill applicationId: $applicationId")
+                }
                 mainLoop@ for (i in 0 until structure.windowNodeCount) {
                     val windowNode = structure.getWindowNodeAt(i)
-                    applicationId = windowNode.title.toString().split("/")[0]
-                    if (BuildConfig.DEBUG) {
-                        Log.d(TAG, "Autofill applicationId: $applicationId")
-                    }
-
-                    if (applicationId?.contains(APPLICATION_ID_POPUP_WINDOW) == false) {
+                    if (windowNode.title?.toString()?.contains(APPLICATION_ID_POPUP_WINDOW) != true) {
                         if (parseViewNode(windowNode.rootViewNode))
                             break@mainLoop
                     }

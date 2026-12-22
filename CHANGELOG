@@ -2,6 +2,7 @@ KeePassDX(4.6.3)
  * Support Passkeys ES384 and ES512 #2850 (@yusei36)
  * Fix Passkey signature during manual selection #2857 #2858 (@miakh)
  * Fix Magikeyboard ApplicationId detection #2847 (@esammier)
+ * Fix Calling autofill app identity (@Er0ga)
 
 KeePassDX(4.6.2)
  * Fix lock button in notification #2853
