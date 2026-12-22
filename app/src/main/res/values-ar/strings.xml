@@ -758,4 +758,9 @@
     <string name="invalid_db_hmac">فشل التحقق من توقيع قاعدة البيانات. وقد يكون السبب في ذلك تلف الملف أو إجراء تعديلات عليه بواسطة تطبيق خارجي.</string>
     <string name="get_keepro">احصل على دعم KeePro</string>
     <string name="html_about_get_keepro">من خلال شراء &lt;strong&gt;KeePro Support&lt;/strong&gt;، فإنك تساهم مباشرةً في تمويل استمرار التطوير النشط والميزات المستقبلية، بالإضافة إلى فتح الأنماط المرئية الاختيارية.</string>
+    <string name="error_app_origin_signature_mismatch">توقيع التطبيق غير متطابق. لا يمكن تحديد هذا العنصر.</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">تحذير: يبدو أن %1$s عبارة عن متصفح. لا يُنصح بإضافة بصمة متصفح مباشرةً إلى إدخال \"مفتاح المرور\" (Passkey)؛ لأن ذلك يعيق إمكانية استخدامه عبر متصفحات وأجهزة مختلفة.\n\nبدلاً من ذلك، قم بتفعيل هذا المتصفح ضمن قائمة \"التطبيقات الموثوقة\" (Privileged Apps) في الإعدادات.</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">إعدادات التطبيقات ذات الصلاحيات المميزة</string>
+    <string name="show_database_action_messages_title">إظهار رسائل التحميل والحفظ</string>
+    <string name="show_database_action_messages_summary">اعرض تنبيهاً (toast) عند تحميل قاعدة البيانات أو حفظها أو دمجها أو إعادة تحميلها</string>
 </resources>
