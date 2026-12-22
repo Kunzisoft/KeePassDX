@@ -232,7 +232,7 @@
     <string name="menu_appearance_settings_summary">Теми, цветове, икони, шрифтове, атрибути</string>
     <string name="download_initialization">Подготвяне…</string>
     <string name="content_description_entry_background_color">Цвят на фона на запис</string>
-    <string name="html_about_licence">KeePassDX © %1$d Kunzisoft е приложение с &lt;strong&gt;отворен код&lt;/strong&gt; и &lt;strong&gt;без реклами&lt;/strong&gt;. \nРазпространява се под лиценза &lt;strong&gt;GPLv3&lt;/strong&gt; без каквато и да е гаранция.</string>
+    <string name="html_about_licence">KeePassDX © %1$d Kunzisoft е приложение с &lt;strong&gt;отворен код&lt;/strong&gt; и &lt;strong&gt;без реклами&lt;/strong&gt;, &lt;strong&gt;независимо&lt;/strong&gt; и изцяло поддържано от &lt;strong&gt;доброволна&lt;/strong&gt; разработка. \nРазпространява се под лиценза &lt;strong&gt;GPLv3&lt;/strong&gt; без каквато и да е гаранция.</string>
     <string name="menu_device_unlock_settings_summary">Биометрия, отключване на устройството</string>
     <string name="menu_security_settings_summary">Шифроване, функция за извличане на ключ</string>
     <string name="menu_master_key_settings">Настройки на главната парола</string>
@@ -441,7 +441,7 @@
     <string name="invalid_db_same_uuid">%1$s с идентификатор %2$s вече съществува.</string>
     <string name="colorize_password_title">Оцветяване на пароли</string>
     <string name="enable_screenshot_mode_title">Режим екранни снимки</string>
-    <string name="enable_keep_screen_on_title">Екранът винаги включен</string>
+    <string name="enable_keep_screen_on_title">Без изключване на екрана</string>
     <string name="enable_keep_screen_on_summary">Поддържа екрана включен при преглед или промяна на запис</string>
     <string name="enable_auto_save_database_summary">Запазва хранилището при важни действия (в режим „четене и запис“)</string>
     <string name="html_text_ad_free">За разлика от много други приложения за управление на пароли това е &lt;strong&gt;без реклами&lt;/strong&gt;, &lt;strong&gt;свободно от лицензи&lt;/strong&gt; и не събира лични данни на сървърите си без значение каква версия използвате.</string>
