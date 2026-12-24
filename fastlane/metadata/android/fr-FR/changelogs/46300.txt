@@ -3,3 +3,4 @@
  * Correction de la détection de l'ApplicationId depuis le Magiclavier #2847 (@esammier)
  * Correction de l'appel d'identité d'une application de remplissage automatique (@Er0ga)
  * Correction du remplissage du Magiclavier avec des données arbitraires (@Er0ga)
+ * Changement de la limite dynamique du KDF à 98% de mémoire #2864 (@MykeHalk)

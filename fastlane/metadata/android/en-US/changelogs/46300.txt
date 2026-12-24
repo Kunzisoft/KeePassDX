@@ -3,3 +3,4 @@
  * Fix Magikeyboard ApplicationId detection #2847 (@esammier)
  * Fix calling autofill app identity (@Er0ga)
  * Fix populating Magikeyboard with arbitrary data (@Er0ga)
+ * Change dynamic KDF memory limit to 98% #2864 (@MykeHalk)
