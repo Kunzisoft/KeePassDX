@@ -2,3 +2,4 @@
  * Fix Passkey signature during manual selection #2857 #2858 (@miakh)
  * Fix Magikeyboard ApplicationId detection #2847 (@esammier)
  * Fix calling autofill app identity (@Er0ga)
+ * Fix populating Magikeyboard with arbitrary data (@Er0ga)

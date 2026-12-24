@@ -2,3 +2,4 @@
  * Correction de la signature du passkey lors de la sélection manuelle #2857 #2858 (@miakh)
  * Correction de la détection de l'ApplicationId depuis le Magiclavier #2847 (@esammier)
  * Correction de l'appel d'identité d'une application de remplissage automatique (@Er0ga)
+ * Correction du remplissage du Magiclavier avec des données arbitraires (@Er0ga)

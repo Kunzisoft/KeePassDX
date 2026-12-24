@@ -3,6 +3,7 @@ KeePassDX(4.6.3)
  * Fix Passkey signature during manual selection #2857 #2858 (@miakh)
  * Fix Magikeyboard ApplicationId detection #2847 (@esammier)
  * Fix Calling autofill app identity (@Er0ga)
+ * Fix populating Magikeyboard with arbitrary data (@Er0ga)
 
 KeePassDX(4.6.2)
  * Fix lock button in notification #2853
