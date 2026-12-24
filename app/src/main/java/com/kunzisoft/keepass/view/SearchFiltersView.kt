@@ -98,6 +98,7 @@ class SearchFiltersView @JvmOverloads constructor(
                 this.searchInNotes = searchNotes.isChecked
                 this.searchInOther = searchOther.isChecked
                 this.searchInUUIDs = searchUUID.isChecked
+                this.searchInSearchableGroup = searchGroupSearchable.isChecked
                 this.searchInRecycleBin = searchRecycleBin.isChecked
                 this.searchInTemplates = searchTemplate.isChecked
             }

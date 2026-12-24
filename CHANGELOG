@@ -1,3 +1,12 @@
+KeePassDX(4.6.3)
+ * Support Passkeys ES384 and ES512 #2850 (@yusei36)
+ * Fix Passkey signature during manual selection #2857 #2858 (@miakh)
+ * Fix Magikeyboard ApplicationId detection #2847 (@esammier)
+ * Fix Calling autofill app identity (@Er0ga)
+ * Fix populating Magikeyboard with arbitrary data (@Er0ga)
+ * Fix Searchable option #2871 (@Alfiant)
+ * Change dynamic KDF memory limit to 98% #2864 (@MykeHalk)
+
 KeePassDX(4.6.2)
  * Fix lock button in notification #2853
  * Fix unwanted lock after reload or merge #2852
@@ -5,7 +14,7 @@ KeePassDX(4.6.2)
 KeePassDX(4.6.1)
  * Improve Passkey signature if the applicationId is a browser #2659
  * Remove unlocking by param #2840
- * Add AES-GCM to replace AES-CCM algorithm for device unlock #2486
+ * Add AES-GCM to replace AES-CBC algorithm for device unlock #2486
  * Update Bouncy Castle to 1.87 #2830 #2844 (@JonMusker @Dio77799)
  * Fix broadcast receivers (@xcyraxx)
  * Fix debug autofill log #2487 (@grenudi)
@@ -17,7 +26,7 @@ KeePassDX(4.6.0)
  * Add PRF with prfAlreadyHashed for cross devices Passkeys #2815 #2816 (@hermannsorgel)
  * Add checks for application signatures and entries in the credential manager workflow (@xcyraxx)
  * Add visual feedback on the presence of signatures for applications and entries
- * Fix templates without index #2779 #2817 (@ abdul-karim-mia)
+ * Fix templates without index #2779 #2817 (@abdul-karim-mia)
  * Fix line breaks in multiline #2826 #2828 (@abdul-karim-mia)
 
 KeePassDX(4.5.9)
@@ -1044,7 +1053,7 @@ KeePassDroid (2.0.4)
 KeePassDroid (2.0.3)
  * Improve password font handling. Handle failure to load font gracefully
  * Work around device bugs with FLAG_SECURE
- * Shorter English text for Show/hide password, so it fits on the action bar 
+ * Shorter English text for Show/hide password, so it fits on the action bar
      on more phones.
 
 KeePassDroid (2.0.2)
@@ -1092,7 +1101,7 @@ KeePassDroid (1.99.8)
 
 KeePassDroid (1.99.7.2)
  * Even better fix for recent file history
- 
+
 KeePassDroid (1.99.7.1)
  * Fix Force Close when recent file history is disabled (closes: #539)
 
@@ -1134,7 +1143,7 @@ KeePassDroid (1.99.3)
  * Fix compressed binary corruption (closes: #486)
 
 KeePassDroid (1.99.2)
- * Fix crash on entries without icons set (closes: #484) 
+ * Fix crash on entries without icons set (closes: #484)
  * Prevent crash and show warning for Samsung clipboard error
    (closes: #436)
 
@@ -1214,7 +1223,7 @@ KeePassDroid (1.9.10)
  * Add Portugese translations from Carlos Schlyter
  * Japanese translation corrections from Matsuu Takuto
  * Fix x86 key generation compatibility
- * Add 2 thread support to key generation for dual core devices from 
+ * Add 2 thread support to key generation for dual core devices from
      Mike Mohr
  * Use memory more efficiently in main group view. Prevent out of memory
    crashes when scrolling.
@@ -1284,29 +1293,29 @@ KeePassDroid (1.9)
 
 KeePassDroid (1.8.6.4)
   * Update Chinese translations
-  
+
 KeePassDroid (1.8.6.3)
   * Fix db saving issue
-  
+
 KeePassDroid (1.8.6.2)
   * Add Chinese translations
-  
+
 KeePassDroid (1.8.6)
   * New native crypto implementation
-  
+
 KeePassDroid (1.8.5.1)
   * Update Polish translation
-  
+
 KeePassDroid (1.8.5)
   * Add default database checkbox
-  
+
 KeePassDroid (1.8.4)
   * Fix crash on saving new entries
-  
+
 KeePassDroid (1.8.3)
   * Guard against crash when loading icons
   * Handle spaces correctly from file browser
-  
+
 KeePassDroid (1.8.2)
   * Support Android 2.2 backup manager
   * Add Polish translations
@@ -1319,22 +1328,22 @@ KeePassDroid (1.8.1)
 KeePassDroid (1.8)
   * Layout updates
   * Custom icon support
-  
+
 KeePassDroid (1.7.2)
   * Password generator from Tolga Onbay
-  
+
 KeePassDroid (1.7.1)
   * Fix timeout locking
-  
+
 KeePassDroid (1.7)
   * Add icon support from Tobias Selig
-  
+
 KeePassDroid (1.6.3)
   * Search tweaks from Johan Berts
-  
+
 KeePassDroid (1.6.2)
   * Fix layout issues on Android 1.5
-  
+
 KeePassDroid (1.6.1)
   * Add file browser for keyfiles
   * Add missing sdcard warning
@@ -1352,7 +1361,7 @@ KeePassDroid (1.5.8)
   * Update Russian translations
   * Add Nynorsk translations
   * Fix no compression .kdbx files
-  
+
 KeePassDroid (1.5.7)
   * KeePass 2.11 compatibility fixes
 
@@ -1432,9 +1441,9 @@ KeePassDroid (0.9.5)
   * Try to create parent directory when creating database
 
 KeePassDroid (0.9.4)
-  * Add French translation 
+  * Add French translation
   * Fix crash on timeout.
-  
+
 KeePassDroid (0.9.3)
   * Fix up translations
   * Fix up timeouts.
@@ -1443,7 +1452,7 @@ KeePassDroid (0.9.3)
 KeePassDroid (0.9.2)
   * Add Italian translations
   * Multiple screen sizes
-  
+
 KeePassDroid (0.9.1)
   * Add donate link
   * Sort case insensitive
@@ -1469,7 +1478,7 @@ KeePassDroid (0.4.1)
 
 KeePassDroid (0.4)
   * Support adding groups
-  
+
 KeePassDroid (0.3.4)
   * Add context menus
   * Deal with crash when resuming activity after the process has been killed

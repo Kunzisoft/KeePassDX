@@ -20,8 +20,8 @@ android {
         applicationId = "com.kunzisoft.keepass"
         minSdk = 19
         targetSdk = 36
-        versionCode = 46200
-        versionName = "4.6.2"
+        versionCode = 46300
+        versionName = "4.6.3"
         multiDexEnabled = true
 
         testApplicationId = "com.kunzisoft.keepass.tests"

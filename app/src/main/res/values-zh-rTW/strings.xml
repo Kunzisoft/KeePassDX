@@ -763,4 +763,5 @@
     <string name="invalid_db_hmac">資料庫簽章驗證失敗。這可能是由於檔案損毀或外部應用程式進行修改所致。</string>
     <string name="get_keepro">取得 KeePro 支持</string>
     <string name="html_about_get_keepro">透過購買 &lt;strong&gt;KeePro 支援服務&lt;/strong&gt;，您將直接資助該軟體的持續積極開發、未來功能開發，並解鎖可選的視覺風格。</string>
+    <string name="error_app_origin_signature_mismatch">應用程式簽名不符合。無法選擇實例。</string>
 </resources>

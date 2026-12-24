@@ -771,4 +771,7 @@
     <string name="html_about_get_keepro">Prin achiziționarea &lt;strong&gt;KeePro Support&lt;/strong&gt;, contribui direct la finanțarea dezvoltării active continue, a funcționalităților viitoare și deblochezi stiluri vizuale opționale.</string>
     <string name="show_database_action_messages_title">Afișează mesajele de încărcare și salvare</string>
     <string name="show_database_action_messages_summary">Afișează un mesaj de notificare atunci când baza de date este încărcată, salvată, îmbinată sau reîncărcată</string>
+    <string name="error_app_origin_signature_mismatch">Semnătura aplicației nu corespunde. Această înregistrare nu poate fi selectată.</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">AVERTISMENT: %1$s pare a fi un browser. Nu se recomandă adăugarea unei semnături de browser direct la o cheie de acces, deoarece acest lucru afectează portabilitatea între browsere și dispozitive.\n\nÎn schimb, activează acest browser în lista „Aplicații privilegiate” în setări.</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">Setări pentru aplicațiile privelegiate</string>
 </resources>

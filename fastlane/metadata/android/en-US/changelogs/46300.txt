@@ -1,0 +1,7 @@
+ * Support Passkeys ES384 and ES512 #2850 (@yusei36)
+ * Fix Passkey signature during manual selection #2857 #2858 (@miakh)
+ * Fix Magikeyboard ApplicationId detection #2847 (@esammier)
+ * Fix calling autofill app identity (@Er0ga)
+ * Fix populating Magikeyboard with arbitrary data (@Er0ga)
+ * Fix Searchable option #2871 (@Alfiant)
+ * Change dynamic KDF memory limit to 98% #2864 (@MykeHalk)

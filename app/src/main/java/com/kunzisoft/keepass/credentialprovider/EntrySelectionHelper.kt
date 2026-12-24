@@ -312,7 +312,13 @@ object EntrySelectionHelper {
         if (isExported
             && !isTrusted()
             && callingPackage != null
-            && specialMode == SpecialMode.SELECTION) {
+            && (specialMode == SpecialMode.SELECTION
+                || intent.hasExtra(KEY_SEARCH_INFO)
+                || intent.hasExtra(KEY_SPECIAL_MODE)
+                || intent.hasExtra(KEY_REGISTER_INFO)
+                || intent.hasExtra(EXTRA_NODE_ID)
+                || intent.hasExtra(EXTRA_NODES_IDS)
+                || (intent.action != Intent.ACTION_SEND && intent.action != Intent.ACTION_VIEW))) {
                 intent.removeModes()
                 intent.removeInfo()
                 return false

@@ -138,7 +138,7 @@ abstract class DatabaseModeActivity : DatabaseActivity() {
 
         performModeAction()
         val registerInfo: RegisterInfo? = intent.retrieveRegisterInfo()
-        val searchInfo: SearchInfo? = registerInfo?.searchInfo ?: intent.retrieveSearchInfo()
+        val searchInfo: SearchInfo? = intent.retrieveRegisterInfo()?.searchInfo ?: intent.retrieveSearchInfo()
 
         // To show the selection mode
         mToolbarSpecial = findViewById(R.id.special_mode_view)

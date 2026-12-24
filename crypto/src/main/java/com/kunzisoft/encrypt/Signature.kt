@@ -28,12 +28,14 @@ import org.bouncycastle.asn1.pkcs.PrivateKeyInfo
 import org.bouncycastle.crypto.params.Ed25519PublicKeyParameters
 import org.bouncycastle.jcajce.interfaces.MLDSAPrivateKey
 import org.bouncycastle.jcajce.interfaces.MLDSAPublicKey
+import org.bouncycastle.jcajce.provider.asymmetric.ec.BCECPrivateKey
 import org.bouncycastle.jcajce.provider.asymmetric.ec.BCECPublicKey
 import org.bouncycastle.jcajce.provider.asymmetric.edec.BCEdDSAPrivateKey
 import org.bouncycastle.jcajce.provider.asymmetric.edec.BCEdDSAPublicKey
 import org.bouncycastle.jcajce.provider.asymmetric.mldsa.BCMLDSAPrivateKey
 import org.bouncycastle.jcajce.provider.asymmetric.rsa.BCRSAPublicKey
 import org.bouncycastle.jce.provider.BouncyCastleProvider
+import org.bouncycastle.jce.spec.ECNamedCurveSpec
 import org.bouncycastle.openssl.PEMParser
 import org.bouncycastle.openssl.jcajce.JcaPEMKeyConverter
 import org.bouncycastle.openssl.jcajce.JcaPKCS8Generator
@@ -58,8 +60,10 @@ object Signature {
 
     // see at https://www.iana.org/assignments/cose/cose.xhtml
     const val ES256_ALGORITHM: Long = -7
+    const val ES384_ALGORITHM: Long = -35
+    const val ES512_ALGORITHM: Long = -36
     const val RS256_ALGORITHM: Long = -257
-    private const val RS256_KEY_SIZE_IN_BITS = 2048
+    private const val RS256_KEY_SIZE_IN_BITS = 3072
 
     const val ED_DSA_ALGORITHM: Long = -8
 
@@ -72,6 +76,24 @@ object Signature {
     // https://www.iana.org/assignments/cose/cose.xhtml#key-common-parameters
     private const val COSE_KEY_TYPE_LABEL = 1
     private const val COSE_ALGORITHM_LABEL = 3
+
+    // NIST curves with signature algorithm and field size
+    enum class EcCurveConfig(
+        val signatureAlgorithm: String,
+        val expectedFieldSize: Int,
+        val curveNames: Set<String>
+    ) {
+        P256("SHA256withECDSA", 256, setOf("secp256r1", "prime256v1", "nistp256", "p256")),
+        P384("SHA384withECDSA", 384, setOf("secp384r1", "nistp384", "p384")),
+        P521("SHA512withECDSA", 521, setOf("secp521r1", "nistp521", "p521"));
+
+        companion object {
+            fun fromName(name: String?): EcCurveConfig? {
+                val lowerName = name?.lowercase(Locale.US) ?: return null
+                return entries.find { it.curveNames.contains(lowerName) }
+            }
+        }
+    }
 
     private const val BEGIN_PRIVATE_KEY = "-----BEGIN PRIVATE KEY-----"
     private const val BEGIN_PRIVATE_KEY_LINE_BREAK = "$BEGIN_PRIVATE_KEY\n"
@@ -98,7 +120,22 @@ object Signature {
     fun sign(privateKeyPem: CharArray, message: ByteArray): ByteArray {
         val privateKey = createPrivateKey(privateKeyPem)
         val algorithmSignature = when (val algorithmKey = privateKey.algorithm) {
-            "EC", "ECDSA", OID_EC -> "SHA256withECDSA"
+            "EC", "ECDSA", OID_EC -> {
+                val ecKey = (privateKey as? BCECPrivateKey)
+                    ?: throw SecurityException("Private key is not a BouncyCastle EC key")
+                val curveSpec = (ecKey.params as? ECNamedCurveSpec)
+                    ?: throw SecurityException("EC key is not defined by a named curve")
+                val curveConfig = EcCurveConfig.fromName(curveSpec.name)
+                    ?: throw SecurityException("Unsupported EC curve: ${curveSpec.name}")
+                // the hash must match the actual curve parameters, not only the declared name
+                val orderBitLength = curveSpec.order.bitLength()
+                if (orderBitLength != curveConfig.expectedFieldSize) {
+                    throw SecurityException(
+                        "EC curve ${curveSpec.name} has a $orderBitLength-bit group order instead of ${curveConfig.expectedFieldSize} bits"
+                    )
+                }
+                curveConfig.signatureAlgorithm
+            }
             "RSA", OID_RSA -> "SHA256withRSA"
             "Ed25519", OID_ED25519 -> "Ed25519"
             "ML-DSA-44", OID_ML_DSA_44 -> "ML-DSA-44"
@@ -237,11 +274,15 @@ object Signature {
 
         for (typeId in keyTypeIdList) {
             when (typeId) {
-                ES256_ALGORITHM -> {
+                ES256_ALGORITHM, ES384_ALGORITHM, ES512_ALGORITHM -> {
                     return generateKeyPairAlgorithm(
                         algorithm = "EC",
                         algorithmTypeId = typeId,
-                        parameterSpec = ECGenParameterSpec("secp256r1")
+                        parameterSpec = ECGenParameterSpec(when (typeId) {
+                            ES256_ALGORITHM -> "secp256r1"
+                            ES384_ALGORITHM -> "secp384r1"
+                            else -> "secp521r1"
+                        })
                     )
                 }
                 RS256_ALGORITHM -> {
@@ -299,7 +340,7 @@ object Signature {
     }
 
     fun convertPublicKey(publicKeyIn: PublicKey, keyTypeId: Long): ByteArray? {
-        if (keyTypeId == ES256_ALGORITHM) {
+        if (keyTypeId == ES256_ALGORITHM || keyTypeId == ES384_ALGORITHM || keyTypeId == ES512_ALGORITHM) {
             if (publicKeyIn is BCECPublicKey) {
                 publicKeyIn.setPointFormat("UNCOMPRESSED")
                 return publicKeyIn.encoded
@@ -318,24 +359,30 @@ object Signature {
     fun convertPublicKeyToMap(publicKeyIn: PublicKey, keyTypeId: Long): Map<Int, Any>? {
 
         when (keyTypeId) {
-            ES256_ALGORITHM -> {
+            ES256_ALGORITHM, ES384_ALGORITHM, ES512_ALGORITHM -> {
                 if (publicKeyIn !is BCECPublicKey) {
                     Log.e(
                         this::class.java.simpleName,
-                        "publicKey object has wrong type for keyTypeId $ES256_ALGORITHM: ${publicKeyIn.javaClass.canonicalName}"
+                        "publicKey object has wrong type for keyTypeId $keyTypeId: ${publicKeyIn.javaClass.canonicalName}"
                     )
                     return null
                 }
                 // constants see at https://w3c.github.io/webauthn/#example-bdbd14cc
                 val publicKeyMap = mutableMapOf<Int, Any>()
 
-                val es256KeyTypeId = 2
-                val es256EllipticCurveP256Id = 1
+                // COSE key type 2 is EC2, elliptic curves see at
+                // https://www.iana.org/assignments/cose/cose.xhtml#elliptic-curve
+                val coseKeyTypeId = 2
+                val coseEllipticCurveId = when (keyTypeId) {
+                    ES256_ALGORITHM -> 1 // P-256
+                    ES384_ALGORITHM -> 2 // P-384
+                    else -> 3 // P-521
+                }
 
-                publicKeyMap[COSE_KEY_TYPE_LABEL] = es256KeyTypeId
-                publicKeyMap[COSE_ALGORITHM_LABEL] = ES256_ALGORITHM
+                publicKeyMap[COSE_KEY_TYPE_LABEL] = coseKeyTypeId
+                publicKeyMap[COSE_ALGORITHM_LABEL] = keyTypeId
 
-                publicKeyMap[-1] = es256EllipticCurveP256Id
+                publicKeyMap[-1] = coseEllipticCurveId
 
                 val ecPoint = publicKeyIn.q
                 publicKeyMap[-2] = ecPoint.xCoord.encoded
@@ -355,7 +402,7 @@ object Signature {
 
                 // constants see at https://w3c.github.io/webauthn/#example-8dfabc00
 
-                val rs256KeySizeInBytes = RS256_KEY_SIZE_IN_BITS / 8
+                val rs256KeySizeInBytes = (publicKeyIn.modulus.bitLength() + 7) / 8
                 val rs256KeyTypeId = 3
                 val rs256ExponentSizeInBytes = 3
 

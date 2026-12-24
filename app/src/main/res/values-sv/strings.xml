@@ -766,4 +766,7 @@
     <string name="invalid_db_hmac">Verifiering av databassignatur misslyckades. Detta kan bero på filskada eller att en extern app har ändrat filen.</string>
     <string name="show_database_action_messages_title">Visa meddelanden om laddning och sparning</string>
     <string name="show_database_action_messages_summary">Visa en toast när databasen laddas, sparas, sammanfogas eller laddas om</string>
+    <string name="error_app_origin_signature_mismatch">Appens signatur matchar inte. Det går inte att välja det här objektet.</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">VARNING: %1$s verkar vara en webbläsare. Att lägga till en webbläsarsignatur direkt i en Passkey-post rekommenderas inte, eftersom det motverkar portabilitet mellan olika webbläsare och enheter.\n\nAktivera istället den här webbläsaren i listan över privilegierade appar i inställningarna.</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">Inställningar för privilegierade appar</string>
 </resources>

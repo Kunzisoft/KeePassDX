@@ -434,6 +434,30 @@ open class EntryInfo : NodeInfo {
         return entryOrigin.isTheSameOriginThan(callerAppOrigin)
     }
 
+    /**
+     * Checks if the searchInfo origin matched the entry origin.
+     * Return true if the domain or appId matches
+     */
+    fun isSearchInfoMatching(searchInfo: SearchInfo): Boolean {
+        return when {
+            searchInfo.isDomainSearch -> {
+                searchInfo.webDomain?.let { domain ->
+                    containsDomainOrApplicationId(domain) || appOrigin?.isTheSameWebOriginThan(
+                        searchInfo.appOrigin
+                    ) == true
+                } ?: false
+            }
+            searchInfo.isAppIdSearch -> {
+                searchInfo.applicationId?.let { appId ->
+                    containsDomainOrApplicationId(appId) && isOriginSignatureMatching(
+                        searchInfo.appOrigin
+                    )
+                } ?: false
+            }
+            else -> isOriginSignatureMatching(searchInfo.appOrigin)
+        }
+    }
+
 
     companion object {
 

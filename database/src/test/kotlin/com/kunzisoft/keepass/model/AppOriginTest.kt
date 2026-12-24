@@ -233,6 +233,15 @@ class AppOriginTest {
     }
 
     @Test
+    fun testHasMatchingFingerprintWithRotatedOrder() {
+        val originRotated1 = AndroidOrigin(packageAndroid1, "$fingerprint1$SIGNATURE_DELIMITER$fingerprint2")
+        val originRotated2 = AndroidOrigin(packageAndroid1, "$fingerprint2$SIGNATURE_DELIMITER$fingerprint1")
+
+        assertTrue(originRotated1.hasMatchingFingerprintWith(originRotated2))
+        assertTrue(originRotated2.hasMatchingFingerprintWith(originRotated1))
+    }
+
+    @Test
     fun testAppOriginEqualsAndHashCode() {
         val app1 = AppOrigin(true)
         val app2 = AppOrigin(false) // verified is different

@@ -114,8 +114,8 @@ data class AppOrigin(
      * @param other The other [AppOrigin] to compare with.
      * @return True if they have at least one common [WebOrigin].
      */
-    fun isTheSameWebOriginThan(other: AppOrigin): Boolean {
-        return this.webOrigins.any { webOrigin ->
+    fun isTheSameWebOriginThan(other: AppOrigin?): Boolean {
+        return other != null && this.webOrigins.any { webOrigin ->
             other.webOrigins.any { it.origin == webOrigin.origin }
         }
     }

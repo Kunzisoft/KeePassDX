@@ -232,7 +232,7 @@
     <string name="menu_appearance_settings_summary">Теми, цветове, икони, шрифтове, атрибути</string>
     <string name="download_initialization">Подготвяне…</string>
     <string name="content_description_entry_background_color">Цвят на фона на запис</string>
-    <string name="html_about_licence">KeePassDX © %1$d Kunzisoft е приложение с &lt;strong&gt;отворен код&lt;/strong&gt; и &lt;strong&gt;без реклами&lt;/strong&gt;. \nРазпространява се под лиценза &lt;strong&gt;GPLv3&lt;/strong&gt; без каквато и да е гаранция.</string>
+    <string name="html_about_licence">KeePassDX © %1$d Kunzisoft е приложение с &lt;strong&gt;отворен код&lt;/strong&gt; и &lt;strong&gt;без реклами&lt;/strong&gt;, &lt;strong&gt;независимо&lt;/strong&gt; и изцяло поддържано от &lt;strong&gt;доброволна&lt;/strong&gt; разработка. \nРазпространява се под лиценза &lt;strong&gt;GPLv3&lt;/strong&gt; без каквато и да е гаранция.</string>
     <string name="menu_device_unlock_settings_summary">Биометрия, отключване на устройството</string>
     <string name="menu_security_settings_summary">Шифроване, функция за извличане на ключ</string>
     <string name="menu_master_key_settings">Настройки на главната парола</string>
@@ -441,7 +441,7 @@
     <string name="invalid_db_same_uuid">%1$s с идентификатор %2$s вече съществува.</string>
     <string name="colorize_password_title">Оцветяване на пароли</string>
     <string name="enable_screenshot_mode_title">Режим екранни снимки</string>
-    <string name="enable_keep_screen_on_title">Екранът винаги включен</string>
+    <string name="enable_keep_screen_on_title">Без изключване на екрана</string>
     <string name="enable_keep_screen_on_summary">Поддържа екрана включен при преглед или промяна на запис</string>
     <string name="enable_auto_save_database_summary">Запазва хранилището при важни действия (в режим „четене и запис“)</string>
     <string name="html_text_ad_free">За разлика от много други приложения за управление на пароли това е &lt;strong&gt;без реклами&lt;/strong&gt;, &lt;strong&gt;свободно от лицензи&lt;/strong&gt; и не събира лични данни на сървърите си без значение каква версия използвате.</string>
@@ -758,4 +758,11 @@
     <string name="save_success">Запазено</string>
     <string name="words">Думи</string>
     <string name="invalid_db_hmac">Подписът на хранилището не може да бъде проверен. Може да е причинено от повреден файл или промяна от друго приложение.</string>
+    <string name="get_keepro">Купете KeePro Support</string>
+    <string name="error_app_origin_signature_mismatch">Подписа на приложението не съвпада. Този елемент не може да бъде избиран.</string>
+    <string name="html_about_get_keepro">С покупката на &lt;strong&gt;KeePro Support&lt;/strong&gt; директно финансирате постоянна активна разработка, бъдещи възможности и отключвате допълнителни визуални стилове.</string>
+    <string name="show_database_action_messages_title">Съобщения за зареждане и запазване</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">Настройки на привилегировани приложения</string>
+    <string name="show_database_action_messages_summary">Показване на плуващо съобщение при зареждане, запазване, обединяване или повторно зареждане на хранилища</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">ВНИМАНИЕ: приложението „%1$s“ изглежда е мрежов четец. Добавяне на подпис на мрежов четец направо към запис на ключ за достъп е непрепоръчително, защото нарушава преносимостта между четци и устройства&#13;\n&#13;\nВместо това, добавете четеца в списъка с привилегировани приложения в настройките.</string>
 </resources>
