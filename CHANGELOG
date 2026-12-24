@@ -4,6 +4,7 @@ KeePassDX(4.6.3)
  * Fix Magikeyboard ApplicationId detection #2847 (@esammier)
  * Fix Calling autofill app identity (@Er0ga)
  * Fix populating Magikeyboard with arbitrary data (@Er0ga)
+ * Fix Searchable option #2871 (@Alfiant)
  * Change dynamic KDF memory limit to 98% #2864 (@MykeHalk)
 
 KeePassDX(4.6.2)
