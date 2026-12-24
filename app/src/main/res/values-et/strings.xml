@@ -743,4 +743,7 @@
     <string name="html_about_get_keepro">Kui ostad &lt;strong&gt;KeePro Supporti&lt;/strong&gt; tugipaketi, siis rahastad otseselt tulevast arendust, uute võimaluste lisandumist ja võid kasutada täiendavaid rakenduse kujundusi.</string>
     <string name="show_database_action_messages_title">Kuva laadimise ja salvestamise sõnumeid</string>
     <string name="show_database_action_messages_summary">Kuva andmebaasi laadimisel, salvestamisel, mestimisel või uuestilaadimisel süsteemi teadet</string>
+    <string name="error_app_origin_signature_mismatch">Rakenduse allkirjad ei klapi. Seda kirjet ei saa valida.</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">Priviligeeritud rakenduste seadistused</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">HOIATUS: %1$s näib olevat veebibrauser. Me ei soovita veebibrauseri allkirja lisamist otse pääsuvõtme kirjesse, kuna see kahjustab ühilduvust erinevate veebibrauserite ja seadmete vahel.\n\nLuba selle asemel see veebibrauser seadistuste alajaotuses „Priviligeeritud rakendused“.</string>
 </resources>

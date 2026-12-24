@@ -45,7 +45,7 @@
     <string name="invalid_db_sig">Tidak bisa mengenali format basis data.</string>
     <string name="invalid_db_same_uuid">%1$s dengan UUID yang sama %2$s sudah ada.</string>
     <string name="invalid_algorithm">Algoritma salah.</string>
-    <string name="invalid_credentials">Tidak bisa membaca kredensial.</string>
+    <string name="invalid_credentials">Tidak dapat mendekripsi data file menggunakan kredensial tersebut.</string>
     <string name="password">Kata Sandi</string>
     <string name="hint_pass">Kata Sandi</string>
     <string name="hint_length">Panjangnya</string>
@@ -89,7 +89,7 @@
     <string name="error_file_not_create">Tidak bisa membuat file.</string>
     <string name="entry_add_attachment">Tambahkan Lampiran</string>
     <string name="digits">Dijit</string>
-    <string name="app_timeout_summary">Waktu idle sebelum mengunci basis data</string>
+    <string name="app_timeout_summary">Waktu tunggu, sebelum basis data dikunci</string>
     <string name="file_manager_install_description">Manajer file yang menerima ACTION_CREATE_DOCUMENT ACTION_OPEN_DOCUMENT izin diperlukan untuk membuat, membuka, dan menyimpan file basis data.</string>
     <string name="otp_type">Jenis OTP</string>
     <string name="entry_setup_otp">Penyiapan Sandi Sekali Pakai (OTP)</string>
@@ -124,7 +124,7 @@
     <string name="entry_cancel">Batalkan</string>
     <string name="entry_accessed">Diakses</string>
     <string name="html_about_contribution">Untuk &lt;strong&gt;menjaga kebebasan kami&lt;/strong&gt;, &lt;strong&gt;memperbaiki bug&lt;/strong&gt;, &lt;strong&gt; menambah fitur&lt;/strong&gt; dan &lt;strong&gt;agar selalu aktif&lt;/strong&gt;, kami mengandalkan &lt;strong&gt; kontribusi&lt;/strong&gt;.</string>
-    <string name="html_about_licence">KeePassDX © %1$d Kunzisoft &lt;strong&gt;open source&lt;/strong&gt; dan &lt;strong&gt;tanpa iklan&lt;/strong&gt;. \nTersedia apa adanya, di bawah lisensi &lt;strong&gt;GPLv3&lt;/strong&gt;, tanpa jaminan apa pun.</string>
+    <string name="html_about_licence">KeePassDX © %1$d Kunzisoft &lt;strong&gt;Sumber Terbuka&lt;/strong&gt; dan &lt;strong&gt;tanpa iklan&lt;/strong&gt;. \nTersedia apa adanya, di bawah lisensi &lt;strong&gt;GPLv3&lt;/strong&gt;, tanpa jaminan apa pun.</string>
     <string name="default_checkbox">Gunakan sebagai basis data standar</string>
     <string name="decrypting_db">Mendekripsi konten basis data…</string>
     <string name="database">Basis Data</string>
@@ -662,7 +662,7 @@
     <string name="style_name_follow_system">Ikuti sistem</string>
     <string name="style_name_light">Terang</string>
     <string name="style_name_dark">Gelap</string>
-    <string name="warning_database_info_changed_options_read_only">Silakan muat ulang database dengan perubahan terbaru.</string>
+    <string name="warning_database_info_changed_options_read_only">Memuat ulang database dengan perubahan terbaru.</string>
     <string name="generate_keyfile">Buat berkas kunci</string>
     <string name="recursive_number_entries_summary">Menghitung jumlah entri dalam suatu grup secara rekursif</string>
     <string name="hide_templates_summary">Templat tidak ditampilkan</string>
@@ -711,7 +711,7 @@
     <string name="autofill_share_magikeyboard_summary">Bagikan entri yang diambil dari autofill ke Magikeyboard</string>
     <string name="education_user_verification_title">Verifikasi untuk tindakan sensitif</string>
     <string name="education_user_verification_summary">Ubah mode verifikasi pengguna untuk sesi ini. \\\n \\\n\\\"Verifikasi Pengguna Diaktifkan\\\" memverifikasi tindakan pada field yang dilindungi dan pengaturan basis data. \\\n\\\"Verifikasi Pengguna Dinonaktifkan\\\" memungkinkan Anda mengubah data apa pun di basis data Anda tanpa verifikasi.</string>
-    <string name="passkey">Passkey</string>
+    <string name="passkey">Passkey/Kode Akses</string>
     <string name="credential_provider_service_name">Penyedia Kredensial KeePassDX</string>
     <string name="credential_provider_database_username">Basis Data KeePassDX</string>
     <string name="credential_provider_locked_database_description">Pilih untuk membuka kunci</string>
@@ -756,4 +756,13 @@
     <string name="error_load_database_KDF_parallelism">Tingkat paralelisme KDF terlalu tinggi.</string>
     <string name="parallelism_set_safe">Tentukan jumlah prosesor</string>
     <string name="save_success">Penyimpanan berhasil diselesaikan</string>
+    <string name="get_keepro">Dapatkan Dukungan KeePro</string>
+    <string name="html_about_get_keepro">Dengan membeli &lt;strong&gt;KeePro Support&lt;/strong&gt;, Kamu langsung mendanai pengembangan aktif, fitur yang akan datang, dan membuka gaya visual pilhan.</string>
+    <string name="error_app_origin_signature_mismatch">Tanda tangan aplikasi tidak cocok. Entri ini tidak dapat dipilih.</string>
+    <string name="invalid_db_hmac">Verifikasi tanda tangan basis data gagal. Hal ini mungkin disebabkan oleh file yang rusak atau modifikasi oleh aplikasi eksternal.</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">PERINGATAN: %1$s tampaknya merupakan sebuah browser. Menambahkan tanda tangan browser secara langsung ke entri Passkey tidak disarankan karena hal ini akan mengganggu portabilitas antar browser dan perangkat.\n\nSebagai gantinya, aktifkan browser ini dalam daftar Aplikasi Hak Khusus/Aplikasi Hak Istimewa di pengaturan.</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">Pengaturan aplikasi dengan hak istimewa</string>
+    <string name="show_database_action_messages_title">Tampilkan pesan saat memuat dan menyimpan</string>
+    <string name="show_database_action_messages_summary">Tampilkan pesan notifikasi saat database dimuat, disimpan, digabungkan, atau dimuat ulang</string>
+    <string name="words">Jumlah kata</string>
 </resources>

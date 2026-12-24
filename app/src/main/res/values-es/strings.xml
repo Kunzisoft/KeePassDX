@@ -50,7 +50,7 @@
     <string name="entry_created">Creado</string>
     <string name="entry_expires">Caduca</string>
     <string name="entry_keyfile">Archivo de clave</string>
-    <string name="entry_modified">Modificada</string>
+    <string name="entry_modified">Modificado</string>
     <string name="entry_password">Contraseña</string>
     <string name="save">Guardar</string>
     <string name="entry_title">Título</string>
@@ -194,7 +194,7 @@
     <string name="monospace_font_fields_enable_title">Tipografía del campo</string>
     <string name="monospace_font_fields_enable_summary">Cambia la tipografía usada en los campos para una mejor visibilidad del carácter</string>
     <string name="allow_copy_password_title">Portapapeles de confianza</string>
-    <string name="allow_copy_password_summary">Permitir copiar la contraseña de apunte y los campos protegidos al portapapeles</string>
+    <string name="allow_copy_password_summary">Permitir copiar la contraseña del apunte y los campos protegidos al portapapeles</string>
     <string name="database_name_title">Nombre de la base de datos</string>
     <string name="database_description_title">Descripción de la base de datos</string>
     <string name="database_version_title">Versión de la base de datos</string>
@@ -215,10 +215,10 @@
     <string name="education_new_node_summary">Los apuntes ayudan a gestionar tus identidades digitales.\n\nLos grupos (~carpetas) organizan las entradas en tu base de datos.</string>
     <string name="education_search_title">Buscar entradas</string>
     <string name="education_search_summary">Introduzca título, usuario o contenido de otros campos para recuperar sus contraseñas.</string>
-    <string name="education_entry_edit_title">Editar entrada</string>
-    <string name="education_entry_edit_summary">Edita tu entrada con campos personalizados. Se pueden añadir referencias entre campos de distintos elementos.</string>
+    <string name="education_entry_edit_title">Editar el apunte</string>
+    <string name="education_entry_edit_summary">Edita tu apunte con campos personalizados. Se pueden añadir referencias entre campos de distintos elementos.</string>
     <string name="education_generate_password_title">Crear una contraseña segura</string>
-    <string name="education_generate_password_summary">Genera una contraseña segura para asociarla a tu entrada. Defínela fácilmente según los criterios del formulario y no la olvides.</string>
+    <string name="education_generate_password_summary">Genera una contraseña segura para asociarla a tu apunte. Defínela fácilmente según los criterios del formulario y no la olvides.</string>
     <string name="education_entry_new_field_title">Añadir campos personalizados</string>
     <string name="education_entry_new_field_summary">Registra un campo adicional, añade un valor y, opcionalmente, protégelo.</string>
     <string name="education_unlock_title">Desbloquee su base de datos</string>
@@ -427,7 +427,7 @@
     <string name="device_credential_unlock_enable_title">Desbloqueo de credenciales del dispositivo</string>
     <string name="device_unlock_tap_delete">Pulsa para eliminar las claves de desbloqueo del dispositivo</string>
     <string name="content">Contenido</string>
-    <string name="clipboard_explanation_summary">Copia los campos del apunte usando el portapapeles de su dispositivo</string>
+    <string name="clipboard_explanation_summary">Copia los campos del apunte usando el portapapeles del dispositivo</string>
     <string name="device_credential">Credenciales del dispositivo</string>
     <string name="credential_before_click_device_unlock_button">Teclee la contraseña y luego pulse sobre este botón.</string>
     <string name="device_unlock_prompt_not_initialized">No se puede inicializar el aviso de desbloqueo del dispositivo.</string>
@@ -486,7 +486,7 @@
     <string name="keyboard_previous_database_credentials_summary">Volver automáticamente al teclado anterior en la pantalla de credenciales de la base de datos</string>
     <string name="keyboard_previous_database_credentials_title">Pantalla de credenciales de la base de datos</string>
     <string name="keyboard_auto_go_action_title">Acción automática de la tecla</string>
-    <string name="keyboard_save_search_info_summary">Intente guardar información compartida cuando realice una selección manual de apunte para utilizar más fácil en el futuro</string>
+    <string name="keyboard_save_search_info_summary">Intenta guardar la información compartida al seleccionar manualmente un apunte para facilitar su uso en el futuro</string>
     <string name="keyboard_save_search_info_title">Guardar información compartida</string>
     <string name="show_uuid_summary">Muestra el UUID vinculado a un apunte o a un grupo</string>
     <string name="show_uuid_title">Mostrar UUID</string>
@@ -580,8 +580,8 @@
     <string name="enable_keep_screen_on_summary">Mantiene la pantalla encendida cuando se visualiza el apunte</string>
     <string name="enable_screenshot_mode_title">Modo captura de pantalla</string>
     <string name="enable_screenshot_mode_summary">Permite que aplicaciones de terceros graben o tomen pantallazos de la aplicación</string>
-    <string name="show_entry_colors_summary">Muestra los colores de primer y segundo plano de una entrada</string>
-    <string name="show_entry_colors_title">Colores de entrada</string>
+    <string name="show_entry_colors_summary">Muestra los colores de primer y segundo plano de un apunte</string>
+    <string name="show_entry_colors_title">Colores de apunte</string>
     <string name="menu_merge_database">Fusionar datos</string>
     <string name="navigation_drawer_close">Menú de navegación cerrado</string>
     <string name="searchable">Consultable</string>
@@ -658,8 +658,8 @@
     <string name="unlock_and_link_biometric">Enlace de desbloqueo del dispositivo</string>
     <string name="menu_appearance_settings_summary">Temas, colores, iconos, fuentes, atributos</string>
     <string name="unlock">Desbloquear</string>
-    <string name="education_validate_entry_title">Validar la entrada</string>
-    <string name="education_validate_entry_summary">No olvides validar tu entrada y guardar tu base de datos.\n\nSi se activa un bloqueo automático y olvidas que estabas haciendo una modificación, corres el riesgo de perder tus datos.</string>
+    <string name="education_validate_entry_title">Validar el apunte</string>
+    <string name="education_validate_entry_summary">No olvides validar tu apunte y guardar tu base de datos.\n\nSi se activa un bloqueo automático y olvidas que estabas haciendo una modificación, corres el riesgo de perder tus datos.</string>
     <string name="style_name_classic">Clásico</string>
     <string name="style_name_divine">Divino</string>
     <string name="style_name_forest">Bosque</string>
@@ -737,7 +737,7 @@
     <string name="education_user_verification_title">Verificación para acciones sensibles</string>
     <string name="education_user_verification_summary">Cambiar el modo de verificación del usuario para la sesión.\n\n“Verificación del usuario activada” verifica las acciones realizadas en los campos protegidos y en la configuración de la base de datos.\n“Verificación del usuario desactivada” permite modificar cualquier dato de la base de datos sin verificación.</string>
     <string name="error_passkey_credential_id">No se encontró ninguna clave de acceso para la entidad solicitante %1$s y los identificadores de credencial %2$s</string>
-    <string name="password_creation_description">Guardar la contraseña en una nueva entrada</string>
+    <string name="password_creation_description">Guardar la contraseña en un nuevo apunte</string>
     <string name="password_selection_description">Seleccionar una contraseña existente</string>
     <string name="error_password_result">No es posible obtener la contraseña</string>
     <string name="content_description_user_verification_information">Información sobre la verificación del usuario</string>
@@ -771,4 +771,7 @@
     <string name="invalid_db_hmac">La verificación de la firma de la base de datos ha fallado. Esto puede deberse a que el archivo está dañado o ha sido modificado por una aplicación externa.</string>
     <string name="show_database_action_messages_title">Mostrar mensajes de carga y guardado</string>
     <string name="show_database_action_messages_summary">Mostrar un mensaje emergente cuando la base de datos se cargue, guarde, fusione o recargue</string>
+    <string name="error_app_origin_signature_mismatch">La firma de la aplicación no coincide. No se puede seleccionar este apunte.</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">ADVERTENCIA: %1$s parece ser un navegador. No se recomienda añadir la firma de un navegador directamente a un apunte de clave de acceso, ya que impide su portabilidad entre navegadores y dispositivos.\n\nEn su lugar, active este navegador en la lista de aplicaciones privilegiadas en la configuración.</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">Configuración de aplicaciones privilegiadas</string>
 </resources>

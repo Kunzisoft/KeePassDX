@@ -775,4 +775,7 @@
     <string name="html_about_get_keepro">Kupując &lt;strong&gt;KeePro Support&lt;/strong&gt;, bezpośrednio wspierasz dalszy aktywny rozwój aplikacji oraz powstawanie nowych funkcji, a także zyskujesz dostęp do opcjonalnych stylów wizualnych.</string>
     <string name="show_database_action_messages_title">Wyświetl komunikaty o ładowaniu i zapisywaniu</string>
     <string name="show_database_action_messages_summary">Wyświetl powiadomienie typu toast w momencie ładowania, zapisania, scalenia lub przeładowania bazy danych</string>
+    <string name="error_app_origin_signature_mismatch">Podpis aplikacji nie zgadza się. Tego wpisu nie można wybrać.</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">OSTRZEŻENIE: %1$s wygląda na przeglądarkę. Dodawanie podpisu przeglądarki bezpośrednio do wpisu klucza dostępu nie jest zalecane, ponieważ uniemożliwia przenośność między przeglądarkami i urządzeniami.\n\nZamiast tego włącz tę przeglądarkę na liście aplikacji uprzywilejowanych w ustawieniach.</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">Ustawienia aplikacji uprzywilejowanych</string>
 </resources>

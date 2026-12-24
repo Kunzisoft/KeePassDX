@@ -784,4 +784,7 @@
     <string name="get_keepro">Купить KeePro Support</string>
     <string name="show_database_action_messages_title">Сообщения о загрузке/сохранении</string>
     <string name="show_database_action_messages_summary">Показывать всплывающее уведомление при загрузке, сохранении, объединении или перезагрузке базы</string>
+    <string name="error_app_origin_signature_mismatch">Подпись приложения не совпадает. Этот элемент выбрать нельзя.</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">ПРЕДУПРЕЖДЕНИЕ: похоже, что %1$s является браузером. Добавление идентификатора браузера непосредственно в запись ключа доступа не рекомендуется, поскольку это нарушает возможность использования ключа в разных браузерах и на разных устройствах.\n\nВместо этого добавьте данный браузер в список привилегированных приложений в настройках.</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">Настройки привилегированных приложений</string>
 </resources>

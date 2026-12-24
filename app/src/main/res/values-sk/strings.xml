@@ -776,4 +776,7 @@
     <string name="html_about_get_keepro">Kúpou &lt;strong&gt;podpory KeePro&lt;/strong&gt; priamo prispievate na pokračovanie aktívneho vývoja, budúce funkcie a odomknete si voliteľné vizuálne štýly.</string>
     <string name="show_database_action_messages_title">Zobraziť správy o načítaní a uložení</string>
     <string name="show_database_action_messages_summary">Zobraziť upozornenie pri načítaní, uložení, zlúčení alebo opätovnom načítaní databázy</string>
+    <string name="error_app_origin_signature_mismatch">Podpis aplikácie sa nezhoduje. Tento záznam nie je možné vybrať.</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">VAROVANIE: Zdá sa, že %1$s je prehliadač. Priame pridanie podpisu prehliadača do záznamu Passkey sa neodporúča, pretože narúša prenosnosť medzi prehliadačmi a zariadeniami.\n\nNamiesto toho povoľte tento prehliadač v zozname privilegovaných aplikácií v nastaveniach.</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">Nastavenia privilegovaných aplikácií</string>
 </resources>

@@ -783,4 +783,6 @@
     <string name="get_keepro">Obtenir KeePro Support</string>
     <string name="show_database_action_messages_title">Affichée les messages de chargement et enregistrement</string>
     <string name="show_database_action_messages_summary">Afficher un message quand la base de données est chargée, enregistrée, fusionnée ou rechargée</string>
+    <string name="passkeys_missing_signature_open_privileged_apps">Paramètres des applications privilégiées</string>
+    <string name="passkeys_missing_signature_browser_ask_explanation">ATTENTION : %1$s semble être un navigateur. Ajouter une signature de navigateur directement dans une entrée de clé d\'accès n\'est pas recommandé, car cela casse la portabilité entre navigateurs et appareils.\n\nActivez plutôt ce navigateur dans la liste des applications privilégiées dans les paramètres.</string>
 </resources>
