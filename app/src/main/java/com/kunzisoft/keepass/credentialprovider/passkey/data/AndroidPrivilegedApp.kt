@@ -33,11 +33,30 @@ import org.json.JSONObject
 @Parcelize
 data class AndroidPrivilegedApp(
     val packageName: String,
-    val fingerprints: Set<String>
+    val fingerprints: Set<String>,
+    val appName: String? = null
 ): Parcelable {
 
     override fun toString(): String {
-        return "$packageName ($fingerprints)"
+        val displayName = appName?.takeIf { it.isNotBlank() && it != packageName }
+        return if (displayName != null) {
+            "$displayName - $packageName ($fingerprints)"
+        } else {
+            "$packageName ($fingerprints)"
+        }
+    }
+
+    // Ignore transient display label so JSON-loaded entries match runtime PackageManager entries.
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is AndroidPrivilegedApp) return false
+        return packageName == other.packageName && fingerprints == other.fingerprints
+    }
+
+    override fun hashCode(): Int {
+        var result = packageName.hashCode()
+        result = 31 * result + fingerprints.hashCode()
+        return result
     }
 
     companion object {

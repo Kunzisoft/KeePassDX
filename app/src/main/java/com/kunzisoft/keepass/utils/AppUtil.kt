@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
@@ -194,6 +195,22 @@ object AppUtil {
     }
 
     /**
+     * Resolves the user-facing application label for [packageName], or null if unavailable.
+     */
+    fun resolveAppName(
+        packageManager: PackageManager,
+        packageName: String,
+        applicationInfo: ApplicationInfo? = null
+    ): String? {
+        return try {
+            val info = applicationInfo ?: packageManager.getApplicationInfo(packageName, 0)
+            packageManager.getApplicationLabel(info).toString().takeIf { it.isNotBlank() }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /**
      * Builds an [AndroidPrivilegedApp] object for a given package name with signature fingerprints.
      * @param packageManager The package manager.
      * @param packageName The package name of the application.
@@ -207,7 +224,11 @@ object AppUtil {
             val packageInfo = packageManager.retrievePackageInfo(packageName)
             val signatureFingerprints = packageInfo.getAllFingerprints()
             signatureFingerprints?.let {
-                 AndroidPrivilegedApp(packageName, signatureFingerprints)
+                AndroidPrivilegedApp(
+                    packageName = packageName,
+                    fingerprints = signatureFingerprints,
+                    appName = resolveAppName(packageManager, packageName, packageInfo.applicationInfo)
+                )
             }
         } catch (e: Exception) {
             Log.e(AppUtil::class.simpleName, "Error processing package: $packageName", e)
