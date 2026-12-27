@@ -159,6 +159,10 @@ object OtpEntryFields {
             val authority = uri.authority
             if (TOTP_AUTHORITY == authority || STEAM_AUTHORITY == authority) {
                 otpElement.type = OtpType.TOTP
+                if (STEAM_AUTHORITY == authority) {
+                    // The steam:// authority implies Steam tokens, even without an encoder=steam parameter.
+                    otpElement.tokenType = OtpTokenType.STEAM
+                }
 
             } else if (HOTP_AUTHORITY == authority) {
                 otpElement.type = OtpType.HOTP
