@@ -206,8 +206,18 @@ class KeeAutofillService : AutofillService() {
                             )
                         }
                     )
+                } else {
+                    // No valid autofill fields: answer the request so Android
+                    // does not time out and close the session (#2880)
+                    callback.onFailure(null)
                 }
+            } else {
+                // Suggestions disabled, or app/domain blocked (#2880)
+                callback.onFailure(null)
             }
+        } ?: run {
+            // No login fields found in the structure (#2880)
+            callback.onFailure(null)
         }
     }
 
