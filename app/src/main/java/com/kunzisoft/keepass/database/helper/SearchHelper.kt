@@ -172,6 +172,10 @@ object SearchHelper {
                 }
             } else
                 onItemNotFound.invoke(database)
+        } else {
+            // Timeout expired and the lock was broadcast: report the database
+            // as closed so callers waiting on a callback are not left hanging
+            onDatabaseClosed.invoke()
         }
     }
 }
