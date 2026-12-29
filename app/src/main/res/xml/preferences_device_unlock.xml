@@ -35,6 +35,11 @@
             android:summary="@string/device_credential_unlock_enable_summary"
             android:defaultValue="@bool/device_credential_unlock_enable_default"/>
         <SwitchPreferenceCompat
+            android:key="@string/tee_fallback_enable_key"
+            android:title="@string/tee_fallback_enable_title"
+            android:summary="@string/tee_fallback_enable_summary"
+            android:defaultValue="@bool/tee_fallback_enable_default"/>
+        <SwitchPreferenceCompat
             android:key="@string/biometric_auto_open_prompt_key"
             android:title="@string/biometric_auto_open_prompt_title"
             android:summary="@string/biometric_auto_open_prompt_summary"

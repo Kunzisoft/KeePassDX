@@ -211,6 +211,7 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
 
             val biometricUnlockEnablePreference: TwoStatePreference? = findPreference(getString(R.string.biometric_unlock_enable_key))
             val deviceCredentialUnlockEnablePreference: TwoStatePreference? = findPreference(getString(R.string.device_credential_unlock_enable_key))
+            val teeFallbackPreference: TwoStatePreference? = findPreference(getString(R.string.tee_fallback_enable_key))
             val autoOpenPromptPreference: TwoStatePreference? = findPreference(getString(R.string.biometric_auto_open_prompt_key))
             val tempDeviceUnlockPreference: TwoStatePreference? = findPreference(getString(R.string.temp_device_unlock_enable_key))
 
@@ -300,6 +301,25 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
                                     tempDeviceUnlockPreference?.isEnabled = true
                                 }
                             }
+                        }
+                        true
+                    }
+                }
+            }
+
+            val strongBoxSupported = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                DeviceUnlockManager.isStrongBoxSupported(activity)
+            } else false
+            teeFallbackPreference?.apply {
+                if (!strongBoxSupported) {
+                    isVisible = false
+                    isEnabled = false
+                } else {
+                    setOnPreferenceClickListener {
+                        val teeFallbackChecked = teeFallbackPreference.isChecked
+                        teeFallbackPreference.isChecked = !teeFallbackChecked
+                        warningMessage(activity, keystoreWarning = false, deleteKeys = true) {
+                            teeFallbackPreference.isChecked = teeFallbackChecked
                         }
                         true
                     }

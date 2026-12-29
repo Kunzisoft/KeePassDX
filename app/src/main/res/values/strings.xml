@@ -495,6 +495,8 @@
     <string name="biometric_unlock_enable_summary">Lets you scan your biometric to open the database</string>
     <string name="device_credential_unlock_enable_title">Device credential unlocking</string>
     <string name="device_credential_unlock_enable_summary">Lets you use your device credential to open the database</string>
+    <string name="tee_fallback_enable_title">TEE fallback</string>
+    <string name="tee_fallback_enable_summary">Store the device-unlock key in the TEE instead of StrongBox. This is less secure: the TEE offers weaker hardware isolation than the StrongBox secure element. Only enable this if device unlocking fails on a StrongBox device.</string>
     <string name="biometric_auto_open_prompt_title">Auto-open prompt</string>
     <string name="biometric_auto_open_prompt_summary">Automatically request device unlock if the database is set up to use it</string>
     <string name="temp_device_unlock_enable_title">Temp device unlocking</string>
