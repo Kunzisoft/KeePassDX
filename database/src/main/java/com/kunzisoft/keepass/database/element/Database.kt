@@ -790,6 +790,9 @@ open class Database {
         limits: Limits
     ) {
         try {
+            // Never replace the file by an empty one if the database was closed in the meantime
+            if (mDatabaseKDB == null && mDatabaseKDBX == null)
+                throw IllegalStateException("The database is closed")
             kdfEngine?.checkLimits(limits)
             // Save in a temp memory to avoid exception
             cacheFile.outputStream().use { outputStream ->
