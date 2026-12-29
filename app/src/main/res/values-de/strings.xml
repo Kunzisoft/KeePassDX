@@ -506,6 +506,8 @@
     <string name="custom_fields">Eigene Felder</string>
     <string name="device_unlock_delete_all_key_warning">Alle zur Geräteentsperrung zugehörigen Verschlüsselungsschlüssel löschen\?</string>
     <string name="device_credential_unlock_enable_title">Entsperrung mit Geräteanmeldedaten</string>
+    <string name="tee_fallback_enable_title">TEE-Fallback</string>
+    <string name="tee_fallback_enable_summary">Den Geräteentsperrschlüssel im TEE statt in StrongBox speichern. Dies ist weniger sicher: Der TEE bietet eine schwächere Hardware-Isolation als das StrongBox-Sicherheitselement. Nur aktivieren, falls die Geräteentsperrung auf einem StrongBox-Gerät fehlschlägt.</string>
     <string name="device_credential">Geräteanmeldedaten</string>
     <string name="credential_before_click_device_unlock_button">Passwort eingeben und dann diese Taste drücken.</string>
     <string name="device_unlock_prompt_not_initialized">Geräteentsperrungsabfrage konnte nicht gestartet werden.</string>

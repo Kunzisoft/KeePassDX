@@ -109,6 +109,8 @@
     <bool name="biometric_unlock_enable_default" translatable="false">false</bool>
     <string name="device_credential_unlock_enable_key" translatable="false">device_credential_unlock_enable_key</string>
     <bool name="device_credential_unlock_enable_default" translatable="false">false</bool>
+    <string name="tee_fallback_enable_key" translatable="false">tee_fallback_enable_key</string>
+    <bool name="tee_fallback_enable_default" translatable="false">false</bool>
     <string name="biometric_auto_open_prompt_key" translatable="false">biometric_auto_open_prompt_key</string>
     <bool name="biometric_auto_open_prompt_default" translatable="false">true</bool>
     <string name="temp_device_unlock_enable_key" translatable="false">temp_advanced_unlock_enable_key</string>

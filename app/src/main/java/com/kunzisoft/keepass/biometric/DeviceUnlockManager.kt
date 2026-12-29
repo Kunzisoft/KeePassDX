@@ -129,10 +129,8 @@ class DeviceUnlockManager(private var appContext: Context) {
                                         setUserAuthenticationValidityDurationSeconds(5)
                                     }
                                     // To store in the security chip
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
-                                        && appContext.packageManager.hasSystemFeature(
-                                            PackageManager.FEATURE_STRONGBOX_KEYSTORE
-                                        )
+                                    if (!PreferencesUtil.isTeeFallbackEnable(appContext)
+                                        && isStrongBoxSupported(appContext)
                                     ) {
                                         setIsStrongBoxBacked(true)
                                     }
@@ -345,10 +343,15 @@ class DeviceUnlockManager(private var appContext: Context) {
 
     @Synchronized fun deleteKeystoreKey() {
         try {
-            keyStore?.load(null)
+            // The keyStore field is only set when device unlocking is enabled, so it
+            // can be null here (e.g. when the TEE fallback setting is toggled while
+            // unlocking is off). Fall back to a fresh AndroidKeyStore instance so the
+            // aliases are always deleted regardless of the unlock state.
+            val store = keyStore ?: KeyStore.getInstance(DEVICE_UNLOCK_KEYSTORE)
+            store.load(null)
             DeviceUnlockCipherAlgorithm.entries.forEach { algorithm ->
-                if (keyStore?.containsAlias(algorithm.keyAlias) == true) {
-                    keyStore?.deleteEntry(algorithm.keyAlias)
+                if (store.containsAlias(algorithm.keyAlias)) {
+                    store.deleteEntry(algorithm.keyAlias)
                 }
             }
         } catch (e: Exception) {
@@ -362,6 +365,13 @@ class DeviceUnlockManager(private var appContext: Context) {
         private val TAG = DeviceUnlockManager::class.java.name
 
         private const val DEVICE_UNLOCK_KEYSTORE = "AndroidKeyStore"
+
+        fun isStrongBoxSupported(context: Context): Boolean {
+            return Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                    && context.packageManager.hasSystemFeature(
+                        PackageManager.FEATURE_STRONGBOX_KEYSTORE
+                    )
+        }
 
         @RequiresApi(api = Build.VERSION_CODES.M)
         fun canAuthenticate(context: Context): Int {

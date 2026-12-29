@@ -557,6 +557,12 @@ object PreferencesUtil {
                 && !isBiometricUnlockEnable(context)
     }
 
+    fun isTeeFallbackEnable(context: Context): Boolean {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        return prefs.getBoolean(context.getString(R.string.tee_fallback_enable_key),
+            context.resources.getBoolean(R.bool.tee_fallback_enable_default))
+    }
+
     fun isTempDeviceUnlockEnable(context: Context): Boolean {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         return prefs.getBoolean(context.getString(R.string.temp_device_unlock_enable_key),
@@ -886,8 +892,15 @@ object PreferencesUtil {
 
     fun getAppProperties(context: Context): Properties {
         val properties = Properties()
+        // The TEE fallback preference is intentionally excluded from app-properties
+        // export (and matching import). Importing app settings must never silently
+        // change the security tier or delete device-unlock keys/credentials; it can
+        // only be changed through the Settings toggle.
+        val teeFallbackEnableKey = context.getString(R.string.tee_fallback_enable_key)
         for ((name, value) in PreferenceManager.getDefaultSharedPreferences(context).all) {
-            properties[name] = value.toString()
+            if (name != teeFallbackEnableKey) {
+                properties[name] = value.toString()
+            }
         }
         for ((name, value) in Education.getEducationSharedPreferences(context).all) {
             properties[name] = value.toString()
