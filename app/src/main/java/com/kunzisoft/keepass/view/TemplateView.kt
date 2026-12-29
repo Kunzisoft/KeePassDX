@@ -30,6 +30,8 @@ class TemplateView @JvmOverloads constructor(
     var onChangeFieldProtectionClickListener: ((FieldProtection) -> Unit)? = null
     var onAskCopySafeClickListener: (() -> Unit)? = null
     var onCopyActionClickListener: ((FieldProtection) -> Unit)? = null
+    // To open the database described by the entry
+    var onDatabaseLinkClickListener: (() -> Unit)? = null
     var onOtpUpdatedListener: ((OtpElement?) -> Unit)? = null
 
     private var firstTimeAskAllowCopyProtectedFields: Boolean = false
@@ -90,6 +92,9 @@ class TemplateView @JvmOverloads constructor(
                         ?: TemplateField.getLocalizedName(context, field.name)
                 setMaxChars(templateAttribute.options.getNumberChars())
                 // TODO Linkify
+                if (TemplateField.LABEL_URL.equals(field.name, true)) {
+                    onDatabaseLinkClickListener = this@TemplateView.onDatabaseLinkClickListener
+                }
                 value = field.protectedValue.charArrayValue
                 // Here the value is often empty
 

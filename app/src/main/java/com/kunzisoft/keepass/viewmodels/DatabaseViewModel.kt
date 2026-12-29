@@ -207,6 +207,18 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
         return mDatabaseTaskProvider.closeDatabase(databaseId)
     }
 
+    /**
+     * Open the databases of the "AutoOpen" group or only the one of an entry
+     */
+    fun autoOpenDatabases(
+        databaseId: UUID,
+        entryId: UUID? = null,
+        selectedUri: Uri? = null,
+        requested: Boolean = false
+    ) {
+        mDatabaseTaskProvider.startDatabaseAutoOpen(databaseId, entryId, selectedUri, requested)
+    }
+
     /*
      * Main database actions
      */

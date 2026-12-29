@@ -35,6 +35,7 @@ import com.kunzisoft.keepass.app.AppLifecycleObserver
 import com.kunzisoft.keepass.credentialprovider.magikeyboard.MagikeyboardService
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.OpenDatabases
+import com.kunzisoft.keepass.database.autoopen.AutoOpenProblems
 import com.kunzisoft.keepass.services.KeyboardEntryNotificationService
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.timeout.TimeoutHelper
@@ -196,6 +197,7 @@ fun Context.closeDatabases() {
         OpenDatabases.remove(database)
         database.close(this)
     }
+    AutoOpenProblems.clear()
 
     // Release not useful URI permission
     applicationContext.releaseAllUnnecessaryPermissionUris()

@@ -24,12 +24,14 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.util.Log
 import android.widget.Toast
 import androidx.documentfile.provider.DocumentFile
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.app.database.FileDatabaseHistoryAction
 import com.kunzisoft.keepass.database.OpenDatabases
+import com.kunzisoft.keepass.database.autoopen.AutoOpenPreferences
 import java.io.File
 
 
@@ -152,6 +154,8 @@ object UriUtil {
                 OpenDatabases.all.forEach { database ->
                     database.fileUri?.let { listToNotRemove.add(it) }
                 }
+                // Files used by the "AutoOpen" entries
+                listToNotRemove.addAll(AutoOpenPreferences(appContext).filesInUse)
                 // Remove URI permission for not database files
                 val resolver = appContext.contentResolver
                 resolver.persistedUriPermissions.forEach { uriPermission ->
@@ -161,6 +165,36 @@ object UriUtil {
                 }
             }
         }
+    }
+
+    /**
+     * true if both URIs are for the same document, whatever their encoding or their permission
+     */
+    fun Uri.isSameDocument(other: Uri?): Boolean {
+        if (this == other)
+            return true
+        if (other == null || authority != other.authority)
+            return false
+        val documentId = getDocumentIdOrNull()
+        return documentId != null && documentId == other.getDocumentIdOrNull()
+    }
+
+    private fun Uri.getDocumentIdOrNull(): String? {
+        return try {
+            if (this.withContentScheme()) DocumentsContract.getDocumentId(this) else null
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /**
+     * URI to use to open this document with a permission given by the user and still valid,
+     * null if there is none
+     */
+    fun ContentResolver.getUriWithPermission(documentUri: Uri): Uri? {
+        return persistedUriPermissions
+            .firstOrNull { it.isReadPermission && it.uri.isSameDocument(documentUri) }
+            ?.uri
     }
 
     fun Intent.getUri(key: String): Uri? {

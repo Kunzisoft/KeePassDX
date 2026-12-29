@@ -20,6 +20,7 @@
 package com.kunzisoft.keepass.database
 
 import android.net.Uri
+import com.kunzisoft.keepass.utils.UriUtil.isSameDocument
 import com.kunzisoft.keepass.utils.decodeUri
 import java.util.UUID
 
@@ -60,7 +61,7 @@ object OpenDatabases {
 
     @Synchronized
     fun findByUri(databaseUri: Uri?): ContextualDatabase? {
-        return databaseUri?.let { databases.values.find { it.fileUri == databaseUri } }
+        return databaseUri?.let { databases.values.find { it.fileUri?.isSameDocument(databaseUri) == true } }
     }
 
     /**

@@ -106,6 +106,8 @@ class EntryFragment: DatabaseFragment() {
             onCopyActionClickListener = mEntryViewModel::requestCopyField
             // OTP timer updated
             onOtpUpdatedListener = mEntryViewModel::onOtpElementUpdated
+            // Link to another database
+            onDatabaseLinkClickListener = mEntryViewModel::requestOpenDatabase
         }
 
         attachmentsContainerView = view.findViewById(R.id.entry_attachments_container)
@@ -206,6 +208,7 @@ class EntryFragment: DatabaseFragment() {
             onAskCopySafeClickListener = null
             onCopyActionClickListener = null
             onOtpUpdatedListener = null
+            onDatabaseLinkClickListener = null
         }
         attachmentsAdapter?.apply {
             onItemClickListener = null

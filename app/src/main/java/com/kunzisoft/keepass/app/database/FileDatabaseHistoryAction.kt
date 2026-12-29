@@ -22,6 +22,7 @@ package com.kunzisoft.keepass.app.database
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import com.kunzisoft.keepass.database.autoopen.AutoOpenPreferences
 import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.model.DatabaseFile
 import com.kunzisoft.keepass.settings.PreferencesUtil
@@ -213,6 +214,7 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
         CoroutineScope(Dispatchers.Main).launch {
             val result = withContext(Dispatchers.IO) {
                 databaseFileToDelete.databaseUri?.let { databaseUri ->
+                    AutoOpenPreferences(applicationContext).removeFileInUse(databaseUri)
                     databaseFileHistoryDao.getByDatabaseUri(databaseUri.toString())
                         ?.let { fileDatabaseHistory ->
                             val returnValue = databaseFileHistoryDao.delete(fileDatabaseHistory)
@@ -263,6 +265,7 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
         CoroutineScope(Dispatchers.Main).launch {
             withContext(Dispatchers.IO) {
                 databaseFileHistoryDao.deleteAll()
+                AutoOpenPreferences(applicationContext).clear()
             }
             result?.invoke()
         }

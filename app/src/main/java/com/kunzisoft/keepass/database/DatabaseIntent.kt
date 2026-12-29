@@ -54,6 +54,10 @@ fun Bundle.addDatabaseId(databaseId: UUID?): Bundle {
     return this
 }
 
+fun Bundle.retrieveDatabaseId(): UUID? {
+    return getString(EXTRA_DATABASE_ID).toDatabaseId()
+}
+
 fun Bundle.containsDatabaseId(): Boolean {
     return containsKey(EXTRA_DATABASE_ID)
 }

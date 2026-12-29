@@ -42,6 +42,7 @@ import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.database.element.Group
 import com.kunzisoft.keepass.database.element.GroupId
 import com.kunzisoft.keepass.database.element.database.CompressionAlgorithm
+import com.kunzisoft.keepass.database.element.node.NodeIdUUID
 import com.kunzisoft.keepass.database.element.node.Nodes
 import com.kunzisoft.keepass.model.CipherEncryptDatabase
 import com.kunzisoft.keepass.model.EntryInfo
@@ -49,6 +50,7 @@ import com.kunzisoft.keepass.model.GroupInfo
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_CHALLENGE_RESPONDED
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_ASSIGN_CREDENTIAL_TASK
+import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_AUTO_OPEN_TASK
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_BENCHMARK_KDF
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_COPY_NODES_TASK
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_CREATE_ENTRY_TASK
@@ -717,6 +719,30 @@ class DatabaseTaskProvider(
             putBoolean(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, save)
             putParcelable(DatabaseTaskNotificationService.DATABASE_URI_KEY, saveToUri)
         }, ACTION_DATABASE_SAVE)
+    }
+
+    /**
+     * Open the databases of the "AutoOpen" group of the open database with this [databaseId],
+     * or only the one of the entry with this [entryId], in any group.
+     * [selectedUri] is the file selected by the user, it replaces the URL of the entry.
+     * The database must be shown when it's open if it's explicitly [requested].
+     */
+    fun startDatabaseAutoOpen(
+        databaseId: UUID,
+        entryId: UUID? = null,
+        selectedUri: Uri? = null,
+        requested: Boolean = false
+    ) {
+        start(Bundle().apply {
+            addDatabaseId(databaseId)
+            entryId?.let {
+                putParcelable(DatabaseTaskNotificationService.ENTRY_ID_KEY, NodeIdUUID(it))
+            }
+            selectedUri?.let {
+                putParcelable(DatabaseTaskNotificationService.DATABASE_URI_KEY, it)
+            }
+            putBoolean(DatabaseTaskNotificationService.AUTO_OPEN_REQUESTED_KEY, requested)
+        }, ACTION_DATABASE_AUTO_OPEN_TASK)
     }
 
     fun startChallengeResponded(response: ByteArray?) {

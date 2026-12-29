@@ -30,6 +30,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.ProgressBar
 import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.widget.Toolbar
 import androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -37,6 +38,7 @@ import androidx.core.graphics.BlendModeColorFilterCompat
 import androidx.core.graphics.BlendModeCompat
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.ViewCompat
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -60,6 +62,7 @@ import com.kunzisoft.keepass.credentialprovider.UserVerificationHelper.Companion
 import com.kunzisoft.keepass.credentialprovider.magikeyboard.MagikeyboardService
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.addDatabaseId
+import com.kunzisoft.keepass.database.retrieveDatabaseId
 import com.kunzisoft.keepass.database.element.Attachment
 import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.database.element.Field
@@ -88,6 +91,7 @@ import com.kunzisoft.keepass.view.showError
 import com.kunzisoft.keepass.viewmodels.AttachmentsViewModel
 import com.kunzisoft.keepass.viewmodels.EntryViewModel
 import com.kunzisoft.keepass.viewmodels.UserVerificationViewModel
+import java.util.UUID
 import kotlinx.coroutines.launch
 import java.util.EnumSet
 
@@ -117,6 +121,7 @@ class EntryActivity : DatabaseLockActivity() {
 
     private var mAttachmentFileBinderManager: AttachmentFileBinderManager = AttachmentFileBinderManager()
     private var mAttachmentSelected: Attachment? = null
+    private var mOpenDatabaseRequested = false
     private var createAttachmentResultLauncher: ActivityResultLauncher<String> = registerCreateFile { uri ->
         mAttachmentSelected?.let { attachment ->
             uri?.let {
@@ -367,6 +372,13 @@ class EntryActivity : DatabaseLockActivity() {
                                             isRevealed = !event.fieldProtection.isRevealed
                                         )
                                     }
+                                }
+                            }
+                            is EntryViewModel.EntryEvent.OpenDatabaseRequested -> {
+                                if (mSpecialMode == SpecialMode.DEFAULT) {
+                                    // The database is opened and shown by the previous activity
+                                    mOpenDatabaseRequested = true
+                                    finish()
                                 }
                             }
                             is EntryViewModel.EntryEvent.Close -> {
@@ -623,6 +635,10 @@ class EntryActivity : DatabaseLockActivity() {
         // Transit data in previous Activity after an update
         Intent().apply {
             putExtra(EntryEditActivity.ADD_OR_UPDATE_ENTRY_KEY, mEntryViewModel.mainEntryId)
+            if (mOpenDatabaseRequested) {
+                putExtra(OPEN_DATABASE_KEY, true)
+                addDatabaseId(mDatabase?.databaseId)
+            }
             setResult(RESULT_OK, this)
         }
         super.finish()
@@ -635,6 +651,31 @@ class EntryActivity : DatabaseLockActivity() {
         const val KEY_ENTRY_HISTORY_POSITION = "KEY_ENTRY_HISTORY_POSITION"
 
         const val ENTRY_FRAGMENT_TAG = "ENTRY_FRAGMENT_TAG"
+
+        private const val OPEN_DATABASE_KEY = "OPEN_DATABASE_KEY"
+
+        /**
+         * [onOpenDatabase] is called with the ids of the database and of the entry
+         * if the database described by this entry must be opened
+         */
+        fun registerForResult(
+            activity: FragmentActivity,
+            onEntryUpdated: (EntryId?) -> Unit,
+            onOpenDatabase: (databaseId: UUID, entryId: EntryId) -> Unit
+        ): ActivityResultLauncher<Intent> {
+            return activity.registerForActivityResult(
+                ActivityResultContracts.StartActivityForResult()
+            ) { result ->
+                val data = if (result.resultCode == RESULT_OK) result.data else null
+                val entryId: EntryId? =
+                    data?.getParcelableExtraCompat(EntryEditActivity.ADD_OR_UPDATE_ENTRY_KEY)
+                onEntryUpdated(entryId)
+                val databaseId = data?.retrieveDatabaseId()
+                if (data?.getBooleanExtra(OPEN_DATABASE_KEY, false) == true
+                    && databaseId != null && entryId != null)
+                    onOpenDatabase(databaseId, entryId)
+            }
+        }
 
         /**
          * Open standard or history Entry activity

@@ -86,6 +86,9 @@ import com.kunzisoft.keepass.credentialprovider.passkey.util.PasswordHelper.buil
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.database.addDatabaseId
+import com.kunzisoft.keepass.database.autoopen.AutoOpenPreferences
+import com.kunzisoft.keepass.database.autoopen.AutoOpenProblem
+import com.kunzisoft.keepass.database.autoopen.AutoOpenProblems
 import com.kunzisoft.keepass.database.element.DateInstant
 import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.database.exception.AppOriginSignatureMismatchException
@@ -101,6 +104,7 @@ import com.kunzisoft.keepass.model.RegisterInfo
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.model.SortedNodeInfo
 import com.kunzisoft.keepass.model.isFromAnotherDatabase
+import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_AUTO_OPEN_TASK
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_COPY_NODES_TASK
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_MOVE_NODES_TASK
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_TOUCH_ENTRY_TASK
@@ -116,7 +120,7 @@ import com.kunzisoft.keepass.utils.AppUtil.isContributingUser
 import com.kunzisoft.keepass.utils.AppUtil.openContributionLink
 import com.kunzisoft.keepass.utils.KeyboardUtil.hideKeyboard
 import com.kunzisoft.keepass.utils.TimeUtil.datePickerToDataDate
-import com.kunzisoft.keepass.utils.getSerializableCompat
+import com.kunzisoft.keepass.utils.getParcelableCompat
 import com.kunzisoft.keepass.view.AddNodeButtonView
 import com.kunzisoft.keepass.view.NavigationDatabaseView
 import com.kunzisoft.keepass.view.ToolbarAction
@@ -178,6 +182,25 @@ class GroupActivity : DatabaseLockActivity() {
 
     private var mDatabaseChoiceDialog: AlertDialog? = null
 
+    // Manage the "AutoOpen" group
+    private var mAutoOpenDialog: AlertDialog? = null
+    // Only defined during the selection of the file
+    private var mAutoOpenProblemToSolve: AutoOpenProblem? = null
+    private var autoOpenFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile { uri ->
+        val problem = mAutoOpenProblemToSolve
+        mAutoOpenProblemToSolve = null
+        if (problem != null && uri != null) {
+            mDatabaseViewModel.autoOpenDatabases(
+                databaseId = problem.databaseId,
+                entryId = problem.entryId,
+                selectedUri = uri,
+                requested = problem.requested
+            )
+        } else {
+            showNextAutoOpenProblem()
+        }
+    }
+
     // Manage "merge from" and "save to"
     private var openDatabaseToMergeFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile { uri ->
         launchDialogToAskMainCredential(uri)
@@ -194,6 +217,18 @@ class GroupActivity : DatabaseLockActivity() {
             loadGroup()
         } ?: Log.e(this.javaClass.name, "Entry cannot be retrieved in Activity Result")
     }
+
+    private val mEntryViewResultLauncher = EntryActivity.registerForResult(
+        activity = this,
+        onEntryUpdated = { loadGroup() },
+        onOpenDatabase = { databaseId, entryId ->
+            mDatabaseViewModel.autoOpenDatabases(
+                databaseId = databaseId,
+                entryId = entryId.id,
+                requested = true
+            )
+        }
+    )
 
     private val actionModeCallback = object : ActionMode.Callback {
         override fun onCreateActionMode(mode: ActionMode?, menu: Menu?): Boolean {
@@ -305,6 +340,8 @@ class GroupActivity : DatabaseLockActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        mAutoOpenProblemToSolve = savedInstanceState?.getParcelableCompat(AUTO_OPEN_PROBLEM_KEY)
 
         // Construct main view
         setContentView(layoutInflater.inflate(R.layout.activity_group, null))
@@ -489,6 +526,11 @@ class GroupActivity : DatabaseLockActivity() {
                     }
                 }
                 launch {
+                    AutoOpenProblems.problems.collect { problems ->
+                        problems.firstOrNull()?.let { showAutoOpenProblem(it) }
+                    }
+                }
+                launch {
                     mGroupViewModel.groupUIState.collect { state ->
                         // Load
                         if (state.loaded)
@@ -542,7 +584,7 @@ class GroupActivity : DatabaseLockActivity() {
                                                 activity = this@GroupActivity,
                                                 database = database,
                                                 entryId = entry.nodeId,
-                                                activityResultLauncher = mEntryActivityResultLauncher
+                                                activityResultLauncher = mEntryViewResultLauncher
                                             )
                                             // Do not reload group here
                                         },
@@ -989,7 +1031,88 @@ class GroupActivity : DatabaseLockActivity() {
             .create().apply { show() }
     }
 
+    /**
+     * Show a database of an entry not opened, the next one is shown after it's removed
+     */
+    private fun showAutoOpenProblem(problem: AutoOpenProblem) {
+        // Do not disturb a request from another app or the selection of a file
+        if (intent.retrieveSpecialMode() != SpecialMode.DEFAULT
+            || mAutoOpenDialog != null
+            || mAutoOpenProblemToSolve != null)
+            return
+        val dialogBuilder = AlertDialog.Builder(this)
+            .setOnCancelListener { AutoOpenProblems.remove(problem) }
+        when (problem.type) {
+            AutoOpenProblem.Type.DATABASE_ACCESS_NEEDED -> {
+                val actions = mutableListOf<Pair<Int, () -> Unit>>(
+                    R.string.auto_open_select_file to { selectAutoOpenFile(problem) }
+                )
+                if (!problem.requested)
+                    actions.add(R.string.auto_open_never_ask to {
+                        AutoOpenPreferences(this).ignore(problem.entryId)
+                        AutoOpenProblems.remove(problem)
+                    })
+                dialogBuilder
+                    .setTitle(getString(R.string.auto_open_access_needed, problem.title))
+                    .setItems(actions.map { getString(it.first) }.toTypedArray()) { _, which ->
+                        actions[which].second.invoke()
+                    }
+                    .setNegativeButton(android.R.string.cancel) { _, _ ->
+                        AutoOpenProblems.remove(problem)
+                    }
+            }
+            else -> dialogBuilder
+                .apply {
+                    // The file may have been moved
+                    if (problem.type == AutoOpenProblem.Type.ERROR)
+                        setNeutralButton(R.string.auto_open_select_file) { _, _ ->
+                            selectAutoOpenFile(problem)
+                        }
+                }
+                .setMessage(when (problem.type) {
+                    AutoOpenProblem.Type.KEY_FILE_ACCESS_NEEDED ->
+                        getString(R.string.auto_open_key_file_access_needed, problem.title)
+                    AutoOpenProblem.Type.HARDWARE_KEY_NEEDED ->
+                        getString(R.string.auto_open_hardware_key, problem.title)
+                    AutoOpenProblem.Type.URL_NOT_SAVED ->
+                        getString(R.string.auto_open_url_not_saved, problem.title)
+                    else ->
+                        getString(R.string.auto_open_error, problem.title, problem.message ?: "")
+                })
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    AutoOpenProblems.remove(problem)
+                }
+        }
+        mAutoOpenDialog = dialogBuilder
+            .setOnDismissListener {
+                mAutoOpenDialog = null
+                showNextAutoOpenProblem()
+            }
+            .create().apply { show() }
+    }
+
+    private fun showNextAutoOpenProblem() {
+        AutoOpenProblems.problems.value.firstOrNull()?.let { showAutoOpenProblem(it) }
+    }
+
+    private fun selectAutoOpenFile(problem: AutoOpenProblem) {
+        mAutoOpenProblemToSolve = problem
+        AutoOpenProblems.remove(problem)
+        openFile(autoOpenFileResultLauncher)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        mAutoOpenProblemToSolve?.let {
+            outState.putParcelable(AUTO_OPEN_PROBLEM_KEY, it)
+        }
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onDestroy() {
+        mAutoOpenDialog?.apply {
+            setOnDismissListener(null)
+            dismiss()
+        }
         // Without validation, to ask again if the activity is recreated
         mDatabaseChoiceDialog?.dismiss()
         super.onDestroy()
@@ -1002,6 +1125,10 @@ class GroupActivity : DatabaseLockActivity() {
     ) {
         super.onDatabaseActionFinished(database, actionTask, result)
         when (actionTask) {
+            ACTION_DATABASE_AUTO_OPEN_TASK -> {
+                // Show the database requested by the user
+                result.data?.retrieveDatabaseId()?.let { switchDatabase(it) }
+            }
             ACTION_DATABASE_UPDATE_ENTRY_TASK -> {
                 if (result.isSuccess) {
                     EntrySelectionHelper.doSpecialAction(
@@ -1436,6 +1563,7 @@ class GroupActivity : DatabaseLockActivity() {
         private const val SEARCH_FRAGMENT_TAGE = "SEARCH_FRAGMENT_TAGE"
         private const val AUTO_SEARCH_KEY = "AUTO_SEARCH_KEY"
         private const val DATABASE_SELECTED_KEY = "DATABASE_SELECTED_KEY"
+        private const val AUTO_OPEN_PROBLEM_KEY = "AUTO_OPEN_PROBLEM_KEY"
 
         fun Intent.retrieveAutoSearch(): Boolean {
             return this.getBooleanExtra(AUTO_SEARCH_KEY, false)

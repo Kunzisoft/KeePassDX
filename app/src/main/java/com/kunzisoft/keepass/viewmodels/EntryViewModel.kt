@@ -247,6 +247,17 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
         }
     }
 
+    /**
+     * Open the database described by the entry, not by one of its previous versions
+     */
+    fun requestOpenDatabase() {
+        if (entryIsHistory)
+            return
+        viewModelScope.launch {
+            _entryEvents.emit(EntryEvent.OpenDatabaseRequested)
+        }
+    }
+
     fun entryHistoryActionsAllowed(): Boolean = entryUIState.value.loaded && entryIsHistory && mDatabase?.isReadOnly == false
 
     fun databaseActionsAllowed(): Boolean = entryUIState.value.loaded
@@ -287,6 +298,8 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
         data class SectionSelected(
             val section: EntrySection,
         ) : EntryEvent()
+
+        object OpenDatabaseRequested : EntryEvent()
 
         object Close : EntryEvent()
     }
