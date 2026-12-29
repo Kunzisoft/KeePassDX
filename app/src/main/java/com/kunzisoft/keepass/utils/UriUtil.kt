@@ -29,6 +29,7 @@ import android.widget.Toast
 import androidx.documentfile.provider.DocumentFile
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.app.database.FileDatabaseHistoryAction
+import com.kunzisoft.keepass.database.OpenDatabases
 import java.io.File
 
 
@@ -146,6 +147,10 @@ object UriUtil {
                     it.keyFileUri?.let { keyFileUri ->
                         listToNotRemove.add(keyFileUri)
                     }
+                }
+                // Databases still open must remain accessible even if not in the history
+                OpenDatabases.all.forEach { database ->
+                    database.fileUri?.let { listToNotRemove.add(it) }
                 }
                 // Remove URI permission for not database files
                 val resolver = appContext.contentResolver

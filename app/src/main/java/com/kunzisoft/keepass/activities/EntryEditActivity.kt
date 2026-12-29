@@ -71,6 +71,7 @@ import com.kunzisoft.keepass.credentialprovider.UserVerificationHelper.Companion
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PasskeyHelper.buildPasskeyResponseAndSetResult
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PasswordHelper.buildPasswordResponseAndSetResult
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.database.addDatabaseId
 import com.kunzisoft.keepass.database.element.Attachment
 import com.kunzisoft.keepass.database.element.DateInstant
 import com.kunzisoft.keepass.database.element.EntryId
@@ -281,6 +282,7 @@ class EntryEditActivity : DatabaseLockActivity() {
                         when (event) {
                             is EntryEditViewModel.EntryEditEvent.RequestPasswordSelection -> {
                                 KeyGeneratorActivity.launch(
+                                    databaseId = mDatabase?.databaseId,
                                     context = this@EntryEditActivity,
                                     resultLauncher = mKeyGeneratorResultLauncher
                                 )
@@ -366,6 +368,7 @@ class EntryEditActivity : DatabaseLockActivity() {
                         when (event) {
                             is NodeEditViewModel.NodeEditEvent.RequestIconSelection -> {
                                 IconPickerActivity.launch(
+                                    databaseId = mDatabase?.databaseId,
                                     context = this@EntryEditActivity,
                                     previousIcon = event.icon,
                                     resultLauncher = mIconSelectionActivityResultLauncher
@@ -421,7 +424,8 @@ class EntryEditActivity : DatabaseLockActivity() {
                                 mAttachmentFileBinderManager.startUploadAttachment(
                                     activity = this@EntryEditActivity,
                                     uploadFileUri = event.attachmentToUploadUri,
-                                    attachment = event.attachment
+                                    attachment = event.attachment,
+                                    databaseId = mDatabase?.databaseId
                                 )
                             }
                             is AttachmentsViewModel.AttachmentEvent.OnDeleteAttachment -> {
@@ -853,6 +857,7 @@ class EntryEditActivity : DatabaseLockActivity() {
             if (database.loaded && !database.isReadOnly) {
                 if (TimeoutHelper.checkTimeAndLockIfTimeout(activity)) {
                     val intent = Intent(activity, EntryEditActivity::class.java)
+                        .addDatabaseId(database.databaseId)
                     when (registrationType) {
                         RegistrationType.UPDATE -> intent.putExtra(KEY_ENTRY, nodeId)
                         RegistrationType.CREATE -> intent.putExtra(KEY_PARENT, nodeId)
@@ -876,6 +881,7 @@ class EntryEditActivity : DatabaseLockActivity() {
             if (database.loaded && !database.isReadOnly) {
                 if (TimeoutHelper.checkTimeAndLockIfTimeout(context)) {
                     val intent = Intent(context, EntryEditActivity::class.java)
+                        .addDatabaseId(database.databaseId)
                     intent.putExtra(KEY_PARENT, groupId)
                     EntrySelectionHelper.startActivityForSelectionModeResult(
                         context = context,
@@ -903,6 +909,7 @@ class EntryEditActivity : DatabaseLockActivity() {
             if (database.loaded && !database.isReadOnly) {
                 if (TimeoutHelper.checkTimeAndLockIfTimeout(context)) {
                     val intent = Intent(context, EntryEditActivity::class.java)
+                        .addDatabaseId(database.databaseId)
                     when (registrationType) {
                         RegistrationType.UPDATE -> intent.putExtra(KEY_ENTRY, nodeId)
                         RegistrationType.CREATE -> intent.putExtra(KEY_PARENT, nodeId)

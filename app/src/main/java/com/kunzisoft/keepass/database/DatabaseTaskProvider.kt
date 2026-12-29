@@ -87,6 +87,7 @@ import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.
 import com.kunzisoft.keepass.utils.DATABASE_START_TASK_ACTION
 import com.kunzisoft.keepass.utils.DATABASE_STOP_TASK_ACTION
 import com.kunzisoft.keepass.utils.putParcelableList
+import java.util.UUID
 
 /**
  * Utility class to connect an activity or a service to the DatabaseTaskNotificationService,
@@ -96,6 +97,18 @@ class DatabaseTaskProvider(
     private var context: Context
 ) {
 
+    /**
+     * To only work with this database, use the current one if null
+     */
+    var databaseId: UUID? = null
+
+    // Last database provided, new tasks are performed on this one
+    private var mDatabase: ContextualDatabase? = null
+
+    /**
+     * Called when the database linked to this provider is retrieved,
+     * and each time the list of open databases changes
+     */
     var onDatabaseRetrieved: ((database: ContextualDatabase?) -> Unit)? = null
 
     var onStartActionRequested: ((bundle: Bundle?, actionTask: String) -> Unit)? = null
@@ -115,19 +128,42 @@ class DatabaseTaskProvider(
     }
 
     fun onDatabaseChangeValidated() {
-        mBinder?.getService()?.saveDatabaseInfo()
+        mBinder?.getService()?.saveDatabaseInfo(mDatabase)
     }
 
     private var databaseListener = object : DatabaseTaskNotificationService.DatabaseListener {
         override fun onDatabaseRetrieved(database: ContextualDatabase?) {
-            onDatabaseRetrieved?.invoke(database)
+            mDatabase = databaseId?.let { OpenDatabases[it] }
+                ?: if (databaseId == null) database else null
+            onDatabaseRetrieved?.invoke(mDatabase)
         }
+    }
+
+    /**
+     * Change the database used by default in the app
+     */
+    fun selectDatabase(databaseId: UUID) {
+        mBinder?.getService()?.selectDatabase(databaseId)
+    }
+
+    /**
+     * Retrieve again the database linked to this provider
+     */
+    fun checkDatabase() {
+        mBinder?.getService()?.checkDatabase()
+    }
+
+    /**
+     * Close a single database, return false if it's not possible for the moment
+     */
+    fun closeDatabase(databaseId: UUID): Boolean {
+        return mBinder?.getService()?.closeSingleDatabase(databaseId) == true
     }
 
     fun checkChanges() {
         mBinder?.getService()?.apply {
             // Don't check Database to keep the first instance, only metadata are important
-            checkDatabaseInfo()
+            checkDatabaseInfo(mDatabase)
             checkAction()
         }
     }
@@ -149,8 +185,8 @@ class DatabaseTaskProvider(
                     mBinder =
                         (serviceBinder as DatabaseTaskNotificationService.ActionTaskBinder?)?.apply {
                             addServiceListeners(this)
-                            getService().checkDatabase()
-                            getService().checkDatabaseInfo()
+                            databaseListener.onDatabaseRetrieved(OpenDatabases.current)
+                            getService().checkDatabaseInfo(mDatabase)
                             getService().checkAction()
                         }
                 }
@@ -255,7 +291,9 @@ class DatabaseTaskProvider(
         }
     }
 
-    private fun start(bundle: Bundle? = null, actionTask: String) {
+    private fun start(bundle: Bundle = Bundle(), actionTask: String) {
+        if (!bundle.containsDatabaseId())
+            bundle.addDatabaseId(databaseId ?: mDatabase?.databaseId)
         onStartActionRequested?.invoke(bundle, actionTask) ?: run {
             context.startDatabaseService(bundle, actionTask)
         }
@@ -379,6 +417,8 @@ class DatabaseTaskProvider(
         save: Boolean
     ) {
         start(Bundle().apply {
+            // The entry can come from another open database, always save it in its own
+            addDatabaseId(updateEntry.databaseId)
             putParcelable(DatabaseTaskNotificationService.ENTRY_KEY, updateEntry)
             putBoolean(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, save)
         }, ACTION_DATABASE_UPDATE_ENTRY_TASK)

@@ -30,8 +30,8 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.kunzisoft.keepass.R
+import com.kunzisoft.keepass.model.EntryReference
 import com.kunzisoft.keepass.view.safetyImageDrawable
-import java.util.UUID
 
 class KeyboardEntriesAdapter(context: Context) : RecyclerView.Adapter<KeyboardEntriesAdapter.EntryViewHolder>() {
 
@@ -112,7 +112,7 @@ class KeyboardEntriesAdapter(context: Context) : RecyclerView.Adapter<KeyboardEn
     }
     
     data class KeyboardEntry(
-        val id: UUID,
+        val reference: EntryReference,
         val icon: Icon?,
         val title: String,
         val subtitle: String,

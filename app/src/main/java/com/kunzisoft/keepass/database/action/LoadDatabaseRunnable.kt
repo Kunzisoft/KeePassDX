@@ -29,7 +29,6 @@ import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.tasks.ActionRunnable
 import com.kunzisoft.keepass.tasks.ProgressTaskUpdater
 import com.kunzisoft.keepass.utils.AppUtil.getLimits
-import com.kunzisoft.keepass.utils.getBinaryDir
 import com.kunzisoft.keepass.utils.getUriInputStream
 
 class LoadDatabaseRunnable(
@@ -45,7 +44,7 @@ class LoadDatabaseRunnable(
 ) : ActionRunnable() {
 
     private var masterCredential: MasterCredential? = null
-    private val binaryDir = context.getBinaryDir()
+    private val binaryDir = mDatabase.getBinaryDir(context)
     var afterLoadDatabase : ((Result) -> Unit)? = null
 
     override fun onActionRun() {
@@ -77,7 +76,7 @@ class LoadDatabaseRunnable(
         }
 
         if (!result.isSuccess) {
-            mDatabase.clearAndClose(binaryDir)
+            mDatabase.close(context)
         }
     }
 

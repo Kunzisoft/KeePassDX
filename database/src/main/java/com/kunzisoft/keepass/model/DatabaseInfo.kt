@@ -85,6 +85,7 @@ open class DatabaseInfo: Database() {
      */
     fun getEntryInfoFrom(entry: Entry, raw: Boolean = false): EntryInfo {
         val entryInfo = EntryInfo()
+        entryInfo.databaseId = databaseId
         // Fetch template and remove unwanted template fields
         getTemplate(entry)?.let {
             entryInfo.template = it

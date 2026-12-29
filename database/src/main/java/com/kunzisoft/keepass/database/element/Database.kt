@@ -75,6 +75,11 @@ open class Database {
     private var mDatabaseKDB: DatabaseKDB? = null
     private var mDatabaseKDBX: DatabaseKDBX? = null
 
+    /**
+     * Identify this instance as long as the app is running, never saved in the file
+     */
+    val databaseId: UUID = UUID.randomUUID()
+
     var isReadOnly = false
 
     var allowUserVerification = false

@@ -59,6 +59,7 @@ import com.kunzisoft.keepass.credentialprovider.UserVerificationData
 import com.kunzisoft.keepass.credentialprovider.UserVerificationHelper.Companion.checkUserVerification
 import com.kunzisoft.keepass.credentialprovider.magikeyboard.MagikeyboardService
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.database.addDatabaseId
 import com.kunzisoft.keepass.database.element.Attachment
 import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.database.element.Field
@@ -122,7 +123,8 @@ class EntryActivity : DatabaseLockActivity() {
                 mAttachmentFileBinderManager.startDownloadAttachment(
                     activity = this@EntryActivity,
                     downloadFileUri = uri,
-                    attachment
+                    attachment,
+                    databaseId = mDatabase?.databaseId
                 )
             }
             mAttachmentSelected = null
@@ -647,6 +649,7 @@ class EntryActivity : DatabaseLockActivity() {
             if (database.loaded) {
                 if (TimeoutHelper.checkTimeAndLockIfTimeout(activity)) {
                     val intent = Intent(activity, EntryActivity::class.java)
+                        .addDatabaseId(database.databaseId)
                     intent.putExtra(KEY_ENTRY, entryId)
                     historyPosition?.let {
                         intent.putExtra(KEY_ENTRY_HISTORY_POSITION, historyPosition)

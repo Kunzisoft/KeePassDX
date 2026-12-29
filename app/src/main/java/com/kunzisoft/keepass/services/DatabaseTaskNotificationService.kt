@@ -37,6 +37,7 @@ import com.kunzisoft.keepass.app.database.FileDatabaseHistoryAction
 import com.kunzisoft.keepass.credentialprovider.activity.HardwareKeyActivity
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.MainCredential
+import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.database.ProgressMessage
 import com.kunzisoft.keepass.database.action.BenchmarkKdfRunnable
 import com.kunzisoft.keepass.database.action.CreateDatabaseRunnable
@@ -60,11 +61,13 @@ import com.kunzisoft.keepass.database.action.node.TouchEntryRunnable
 import com.kunzisoft.keepass.database.action.node.TouchGroupRunnable
 import com.kunzisoft.keepass.database.action.node.UpdateEntryRunnable
 import com.kunzisoft.keepass.database.action.node.UpdateGroupRunnable
+import com.kunzisoft.keepass.database.containsDatabaseId
 import com.kunzisoft.keepass.database.crypto.kdf.KdfEngine
 import com.kunzisoft.keepass.database.crypto.kdf.KdfEngine.Companion.DEFAULT_BENCHMARK_TIME
 import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.database.element.GroupId
 import com.kunzisoft.keepass.database.element.database.CompressionAlgorithm
+import com.kunzisoft.keepass.database.retrieveDatabaseId
 import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.model.CipherEncryptDatabase
 import com.kunzisoft.keepass.model.EntryInfo
@@ -78,6 +81,8 @@ import com.kunzisoft.keepass.utils.DATABASE_START_TASK_ACTION
 import com.kunzisoft.keepass.utils.DATABASE_STOP_TASK_ACTION
 import com.kunzisoft.keepass.utils.LOCK_ACTION
 import com.kunzisoft.keepass.utils.closeDatabase
+import com.kunzisoft.keepass.utils.closeDatabases
+import com.kunzisoft.keepass.utils.getBinaryDir
 import com.kunzisoft.keepass.utils.getParcelableCompat
 import com.kunzisoft.keepass.utils.getParcelableExtraCompat
 import com.kunzisoft.keepass.utils.getParcelableList
@@ -96,12 +101,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.io.Serializable
+import java.util.UUID
 
 open class DatabaseTaskNotificationService : LockNotificationService(), ProgressTaskUpdater {
 
     override val notificationId: Int = 575
 
-    private var mDatabase: ContextualDatabase? = null
+    // Database used by the last task, not necessarily open yet or the current one
+    private var mTaskDatabase: ContextualDatabase? = null
 
     private val mainScope = CoroutineScope(Dispatchers.Main)
 
@@ -190,15 +197,49 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         )
     }
 
+    /**
+     * Notify each subscriber that the open databases, or the current one, have changed
+     */
     fun checkDatabase() {
-        mDatabaseListeners.forEach { databaseListener ->
-            databaseListener.onDatabaseRetrieved(mDatabase)
+        val currentDatabase = OpenDatabases.current
+        mDatabaseListeners.toList().forEach { databaseListener ->
+            databaseListener.onDatabaseRetrieved(currentDatabase)
         }
     }
 
-    fun checkDatabaseInfo() {
+    /**
+     * Change the database used by default
+     */
+    fun selectDatabase(databaseId: UUID) {
+        if (OpenDatabases.current?.databaseId != databaseId
+            && OpenDatabases.setCurrent(databaseId)) {
+            checkDatabase()
+        }
+    }
+
+    /**
+     * Close a single database, return false if a task is running
+     */
+    fun closeSingleDatabase(databaseId: UUID): Boolean {
+        if (mActionRunning > 0 || TimeoutHelper.temporarilyDisableLock)
+            return false
+        OpenDatabases[databaseId]?.let { database ->
+            closeDatabase(database)
+            if (mTaskDatabase == database)
+                mTaskDatabase = null
+            if (OpenDatabases.isEmpty) {
+                stopService()
+            } else {
+                buildNotification(null)
+                checkDatabase()
+            }
+        }
+        return true
+    }
+
+    fun checkDatabaseInfo(database: ContextualDatabase?) {
         try {
-            mDatabase?.let { database ->
+            database?.let { database ->
                 database.fileUri?.let {
                     val previousDatabaseInfo = database.snapFileDatabaseInfo
                     database.saveDatabaseInfo(applicationContext)
@@ -243,8 +284,8 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         }
     }
 
-    fun saveDatabaseInfo() {
-        mDatabase?.saveDatabaseInfo(applicationContext)
+    fun saveDatabaseInfo(database: ContextualDatabase?) {
+        database?.saveDatabaseInfo(applicationContext)
     }
 
     /**
@@ -252,7 +293,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
      * or [ActionTaskListener.onActionStopped] if the action is no longer running
      */
     fun checkAction() {
-        mDatabase?.let { database ->
+        mTaskDatabase?.let { database ->
             // Check if action / sub-action is running
             if (mActionRunning > 0) {
                 mActionTaskListeners.forEach { actionTaskListener ->
@@ -319,15 +360,32 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
 
-        val database = ContextualDatabase.getInstance()
-        if (mDatabase != database) {
-            mDatabase = database
-            mDatabaseListeners.forEach { listener ->
-                listener.onDatabaseRetrieved(mDatabase)
-            }
+        // Never load a second time a database already open, only select it
+        if (intent?.action == ACTION_DATABASE_LOAD_TASK) {
+            OpenDatabases.findByUri(intent.getParcelableExtraCompat(DATABASE_URI_KEY))
+                ?.let { alreadyOpen ->
+                    removeIntentData(intent)
+                    intent.action = null
+                    OpenDatabases.setCurrent(alreadyOpen.databaseId)
+                    checkDatabase()
+                }
         }
 
         val intentAction = intent?.action
+
+        val database = retrieveTargetDatabase(intent)
+        if (database == null) {
+            // Never perform the task on another database than the one requested
+            if (intentAction != null)
+                Log.w(TAG, "Database not open, $intentAction cannot be performed")
+            removeIntentData(intent)
+            buildNotification(null)
+            if (OpenDatabases.isEmpty && mActionRunning == 0)
+                stopService()
+            return START_NOT_STICKY
+        }
+        if (intentAction != null)
+            mTaskDatabase = database
 
         // Get save state
         val isSavingAction = if (intent != null && !database.isReadOnly) {
@@ -393,11 +451,12 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
 
         // Build and launch the action
         if (actionRunnable != null) {
+            // Now and not in the coroutine, to prevent the database from being closed in between
+            mActionRunning++
             mainScope.launch {
                 executeAction(
                     this@DatabaseTaskNotificationService,
                     {
-                        mActionRunning++
                         if (isMainAction) {
                             TimeoutHelper.temporarilyDisableTimeout()
 
@@ -420,6 +479,10 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                     },
                     { result ->
                         if (isMainAction) {
+                            when (intentAction) {
+                                ACTION_DATABASE_CREATE_TASK,
+                                ACTION_DATABASE_LOAD_TASK -> updateOpenDatabases(database)
+                            }
                             val save = !database.isReadOnly
                                     && (intentAction == ACTION_DATABASE_SAVE
                                     || intent?.getBooleanExtra(SAVE_DATABASE_KEY, false) == true)
@@ -440,7 +503,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                             } finally {
                                 // Save the database info after performing action
                                 if (save)
-                                    saveDatabaseInfo()
+                                    saveDatabaseInfo(database)
                                 else {
                                     when (intentAction) {
                                         ACTION_DATABASE_CREATE_TASK,
@@ -448,18 +511,22 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                                         ACTION_DATABASE_MERGE_TASK,
                                         ACTION_DATABASE_RELOAD_TASK,
                                         ACTION_DATABASE_ASSIGN_CREDENTIAL_TASK -> {
-                                            saveDatabaseInfo()
+                                            saveDatabaseInfo(database)
                                         }
                                     }
                                 }
                                 removeIntentData(intent)
                                 updateSavingActionRunning(isSavingAction, increment = false)
-                                TimeoutHelper.releaseTemporarilyDisableTimeout()
+                                // Another database can still be in use by its own action
+                                val lockRequested = mActionRunning <= 1
+                                        && TimeoutHelper.releaseTemporarilyDisableTimeoutAndLockIfRequested(
+                                            this@DatabaseTaskNotificationService
+                                        )
                                 // Stop service after save if user remove task
-                                if (save && mTaskRemovedRequested) {
+                                if (lockRequested || (save && mTaskRemovedRequested)) {
                                     stopService()
                                 } else if (TimeoutHelper.checkTimeAndLockIfTimeout(this@DatabaseTaskNotificationService)) {
-                                    if (!database.loaded) {
+                                    if (OpenDatabases.isEmpty) {
                                         stopService()
                                     } else {
                                         // Restart the service to open lock notification
@@ -509,6 +576,44 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 START_REDELIVER_INTENT
             }
         }
+    }
+
+    /**
+     * Database on which the action must be performed, null if this database is not open
+     */
+    private fun retrieveTargetDatabase(intent: Intent?): ContextualDatabase? {
+        return when (intent?.action) {
+            ACTION_DATABASE_CREATE_TASK,
+            ACTION_DATABASE_LOAD_TASK -> {
+                if (OpenDatabases.isEmpty && mActionRunning == 0) {
+                    // Remove the temporary files remaining after an unexpected stop
+                    getBinaryDir().listFiles()?.forEach { it.deleteRecursively() }
+                }
+                ContextualDatabase()
+            }
+            ACTION_CHALLENGE_RESPONDED -> mTaskDatabase
+            else -> {
+                if (intent?.containsDatabaseId() == true)
+                    OpenDatabases[intent.retrieveDatabaseId()]
+                else
+                    OpenDatabases.current
+            }
+        }
+    }
+
+    /**
+     * Add the [database] to the open ones if it was correctly loaded
+     */
+    private fun updateOpenDatabases(database: ContextualDatabase) {
+        if (database.loaded) {
+            // A new database can be created in the file of an open one
+            OpenDatabases.findByUri(database.fileUri)?.let { replacedDatabase ->
+                if (replacedDatabase != database)
+                    closeDatabase(replacedDatabase)
+            }
+            OpenDatabases.add(database)
+        }
+        checkDatabase()
     }
 
     private fun buildNotification(intent: Intent?) {
@@ -568,7 +673,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         }
 
         if (intentAction == null) {
-            mDatabase?.let { database ->
+            OpenDatabases.current?.let { database ->
                 // Database is normally open
                 if (database.loaded) {
                     // Build Intents for notification action
@@ -588,7 +693,14 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                     )
                     // Add actions in notifications
                     notificationBuilder.apply {
-                        setContentText(database.name + " (" + database.version + ")")
+                        val databases = OpenDatabases.startingWith(database)
+                        setContentText(
+                            if (databases.size > 1)
+                                databases.mapNotNull { OpenDatabases.getLabel(it) }
+                                    .joinToString()
+                            else
+                                database.name + " (" + database.version + ")"
+                        )
                         setContentIntent(pendingDatabaseIntent)
                         // Unfortunately swipe is disabled in lollipop+
                         setDeleteIntent(pendingDeleteIntent)
@@ -669,7 +781,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
     }
 
     private fun notifyProgressMessage() {
-        mDatabase?.let { database ->
+        mTaskDatabase?.let { database ->
             mActionTaskListeners.forEach { actionTaskListener ->
                 actionTaskListener.onActionUpdated(
                     database, mProgressMessage
@@ -699,13 +811,11 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
 
     override fun stopService() {
         if (!TimeoutHelper.temporarilyDisableLock) {
-            closeDatabase(mDatabase)
-            // Remove the database during the lock
+            // Remove all the databases during the lock
             // And notify each subscriber
-            mDatabase = null
-            mDatabaseListeners.forEach { listener ->
-                listener.onDatabaseRetrieved(null)
-            }
+            closeDatabases()
+            mTaskDatabase = null
+            checkDatabase()
             // Remove the lock timer (no more needed if it exists)
             TimeoutHelper.cancelLockTimer(this)
             // Service is stopped after receive the broadcast

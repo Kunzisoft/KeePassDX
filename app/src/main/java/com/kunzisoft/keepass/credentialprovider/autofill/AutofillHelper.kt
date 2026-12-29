@@ -48,6 +48,7 @@ import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.buildIcon
 import com.kunzisoft.keepass.credentialprovider.activity.AutofillLauncherActivity
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.database.element.icon.IconImage
 import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.SearchInfo
@@ -194,7 +195,8 @@ object AutofillHelper {
     ): Dataset {
         val remoteViews: RemoteViews = newRemoteViews(
             context,
-            database,
+            // Custom icons are only available in the database of the entry
+            OpenDatabases[entryInfo.databaseId] ?: database,
             remoteViewsText = makeEntryTitle(entryInfo),
             remoteViewsIcon = entryInfo.icon,
             safeOrigin = entryInfo.isSafetySigned(webSafe)

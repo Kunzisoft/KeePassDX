@@ -129,6 +129,9 @@ class MainCredentialActivity : DatabaseModeActivity() {
 
     override fun manageDatabaseInfo(): Boolean  = false
 
+    // To be able to open a new database
+    override fun isLinkedToDatabase(): Boolean = false
+
     override fun errorCoordinatorView(): View = coordinatorLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -265,12 +268,6 @@ class MainCredentialActivity : DatabaseModeActivity() {
                                     create().show()
                                 }
                             }
-                            is MainCredentialViewModel.DatabaseFileEvent.ShowWarningDatabaseAlreadyOpened -> {
-                                Toast.makeText(this@MainCredentialActivity,
-                                    R.string.warning_database_already_opened,
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            }
                         }
                     }
                 }
@@ -359,9 +356,8 @@ class MainCredentialActivity : DatabaseModeActivity() {
         super.onDatabaseActionFinished(database, actionTask, result)
         when (actionTask) {
             ACTION_DATABASE_LOAD_TASK -> {
-                if (result.isSuccess) {
-                    mMainCredentialViewModel.onDatabaseRetrieved(database)
-                } else {
+                // If successful, the group is opened when the database is retrieved
+                if (!result.isSuccess) {
                     mainCredentialView.requestPasswordFocus()
                     // Manage special exceptions
                     when (result.exception) {

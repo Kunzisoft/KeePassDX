@@ -24,9 +24,11 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.DatabaseTaskProvider
 import com.kunzisoft.keepass.database.MainCredential
+import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.database.ProgressMessage
 import com.kunzisoft.keepass.database.crypto.EncryptionAlgorithm
 import com.kunzisoft.keepass.database.crypto.kdf.KdfEngine
@@ -40,6 +42,7 @@ import com.kunzisoft.keepass.model.CipherEncryptDatabase
 import com.kunzisoft.keepass.model.DatabaseMetadata
 import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.GroupInfo
+import com.kunzisoft.keepass.model.OpenDatabase
 import com.kunzisoft.keepass.model.SnapFileDatabaseInfo
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService
 import com.kunzisoft.keepass.tasks.ActionRunnable
@@ -48,6 +51,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 class DatabaseViewModel(application: Application): AndroidViewModel(application) {
 
@@ -65,8 +69,29 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
 
     private var mDatabaseTaskProvider: DatabaseTaskProvider = DatabaseTaskProvider(application)
 
+    private val mOpenDatabases = MutableStateFlow<List<OpenDatabase>>(listOf())
+    val openDatabases: StateFlow<List<OpenDatabase>> = mOpenDatabases.asStateFlow()
+
+    /**
+     * Link this ViewModel to a specific open database, use the current one if null.
+     * If this database is closed, the [databaseState] becomes null and never contains another one.
+     */
+    var databaseId: UUID?
+        get() = mDatabaseTaskProvider.databaseId
+        set(value) {
+            mDatabaseTaskProvider.databaseId = value
+        }
+
+    /**
+     * true if the linked database was closed when others may still be open
+     */
+    val isLinkedDatabaseClosed: Boolean
+        get() = databaseId != null && OpenDatabases[databaseId] == null
+
     init {
         mDatabaseTaskProvider.onDatabaseRetrieved = { databaseRetrieved ->
+            // Before the notification of the database, to use an up to date list
+            refreshOpenDatabases()
             val databaseWasReloaded = databaseRetrieved?.wasReloaded == true
             if (databaseWasReloaded) {
                 mActionState.value = ActionState.OnDatabaseReloaded
@@ -123,6 +148,7 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
                 when (actionTask) {
                     DatabaseTaskNotificationService.ACTION_DATABASE_UPDATE_NAME_TASK -> {
                         mDatabaseMetadata.value = mDatabaseMetadata.value?.copy(name = database.name)
+                        refreshOpenDatabases()
                     }
                     DatabaseTaskNotificationService.ACTION_DATABASE_UPDATE_COLOR_TASK -> {
                         mDatabaseMetadata.value = mDatabaseMetadata.value?.copy(color = database.customColor)
@@ -149,6 +175,36 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
                 }
             }
         }
+    }
+
+    private fun refreshOpenDatabases() {
+        mOpenDatabases.value = OpenDatabases.all.map {
+            OpenDatabase(
+                databaseId = it.databaseId,
+                label = OpenDatabases.getLabel(it)
+                    ?: getApplication<Application>().getString(R.string.database),
+                color = it.customColor,
+                isReadOnly = it.isReadOnly
+            )
+        }
+    }
+
+    /**
+     * Change the database used by this ViewModel and by default in the app
+     */
+    fun selectDatabase(databaseId: UUID) {
+        if (OpenDatabases[databaseId] == null)
+            return
+        mDatabaseTaskProvider.databaseId = databaseId
+        mDatabaseTaskProvider.selectDatabase(databaseId)
+        mDatabaseTaskProvider.checkDatabase()
+    }
+
+    /**
+     * Close a single database, return false if it's not possible for the moment
+     */
+    fun closeDatabase(databaseId: UUID): Boolean {
+        return mDatabaseTaskProvider.closeDatabase(databaseId)
     }
 
     /*

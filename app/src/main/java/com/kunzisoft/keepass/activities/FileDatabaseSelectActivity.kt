@@ -58,12 +58,12 @@ import com.kunzisoft.keepass.credentialprovider.SpecialMode
 import com.kunzisoft.keepass.credentialprovider.TypeMode
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.MainCredential
+import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.education.FileDatabaseSelectActivityEducation
 import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.model.RegisterInfo
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_CREATE_TASK
-import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_LOAD_TASK
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.tasks.ActionRunnable
 import com.kunzisoft.keepass.utils.AppUtil.isContributingUser
@@ -97,6 +97,11 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
 
     private var mDatabaseFileUri: Uri? = null
 
+    // To select another database when at least one is already open
+    private val mOpenAnotherDatabase: Boolean
+        get() = intent.getBooleanExtra(EXTRA_OPEN_ANOTHER_DATABASE, false)
+            && !OpenDatabases.isEmpty
+
     private var openDatabaseFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile { uri ->
         uri?.let {
             launchMainCredentialActivityWithPath(uri)
@@ -117,6 +122,9 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
     private val mSetMainCredentialViewModel: SetMainCredentialViewModel by viewModels()
 
     override fun manageDatabaseInfo(): Boolean  = false
+
+    // To be able to open a new database
+    override fun isLinkedToDatabase(): Boolean = false
 
     override fun errorCoordinatorView(): View = coordinatorLayout
 
@@ -179,8 +187,10 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
         fileDatabaseHistoryRecyclerView.adapter = mAdapterDatabaseHistory
 
         // Load default database the first time
-        databaseFilesViewModel.doForDefaultDatabase { databaseFileUri ->
-            launchMainCredentialActivityWithPath(databaseFileUri)
+        if (!mOpenAnotherDatabase) {
+            databaseFilesViewModel.doForDefaultDatabase { databaseFileUri ->
+                launchMainCredentialActivityWithPath(databaseFileUri)
+            }
         }
 
         // Retrieve the database URI provided by file manager after an orientation change
@@ -246,7 +256,9 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
     }
 
     override fun onDatabaseRetrieved(database: ContextualDatabase) {
-        launchGroupActivityIfLoaded(database)
+        // Do not go back to the open database if another one must be selected
+        if (!mOpenAnotherDatabase)
+            launchGroupActivityIfLoaded(database)
     }
 
     override fun onDatabaseActionFinished(
@@ -254,20 +266,15 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
         actionTask: String,
         result: ActionRunnable.Result
     ) {
-        if (result.isSuccess) {
-            // Launch activity
-            when (actionTask) {
-                ACTION_DATABASE_CREATE_TASK -> {
-                    GroupActivity.launch(
-                        this@FileDatabaseSelectActivity,
-                        database,
-                        false
-                    )
-                }
-                ACTION_DATABASE_LOAD_TASK -> {
-                    launchGroupActivityIfLoaded(database)
-                }
-            }
+        // Without another database, the group is opened when the database is retrieved
+        if (result.isSuccess
+            && mOpenAnotherDatabase
+            && actionTask == ACTION_DATABASE_CREATE_TASK) {
+            GroupActivity.launch(
+                this@FileDatabaseSelectActivity,
+                database,
+                false
+            )
         }
     }
 
@@ -458,6 +465,7 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
 
         private const val TAG = "FileDbSelectActivity"
         private const val EXTRA_DATABASE_URI = "EXTRA_DATABASE_URI"
+        private const val EXTRA_OPEN_ANOTHER_DATABASE = "EXTRA_OPEN_ANOTHER_DATABASE"
 
         /*
          * -------------------------
@@ -467,6 +475,16 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
 
         fun launch(context: Context) {
             context.startActivity(Intent(context, FileDatabaseSelectActivity::class.java))
+        }
+
+        /**
+         * Open another database and keep those already open
+         */
+        fun launchToOpenAnotherDatabase(context: Context) {
+            context.startActivity(
+                Intent(context, FileDatabaseSelectActivity::class.java)
+                    .putExtra(EXTRA_OPEN_ANOTHER_DATABASE, true)
+            )
         }
 
         /*

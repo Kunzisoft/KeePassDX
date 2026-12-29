@@ -46,6 +46,7 @@ import com.kunzisoft.keepass.utils.readParcelableCompat
 import com.kunzisoft.keepass.utils.writeCharArrayCompat
 import com.kunzisoft.keepass.utils.writeNullableIntCompat
 import java.util.Locale
+import java.util.UUID
 
 /**
  * Data class representing information about an entry in the database.
@@ -54,6 +55,11 @@ import java.util.Locale
 open class EntryInfo : NodeInfo {
 
     override var nodeId: EntryId = NodeIdUUID()
+    /**
+     * Database this entry comes from, null if unknown.
+     * Not part of the data, so not compared in equals
+     */
+    var databaseId: UUID? = null
     var username: String = ""
     var password: CharArray = charArrayOf()
     var url: String = ""
@@ -80,6 +86,7 @@ open class EntryInfo : NodeInfo {
      */
     constructor(entryToCopy: EntryInfo) : super(entryToCopy) {
         this.nodeId = entryToCopy.nodeId
+        this.databaseId = entryToCopy.databaseId
         this.username = entryToCopy.username
         this.password = entryToCopy.password.copyOf()
         this.url = entryToCopy.url
@@ -102,6 +109,7 @@ open class EntryInfo : NodeInfo {
      */
     constructor(parcel: Parcel) : super(parcel) {
         nodeId = parcel.readParcelableCompat<EntryId>() ?: nodeId
+        databaseId = parcel.readString()?.let { UUID.fromString(it) }
         username = parcel.readString() ?: username
         password = parcel.readCharArrayCompat() ?: password
         url = parcel.readString() ?: url
@@ -125,6 +133,7 @@ open class EntryInfo : NodeInfo {
     override fun writeToParcel(parcel: Parcel, flags: Int) {
         super.writeToParcel(parcel, flags)
         parcel.writeParcelable(nodeId, flags)
+        parcel.writeString(databaseId?.toString())
         parcel.writeString(username)
         parcel.writeCharArrayCompat(password)
         parcel.writeString(url)

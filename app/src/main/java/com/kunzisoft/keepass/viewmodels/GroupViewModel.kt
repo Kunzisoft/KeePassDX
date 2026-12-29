@@ -35,6 +35,7 @@ import com.kunzisoft.keepass.model.NodeInfo
 import com.kunzisoft.keepass.model.SortedEntryInfo
 import com.kunzisoft.keepass.model.SortedGroupInfo
 import com.kunzisoft.keepass.model.SortedNodeInfo
+import com.kunzisoft.keepass.model.isSameNodeAs
 import com.kunzisoft.keepass.model.toNodes
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import kotlinx.coroutines.Dispatchers
@@ -111,6 +112,14 @@ class GroupViewModel(application: Application): AndroidViewModel(application) {
     }
 
     fun onDatabaseLoaded(database: ContextualDatabase) {
+        val previousDatabase = this.mDatabase
+        if (previousDatabase != null && previousDatabase.databaseId != database.databaseId) {
+            // Never keep the navigation or the nodes selected in another database
+            mainGroup = null
+            mMainGroupState = null
+            mPreviousGroupsStates.clear()
+            finishNodeAction()
+        }
         this.mDatabase = database
         this.mNodeFilter = DefaultNodeFilter(
             database = mDatabase,
@@ -132,6 +141,9 @@ class GroupViewModel(application: Application): AndroidViewModel(application) {
                     groupState.copy(loaded = false)
                 }
                 withContext(Dispatchers.IO) {
+                    // Database changed since the request
+                    if (database != mDatabase)
+                        return@withContext
                     val groupId = groupState?.groupId
                     val showFromPosition = groupState?.firstVisibleItem
                     val showFromOffset = groupState?.firstVisibleItemOffset ?: 0
@@ -141,27 +153,33 @@ class GroupViewModel(application: Application): AndroidViewModel(application) {
                         database.getRootGroupInfo()
                     }
                     if (group != null) {
-                        mRecyclingBinIsCurrentGroup = group.isRecycleBin(database)
-                        mainGroup = group
-                        // Save group state
-                        mMainGroupState = GroupState(group.nodeId, showFromPosition, showFromOffset)
+                        withContext(Dispatchers.Main) {
+                            if (database == mDatabase) {
+                                mRecyclingBinIsCurrentGroup = group.isRecycleBin(database)
+                                mainGroup = group
+                                // Save group state
+                                mMainGroupState = GroupState(group.nodeId, showFromPosition, showFromOffset)
+                            }
+                        }
                         // Breadcrumbs
-                        val breadcrumbs = mDatabase?.getBreadcrumbsFrom(
+                        val breadcrumbs = database.getBreadcrumbsFrom(
                             groupId = group.nodeId,
                             recursiveNumberOfEntries = mRecursiveNumberEntries,
                             nodeFilter = mNodeFilter
-                        ) ?: listOf()
+                        )
                         // Children
-                        val children = mDatabase?.getSortedChildrenOf(
+                        val children = database.getSortedChildrenOf(
                             parentId = group.nodeId,
                             recursiveNumberOfEntries = mRecursiveNumberEntries,
                             nodeFilter = mNodeFilter
-                        ) ?: listOf()
+                        )
                         // To enable add button
                         val addGroupEnabled = database.allowAddGroupIn(group = group)
                         val addEntryEnabled = database.allowAddEntryIn(group = group)
                         mAddGroupOrEntryAllowed = addGroupEnabled || addEntryEnabled
                         withContext(Dispatchers.Main) {
+                            if (database != mDatabase)
+                                return@withContext
                             _groupUIState.update { groupState ->
                                 groupState.copy(
                                     loaded = true,
@@ -282,7 +300,7 @@ class GroupViewModel(application: Application): AndroidViewModel(application) {
             when (state.nodeActionMode) {
                 NodeActionMode.SELECTION -> {
                     val selectedNodes = state.selectedNodes.toMutableList()
-                    val existingNode = selectedNodes.find { it.nodeId == node.nodeId }
+                    val existingNode = selectedNodes.find { it.isSameNodeAs(node) }
                     if (existingNode != null) {
                         // Remove selected item if already selected
                         selectedNodes.remove(existingNode)
@@ -321,7 +339,7 @@ class GroupViewModel(application: Application): AndroidViewModel(application) {
                 null -> {
                     // Select the first item after a long click
                     val selectedNodes = state.selectedNodes.toMutableList()
-                    if (selectedNodes.none { it.nodeId == node.nodeId })
+                    if (selectedNodes.none { it.isSameNodeAs(node) })
                         selectedNodes.add(node)
                     selectNodes(selectedNodes)
                     _viewEvent.emit(GroupEvent.HideKeyboard)

@@ -36,9 +36,11 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.viewModels
 import androidx.appcompat.app.ActionBarDrawerToggle
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.ActionMode
 import androidx.appcompat.widget.Toolbar
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -73,6 +75,7 @@ import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.buildSpecia
 import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.removeInfo
 import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.removeModes
 import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.retrieveSearchInfo
+import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.retrieveSpecialMode
 import com.kunzisoft.keepass.credentialprovider.SpecialMode
 import com.kunzisoft.keepass.credentialprovider.TypeMode
 import com.kunzisoft.keepass.credentialprovider.UserVerificationActionType
@@ -81,11 +84,14 @@ import com.kunzisoft.keepass.credentialprovider.UserVerificationHelper.Companion
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PasskeyHelper.buildPasskeyResponseAndSetResult
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PasswordHelper.buildPasswordResponseAndSetResult
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.database.OpenDatabases
+import com.kunzisoft.keepass.database.addDatabaseId
 import com.kunzisoft.keepass.database.element.DateInstant
 import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.database.exception.AppOriginSignatureMismatchException
 import com.kunzisoft.keepass.database.exception.RegisterInReadOnlyDatabaseException
 import com.kunzisoft.keepass.database.helper.SearchHelper
+import com.kunzisoft.keepass.database.retrieveDatabaseId
 import com.kunzisoft.keepass.education.GroupActivityEducation
 import com.kunzisoft.keepass.model.DataTime
 import com.kunzisoft.keepass.model.EntryInfo
@@ -93,6 +99,8 @@ import com.kunzisoft.keepass.model.GroupInfo
 import com.kunzisoft.keepass.model.NodeInfo
 import com.kunzisoft.keepass.model.RegisterInfo
 import com.kunzisoft.keepass.model.SearchInfo
+import com.kunzisoft.keepass.model.SortedNodeInfo
+import com.kunzisoft.keepass.model.isFromAnotherDatabase
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_COPY_NODES_TASK
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_MOVE_NODES_TASK
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_TOUCH_ENTRY_TASK
@@ -108,6 +116,7 @@ import com.kunzisoft.keepass.utils.AppUtil.isContributingUser
 import com.kunzisoft.keepass.utils.AppUtil.openContributionLink
 import com.kunzisoft.keepass.utils.KeyboardUtil.hideKeyboard
 import com.kunzisoft.keepass.utils.TimeUtil.datePickerToDataDate
+import com.kunzisoft.keepass.utils.getSerializableCompat
 import com.kunzisoft.keepass.view.AddNodeButtonView
 import com.kunzisoft.keepass.view.NavigationDatabaseView
 import com.kunzisoft.keepass.view.ToolbarAction
@@ -130,6 +139,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import java.util.EnumSet
+import java.util.UUID
 
 
 class GroupActivity : DatabaseLockActivity() {
@@ -166,6 +176,8 @@ class GroupActivity : DatabaseLockActivity() {
 
     private var activeActionMode: ActionMode? = null
 
+    private var mDatabaseChoiceDialog: AlertDialog? = null
+
     // Manage "merge from" and "save to"
     private var openDatabaseToMergeFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile { uri ->
         launchDialogToAskMainCredential(uri)
@@ -193,6 +205,8 @@ class GroupActivity : DatabaseLockActivity() {
             val database = mDatabase ?: return false
             val state = mGroupViewModel.nodeActionState.value
             val nodes = state.selectedNodes
+            // Entries found in another open database can only be opened or edited
+            val containsOtherDatabase = nodes.any { it.isFromAnotherDatabase(database.databaseId) }
 
             menu?.clear()
             when (state.nodeActionMode) {
@@ -202,7 +216,8 @@ class GroupActivity : DatabaseLockActivity() {
                     // Open and Edit for a single item
                     if (nodes.size == 1) {
                         // Edition
-                        if (database.isReadOnly || mGroupViewModel.containsRecycleBin(
+                        if (databaseOf(nodes.first() as? EntryInfo)?.isReadOnly != false
+                            || mGroupViewModel.containsRecycleBin(
                                 database, nodes.filterIsInstance<NodeInfo>())) {
                             menu?.removeItem(R.id.menu_edit)
                         }
@@ -212,18 +227,21 @@ class GroupActivity : DatabaseLockActivity() {
                     }
 
                     // Move
-                    if (database.isReadOnly) {
+                    if (database.isReadOnly || containsOtherDatabase) {
                         menu?.removeItem(R.id.menu_move)
                     }
 
                     // Copy (not allowed for group)
                     if (database.isReadOnly
+                        || containsOtherDatabase
                         || nodes.any { it is GroupInfo }) {
                         menu?.removeItem(R.id.menu_copy)
                     }
 
                     // Deletion
-                    if (database.isReadOnly || mGroupViewModel.containsRecycleBin(
+                    if (database.isReadOnly
+                        || containsOtherDatabase
+                        || mGroupViewModel.containsRecycleBin(
                             database, nodes.filterIsInstance<NodeInfo>())) {
                         menu?.removeItem(R.id.menu_delete)
                     }
@@ -344,6 +362,7 @@ class GroupActivity : DatabaseLockActivity() {
 
         // Menu in drawer
         databaseNavView?.apply {
+            inflateMenu(R.menu.open_databases)
             inflateMenu(R.menu.settings)
             inflateMenu(R.menu.database_extra)
             inflateMenu(R.menu.about)
@@ -352,7 +371,7 @@ class GroupActivity : DatabaseLockActivity() {
                 when (menuItem.itemId) {
                     R.id.menu_app_settings -> {
                         // To avoid flickering when launch settings in a LockingActivity
-                        SettingsActivity.launch(this@GroupActivity, true)
+                        SettingsActivity.launch(this@GroupActivity, true, mDatabase?.databaseId)
                     }
                     R.id.menu_merge_from -> {
                         if (mDatabaseAllowUserVerification) {
@@ -382,6 +401,10 @@ class GroupActivity : DatabaseLockActivity() {
                             createDatabaseBackupFile()
                         }
                     }
+                    R.id.menu_open_another_database -> {
+                        drawerLayout?.closeDrawer(GravityCompat.START)
+                        FileDatabaseSelectActivity.launchToOpenAnotherDatabase(this@GroupActivity)
+                    }
                     R.id.menu_lock_all -> {
                         lockAndExit()
                     }
@@ -393,6 +416,13 @@ class GroupActivity : DatabaseLockActivity() {
                     }
                 }
                 false
+            }
+            onDatabaseSelected = { databaseId ->
+                drawerLayout?.closeDrawer(GravityCompat.START)
+                switchDatabase(databaseId)
+            }
+            onDatabaseCloseRequested = { databaseId ->
+                closeDatabaseAfterConfirmation(databaseId)
             }
         }
 
@@ -451,6 +481,14 @@ class GroupActivity : DatabaseLockActivity() {
                     }
                 }
                 launch {
+                    mDatabaseViewModel.openDatabases.collect {
+                        showOpenDatabases()
+                        // The other databases are also searched
+                        if (mSearchViewModel.isSearchActivated)
+                            mSearchViewModel.loadSearch()
+                    }
+                }
+                launch {
                     mGroupViewModel.groupUIState.collect { state ->
                         // Load
                         if (state.loaded)
@@ -495,7 +533,7 @@ class GroupActivity : DatabaseLockActivity() {
                                 mGroupViewModel.loadGroup(event.groupId)
                             }
                             is GroupViewModel.GroupEvent.OpenEntry -> {
-                                mDatabase?.let { database ->
+                                databaseOf(event.entry)?.let { database ->
                                     val entry = event.entry
                                     EntrySelectionHelper.doSpecialAction(
                                         activity = this@GroupActivity,
@@ -583,9 +621,9 @@ class GroupActivity : DatabaseLockActivity() {
                                 launchDialogForGroupUpdate(event.group)
                             }
                             is GroupViewModel.GroupEvent.EditEntry -> {
-                                mDatabase?.let { database ->
+                                databaseOf(event.entry)?.let { database ->
                                     val entryId = event.entry.nodeId
-                                    if (mDatabaseAllowUserVerification) {
+                                    if (database.allowUserVerification) {
                                         checkUserVerification(
                                             userVerificationViewModel = mUserVerificationViewModel,
                                             dataToVerify = UserVerificationData(
@@ -668,6 +706,7 @@ class GroupActivity : DatabaseLockActivity() {
                         when (event) {
                             is NodeEditViewModel.NodeEditEvent.RequestIconSelection -> {
                                 IconPickerActivity.launch(
+                                    databaseId = mDatabase?.databaseId,
                                     context = this@GroupActivity,
                                     previousIcon = event.icon,
                                     resultLauncher = mIconSelectionActivityResultLauncher
@@ -841,6 +880,119 @@ class GroupActivity : DatabaseLockActivity() {
         // Update view
         mBreadcrumbAdapter?.iconDrawableFactory = database.iconDrawableFactory
         invalidateOptionsMenu()
+        showOpenDatabases()
+
+        askDatabaseForRegistration()
+    }
+
+    /*
+     * Open databases
+     */
+
+    /**
+     * Retrieve the database of the [entry], null if it's closed
+     */
+    private fun databaseOf(entry: EntryInfo?): ContextualDatabase? {
+        return OpenDatabases.getOrDefault(entry?.databaseId, mDatabase)
+    }
+
+    private fun showOpenDatabases() {
+        val specialMode = intent.retrieveSpecialMode()
+        databaseNavView?.setOpenDatabases(
+            databases = mDatabaseViewModel.openDatabases.value.filter {
+                // New data can only be saved in a modifiable database
+                specialMode != SpecialMode.REGISTRATION || !it.isReadOnly
+            },
+            currentDatabaseId = mDatabase?.databaseId,
+            // Keep the databases during a request from another app
+            closeAllowed = specialMode == SpecialMode.DEFAULT
+        )
+    }
+
+    /**
+     * Show another open database in this activity
+     */
+    private fun switchDatabase(databaseId: UUID) {
+        if (databaseId == mDatabase?.databaseId || OpenDatabases[databaseId] == null)
+            return
+        checkTimeAndLockIfTimeoutOrResetTimeout {
+            mSearchViewModel.deactivateSearch()
+            finishNodeAction()
+            intent.addDatabaseId(databaseId)
+            mDatabaseViewModel.selectDatabase(databaseId)
+        }
+    }
+
+    private fun closeDatabaseAfterConfirmation(databaseId: UUID) {
+        fun close() {
+            if (!mDatabaseViewModel.closeDatabase(databaseId)) {
+                Toast.makeText(
+                    this,
+                    R.string.error_close_database_in_use,
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+        if (OpenDatabases[databaseId]?.dataModifiedSinceLastLoading == true) {
+            AlertDialog.Builder(this)
+                .setMessage(R.string.discard_changes)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.close_database) { _, _ -> close() }
+                .create().show()
+        } else {
+            close()
+        }
+    }
+
+    override fun onLinkedDatabaseClosed() {
+        // Show another open database instead of leaving
+        val nextDatabase = OpenDatabases.current
+        if (nextDatabase != null && intent.retrieveSpecialMode() == SpecialMode.DEFAULT) {
+            mSearchViewModel.deactivateSearch()
+            intent.addDatabaseId(nextDatabase.databaseId)
+            mDatabaseViewModel.selectDatabase(nextDatabase.databaseId)
+        } else {
+            super.onLinkedDatabaseClosed()
+        }
+    }
+
+    /**
+     * Ask in which database the new data must be saved if there are several choices
+     */
+    private fun askDatabaseForRegistration() {
+        if (intent.retrieveSpecialMode() != SpecialMode.REGISTRATION
+            || intent.getBooleanExtra(DATABASE_SELECTED_KEY, false)
+            || mDatabaseChoiceDialog?.isShowing == true)
+            return
+        val databases = OpenDatabases.writable
+        if (databases.size <= 1)
+            return
+        var selected = databases.indexOfFirst { it.databaseId == mDatabase?.databaseId }
+            .coerceAtLeast(0)
+        fun validate(databaseId: UUID?) {
+            intent.putExtra(DATABASE_SELECTED_KEY, true)
+            databaseId?.let { switchDatabase(it) }
+        }
+        mDatabaseChoiceDialog = AlertDialog.Builder(this)
+            .setTitle(R.string.select_database_to_save)
+            .setSingleChoiceItems(
+                databases.map {
+                    OpenDatabases.getLabel(it) ?: getString(R.string.database)
+                }.toTypedArray(),
+                selected
+            ) { _, which -> selected = which }
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                validate(databases[selected].databaseId)
+            }
+            // Keep the database already shown
+            .setOnCancelListener { validate(null) }
+            .create().apply { show() }
+    }
+
+    override fun onDestroy() {
+        // Without validation, to ask again if the activity is recreated
+        mDatabaseChoiceDialog?.dismiss()
+        super.onDestroy()
     }
 
     override fun onDatabaseActionFinished(
@@ -927,7 +1079,16 @@ class GroupActivity : DatabaseLockActivity() {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         Log.d(TAG, "setNewIntent: $intent")
+        val requestedDatabaseId = intent?.retrieveDatabaseId()
+        if (requestedDatabaseId == null) {
+            // Without a specific request, keep the database already shown
+            intent?.addDatabaseId(mDatabase?.databaseId)
+        }
         setIntent(intent)
+        if (requestedDatabaseId != null && requestedDatabaseId != mDatabase?.databaseId) {
+            mSearchViewModel.deactivateSearch()
+            mDatabaseViewModel.selectDatabase(requestedDatabaseId)
+        }
         manageIntent(intent)
     }
 
@@ -1060,6 +1221,7 @@ class GroupActivity : DatabaseLockActivity() {
             //  depending on current mode
             val modeCondition = mSpecialMode == SpecialMode.DEFAULT
             menu.findItem(R.id.menu_app_settings)?.isVisible = modeCondition
+            menu.findItem(R.id.menu_open_another_database)?.isVisible = modeCondition
             menu.findItem(R.id.menu_merge_from)?.isVisible = mGroupViewModel.mergeFromDatabaseActionAllowed() && modeCondition
             menu.findItem(R.id.menu_save_copy_to)?.isVisible = mGroupViewModel.copyToDatabaseActionAllowed() && modeCondition
             menu.findItem(R.id.menu_about)?.isVisible = modeCondition
@@ -1273,6 +1435,7 @@ class GroupActivity : DatabaseLockActivity() {
         private const val GROUP_FRAGMENT_TAG = "GROUP_FRAGMENT_TAG"
         private const val SEARCH_FRAGMENT_TAGE = "SEARCH_FRAGMENT_TAGE"
         private const val AUTO_SEARCH_KEY = "AUTO_SEARCH_KEY"
+        private const val DATABASE_SELECTED_KEY = "DATABASE_SELECTED_KEY"
 
         fun Intent.retrieveAutoSearch(): Boolean {
             return this.getBooleanExtra(AUTO_SEARCH_KEY, false)
@@ -1288,19 +1451,22 @@ class GroupActivity : DatabaseLockActivity() {
 
         private fun buildIntent(
             context: Context,
+            database: ContextualDatabase,
             intentBuildLauncher: (Intent) -> Unit
         ) {
             intentBuildLauncher.invoke(
                 Intent(context, GroupActivity::class.java)
+                    .addDatabaseId(database.databaseId)
             )
         }
 
         private fun checkTimeAndBuildIntent(
             context: Context,
+            database: ContextualDatabase,
             intentBuildLauncher: (Intent) -> Unit
         ) {
             if (TimeoutHelper.checkTimeAndLockIfTimeout(context)) {
-                buildIntent(context, intentBuildLauncher)
+                buildIntent(context, database, intentBuildLauncher)
             }
         }
 
@@ -1315,8 +1481,12 @@ class GroupActivity : DatabaseLockActivity() {
             autoSearch: Boolean = false
         ) {
             if (database.loaded) {
-                checkTimeAndBuildIntent(context) { intent ->
+                checkTimeAndBuildIntent(context, database) { intent ->
                     intent.addAutoSearch(autoSearch)
+                    // Reuse the activity showing another open database
+                    intent.addFlags(
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    )
                     context.startActivity(intent)
                 }
             }
@@ -1334,7 +1504,7 @@ class GroupActivity : DatabaseLockActivity() {
             autoSearch: Boolean = false
         ) {
             if (database.loaded) {
-                checkTimeAndBuildIntent(context) { intent ->
+                checkTimeAndBuildIntent(context, database) { intent ->
                     intent.addAutoSearch(autoSearch)
                     intent.addSearchInfo(searchInfo)
                     context.startActivity(intent)
@@ -1356,7 +1526,7 @@ class GroupActivity : DatabaseLockActivity() {
             activityResultLauncher: ActivityResultLauncher<Intent>?,
         ) {
             if (database.loaded) {
-                checkTimeAndBuildIntent(context) { intent ->
+                checkTimeAndBuildIntent(context, database) { intent ->
                     intent.addAutoSearch(autoSearch)
                     EntrySelectionHelper.startActivityForSelectionModeResult(
                         context = context,
@@ -1380,10 +1550,12 @@ class GroupActivity : DatabaseLockActivity() {
             typeMode: TypeMode,
             registerInfo: RegisterInfo? = null,
             activityResultLauncher: ActivityResultLauncher<Intent>?,
+            databaseSelected: Boolean = false
         ) {
             if (database.loaded && !database.isReadOnly) {
-                checkTimeAndBuildIntent(context) { intent ->
+                checkTimeAndBuildIntent(context, database) { intent ->
                     intent.putExtra(AUTO_SEARCH_KEY, false)
+                    intent.putExtra(DATABASE_SELECTED_KEY, databaseSelected)
                     EntrySelectionHelper.startActivityForRegistrationModeResult(
                         context,
                         activityResultLauncher,
@@ -1517,10 +1689,11 @@ class GroupActivity : DatabaseLockActivity() {
                 registrationAction = { intentSenderMode, typeMode, registerInfo ->
                     // Save info
                     if (database.loaded) {
-                        if (!database.isReadOnly) {
+                        val databaseToRegister = OpenDatabases.writableOr(database) ?: database
+                        if (!databaseToRegister.isReadOnly) {
                             launchForRegistration(
                                 context = activity,
-                                database = database,
+                                database = databaseToRegister,
                                 registerInfo = registerInfo,
                                 typeMode = typeMode,
                                 activityResultLauncher = if (intentSenderMode)

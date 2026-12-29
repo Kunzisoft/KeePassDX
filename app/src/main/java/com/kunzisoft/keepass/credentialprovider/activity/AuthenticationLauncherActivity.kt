@@ -110,6 +110,13 @@ abstract class AuthenticationLauncherActivity: DatabaseLockActivity() {
                         )
                     )
                 }
+            } else if (mDatabaseViewModel.isLinkedDatabaseClosed) {
+                // Database closed since the request, launch without it to show the error
+                launchActionIfNeeded(
+                    intent = intent,
+                    specialMode = mSpecialMode,
+                    database = null
+                )
             }
         } else {
             launchActionIfNeeded(

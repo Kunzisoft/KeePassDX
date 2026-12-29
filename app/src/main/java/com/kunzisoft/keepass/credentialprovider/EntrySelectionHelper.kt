@@ -33,7 +33,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.database.OpenDatabases
+import com.kunzisoft.keepass.database.containsDatabaseId
 import com.kunzisoft.keepass.database.element.EntryId
+import com.kunzisoft.keepass.database.removeDatabaseId
 import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.RegisterInfo
 import com.kunzisoft.keepass.model.SearchInfo
@@ -50,6 +53,7 @@ import com.kunzisoft.keepass.utils.putEnumExtra
 import com.kunzisoft.keepass.utils.putParcelableList
 import com.kunzisoft.keepass.utils.sendInternalBroadcast
 import java.io.IOException
+import java.util.UUID
 
 object EntrySelectionHelper {
 
@@ -58,6 +62,7 @@ object EntrySelectionHelper {
     private const val KEY_SEARCH_INFO = "com.kunzisoft.keepass.extra.SEARCH_INFO"
     private const val KEY_REGISTER_INFO = "com.kunzisoft.keepass.extra.REGISTER_INFO"
     private const val EXTRA_NODES_IDS = "com.kunzisoft.keepass.extra.NODES_IDS"
+    private const val EXTRA_NODES_DATABASES_IDS = "com.kunzisoft.keepass.extra.NODES_DATABASES_IDS"
     private const val EXTRA_NODE_ID = "com.kunzisoft.keepass.extra.NODE_ID"
 
     /**
@@ -145,7 +150,7 @@ object EntrySelectionHelper {
         try {
             val mReplyIntent = Intent()
             Log.d(javaClass.name, "Success special mode manual selection")
-            mReplyIntent.addNodesIds(entriesInfo.map { it.nodeId })
+            mReplyIntent.addEntries(entriesInfo)
             extras?.let {
                 mReplyIntent.putExtras(it)
             }
@@ -247,6 +252,18 @@ object EntrySelectionHelper {
     }
 
     /**
+     * Add the ids of many entries with the ids of their databases to the intent
+     */
+    fun Intent.addEntries(entriesInfo: List<EntryInfo>): Intent {
+        addNodesIds(entriesInfo.map { it.nodeId })
+        putExtra(
+            EXTRA_NODES_DATABASES_IDS,
+            entriesInfo.map { it.databaseId?.toString() ?: "" }.toTypedArray()
+        )
+        return this
+    }
+
+    /**
      * Retrieve the nodes ids from the intent
      */
     fun Intent.retrieveNodesIds(): List<EntryId>? {
@@ -255,6 +272,7 @@ object EntrySelectionHelper {
 
     fun Intent.removeNodesIds() {
         removeExtra(EXTRA_NODES_IDS)
+        removeExtra(EXTRA_NODES_DATABASES_IDS)
     }
 
     /**
@@ -279,13 +297,22 @@ object EntrySelectionHelper {
     }
 
     /**
-     * Retrieve nodes ids from intent and get the corresponding entry info list in [database]
+     * Retrieve nodes ids from intent and get the corresponding entry info list,
+     * each in its own database or in [database] if it is not specified
      */
     fun Intent.retrieveAndRemoveEntries(database: ContextualDatabase): List<EntryInfo> {
         val nodesIds = retrieveNodesIds()
             ?: throw IOException("NodesIds is null")
+        val databasesIds = getStringArrayExtra(EXTRA_NODES_DATABASES_IDS)
         removeNodesIds()
-        return nodesIds.mapNotNull { nodeId -> database.getEntryInfoById(nodeId) }
+        return nodesIds.mapIndexedNotNull { index, nodeId ->
+            OpenDatabases.getOrDefault(
+                databaseId = databasesIds?.getOrNull(index)
+                    ?.ifEmpty { null }
+                    ?.let { UUID.fromString(it) },
+                default = database
+            )?.getEntryInfoById(nodeId)
+        }
     }
 
     /**
@@ -318,9 +345,11 @@ object EntrySelectionHelper {
                 || intent.hasExtra(KEY_REGISTER_INFO)
                 || intent.hasExtra(EXTRA_NODE_ID)
                 || intent.hasExtra(EXTRA_NODES_IDS)
+                || intent.containsDatabaseId()
                 || (intent.action != Intent.ACTION_SEND && intent.action != Intent.ACTION_VIEW))) {
                 intent.removeModes()
                 intent.removeInfo()
+                intent.removeDatabaseId()
                 return false
         }
         return true
@@ -451,7 +480,8 @@ object EntrySelectionHelper {
         database: ContextualDatabase
     ): Icon? {
         try {
-            database.iconDrawableFactory.getBitmapFromIcon(context,
+            // Custom icons are only available in the database of the entry
+            (OpenDatabases[databaseId] ?: database).iconDrawableFactory.getBitmapFromIcon(context,
                 this.icon, ContextCompat.getColor(context, R.color.green))?.let { bitmap ->
                 return IconCompat.createWithBitmap(bitmap).toIcon(context)
             }

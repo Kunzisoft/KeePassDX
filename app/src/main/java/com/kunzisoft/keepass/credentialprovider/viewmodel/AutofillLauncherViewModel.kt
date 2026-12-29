@@ -23,6 +23,7 @@ import com.kunzisoft.keepass.credentialprovider.magikeyboard.MagikeyboardService
 import com.kunzisoft.keepass.credentialprovider.passkey.data.AndroidPrivilegedApp
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowLists
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.database.exception.RegisterInReadOnlyDatabaseException
 import com.kunzisoft.keepass.database.helper.SearchHelper
 import com.kunzisoft.keepass.model.RegisterInfo
@@ -228,7 +229,9 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
                 webDomain = searchInfo.webDomain,
                 context = getApplication()
             )) {
-            val readOnly = database?.isReadOnly != false
+            // Any open database can receive the new data
+            val databaseToRegister = OpenDatabases.writableOr(database)
+            val readOnly = databaseToRegister?.isReadOnly != false
             SearchHelper.checkAutoSearchInfo(
                 context = getApplication(),
                 database = database,
@@ -238,7 +241,7 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
                         // Show the database UI to select the entry
                         mCredentialUiState.value =
                             CredentialState.LaunchGroupActivityForRegistration(
-                                database = openedDatabase,
+                                database = databaseToRegister ?: openedDatabase,
                                 registerInfo = registerInfo,
                                 typeMode = TypeMode.AUTOFILL
                             )
@@ -253,7 +256,7 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
                         // Show the database UI to select the entry
                         mCredentialUiState.value =
                             CredentialState.LaunchGroupActivityForRegistration(
-                                database = openedDatabase,
+                                database = databaseToRegister ?: openedDatabase,
                                 registerInfo = registerInfo,
                                 typeMode = TypeMode.AUTOFILL
                             )

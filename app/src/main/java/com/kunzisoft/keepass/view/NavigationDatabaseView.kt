@@ -2,14 +2,18 @@ package com.kunzisoft.keepass.view
 
 import android.content.Context
 import android.util.AttributeSet
+import android.view.Menu
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.appcompat.widget.AppCompatImageButton
 import androidx.core.graphics.BlendModeColorFilterCompat
 import androidx.core.graphics.BlendModeCompat
 import androidx.core.view.isVisible
 import com.google.android.material.navigation.NavigationView
 import com.kunzisoft.keepass.R
+import com.kunzisoft.keepass.model.OpenDatabase
+import java.util.UUID
 
 class NavigationDatabaseView @JvmOverloads constructor(context: Context,
                                                        attrs: AttributeSet? = null,
@@ -69,5 +73,50 @@ class NavigationDatabaseView @JvmOverloads constructor(context: Context,
         } else {
             databaseNavColorView?.visibility = View.GONE
         }
+    }
+
+    var onDatabaseSelected: ((databaseId: UUID) -> Unit)? = null
+    var onDatabaseCloseRequested: ((databaseId: UUID) -> Unit)? = null
+
+    /**
+     * Show the list of open databases, hidden if there is only one
+     */
+    fun setOpenDatabases(
+        databases: List<OpenDatabase>,
+        currentDatabaseId: UUID?,
+        closeAllowed: Boolean
+    ) {
+        menu.removeGroup(R.id.group_open_databases)
+        if (databases.size <= 1)
+            return
+        databases.forEach { database ->
+            val label = database.label
+            menu.add(R.id.group_open_databases, Menu.NONE, OPEN_DATABASES_ORDER, label).apply {
+                setIcon(R.drawable.ic_database_white_36dp)
+                isCheckable = true
+                isChecked = database.databaseId == currentDatabaseId
+                if (closeAllowed) {
+                    actionView = AppCompatImageButton(context).apply {
+                        setImageResource(R.drawable.ic_close_white_24dp)
+                        imageTintList = itemIconTintList
+                        background = null
+                        contentDescription =
+                            context.getString(R.string.close_database_name, label)
+                        setOnClickListener {
+                            onDatabaseCloseRequested?.invoke(database.databaseId)
+                        }
+                    }
+                }
+                setOnMenuItemClickListener {
+                    onDatabaseSelected?.invoke(database.databaseId)
+                    true
+                }
+            }
+        }
+    }
+
+    companion object {
+        // First elements of the menu
+        private const val OPEN_DATABASES_ORDER = 1
     }
 }

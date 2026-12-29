@@ -35,6 +35,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SortedList
 import androidx.recyclerview.widget.SortedListAdapterCallback
 import com.kunzisoft.keepass.R
+import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.database.element.SortNodeEnum
 import com.kunzisoft.keepass.database.element.Tag
 import com.kunzisoft.keepass.database.element.node.NodeId
@@ -45,6 +46,7 @@ import com.kunzisoft.keepass.model.GroupInfo
 import com.kunzisoft.keepass.model.SortedEntryInfo
 import com.kunzisoft.keepass.model.SortedGroupInfo
 import com.kunzisoft.keepass.model.SortedNodeInfo
+import com.kunzisoft.keepass.model.isSameNodeAs
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.view.OtpDisplayView
 import com.kunzisoft.keepass.view.setTextSize
@@ -86,7 +88,6 @@ class NodesAdapter(
     private var mVirtualGroup = false
 
     private var mActionNodesList = mutableListOf<SortedNodeInfo>()
-    private var mActionNodeIds = mutableSetOf<NodeId<*>>()
     private var mNodeClickCallback: NodeClickCallback? = null
 
     @ColorInt
@@ -201,7 +202,7 @@ class NodesAdapter(
                         && oldItem.notes == newItem.notes
             }
             return typeContentTheSame
-                    && oldItem.nodeId == newItem.nodeId
+                    && oldItem.isSameNodeAs(newItem)
                     && oldItem::class == newItem::class
                     && oldItem.title == newItem.title
                     && oldItem.icon == newItem.icon
@@ -211,13 +212,13 @@ class NodesAdapter(
         }
 
         override fun areItemsTheSame(item1: SortedNodeInfo, item2: SortedNodeInfo): Boolean {
-            return item1.nodeId == item2.nodeId
+            return item1.isSameNodeAs(item2)
         }
     }
 
     fun notifyNodeChanged(node: SortedNodeInfo) {
         for (i in 0 until mNodeSortedList.size()) {
-            if (mNodeSortedList.get(i).nodeId == node.nodeId) {
+            if (mNodeSortedList.get(i).isSameNodeAs(node)) {
                 notifyItemChanged(i)
                 break
             }
@@ -225,22 +226,20 @@ class NodesAdapter(
     }
 
     fun setActionNodes(actionNodes: List<SortedNodeInfo>) {
-        val oldIds = mActionNodeIds.toSet()
-        val newIds = actionNodes.map { it.nodeId }.toSet()
-
         val nodesToUpdate = mutableSetOf<SortedNodeInfo>()
         // Items that were selected and now are not
-        mActionNodesList.forEach { if (it.nodeId !in newIds) nodesToUpdate.add(it) }
+        val oldNodes = mActionNodesList.toList()
+        oldNodes.forEach { node ->
+            if (actionNodes.none { it.isSameNodeAs(node) }) nodesToUpdate.add(node)
+        }
         // Items that were not selected and now are
-        actionNodes.forEach { if (it.nodeId !in oldIds) nodesToUpdate.add(it) }
+        actionNodes.forEach { node ->
+            if (oldNodes.none { it.isSameNodeAs(node) }) nodesToUpdate.add(node)
+        }
 
         this.mActionNodesList.apply {
             clear()
             addAll(actionNodes)
-        }
-        this.mActionNodeIds.apply {
-            clear()
-            addAll(newIds)
         }
         nodesToUpdate.forEach {
             notifyNodeChanged(it)
@@ -299,7 +298,7 @@ class NodesAdapter(
         val node = mNodeSortedList.get(position)
 
         // Node selection
-        val isSelected = mActionNodeIds.contains(node.nodeId)
+        val isSelected = mActionNodesList.any { it.isSameNodeAs(node) }
         holder.container.isSelected = isSelected
 
         // Assign text
@@ -445,7 +444,10 @@ class NodesAdapter(
         // Assign image
         holder.imageIdentifier?.setColorFilter(iconColor)
         holder.icon.apply {
-            iconDrawableFactory.assignDatabaseIcon(this, node.icon, iconColor)
+            // An entry found in another open database has its own custom icons
+            val nodeIconDrawableFactory = OpenDatabases[(node as? EntryInfo)?.databaseId]
+                ?.iconDrawableFactory ?: iconDrawableFactory
+            nodeIconDrawableFactory.assignDatabaseIcon(this, node.icon, iconColor)
             // Relative size of the icon
             layoutParams?.apply {
                 height = (mIconDefaultDimension * mPrefSizeMultiplier).toInt()

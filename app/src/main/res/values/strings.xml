@@ -480,6 +480,11 @@
     <string name="clipboard_explanation_summary">Copy entry fields using the clipboard of your device</string>
     <string name="clipboard_warning">If automatic deletion of clipboard fails, delete its history manually.</string>
     <string name="lock">Lock</string>
+    <string name="open_another_database">Open another database</string>
+    <string name="close_database">Close</string>
+    <string name="close_database_name">Close %1$s</string>
+    <string name="error_close_database_in_use">Wait for the end of the current operation to close the database</string>
+    <string name="select_database_to_save">Save in which database?</string>
     <string name="lock_database_screen_off_title">Screen lock</string>
     <string name="lock_database_screen_off_summary">Lock the database after a few seconds once the screen is off</string>
     <string name="lock_database_back_root_title">Press \'Back\' to lock</string>

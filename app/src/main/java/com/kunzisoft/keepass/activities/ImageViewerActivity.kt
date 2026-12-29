@@ -34,10 +34,12 @@ import com.igreenwood.loupe.Loupe
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.activities.legacy.DatabaseLockActivity
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.database.addDatabaseId
 import com.kunzisoft.keepass.database.element.Attachment
 import com.kunzisoft.keepass.tasks.BinaryDatabaseManager
 import com.kunzisoft.keepass.utils.getParcelableExtraCompat
 import kotlin.math.max
+import java.util.UUID
 
 class ImageViewerActivity : DatabaseLockActivity() {
 
@@ -149,8 +151,9 @@ class ImageViewerActivity : DatabaseLockActivity() {
 
         private const val IMAGE_ATTACHMENT_TAG = "IMAGE_ATTACHMENT_TAG"
 
-        fun getInstance(context: Context, imageAttachment: Attachment) {
+        fun getInstance(context: Context, imageAttachment: Attachment, databaseId: UUID?) {
             context.startActivity(Intent(context, ImageViewerActivity::class.java).apply {
+                addDatabaseId(databaseId)
                 putExtra(IMAGE_ATTACHMENT_TAG, imageAttachment)
             })
         }

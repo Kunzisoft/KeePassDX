@@ -46,6 +46,7 @@ import com.kunzisoft.keepass.tasks.BinaryDatabaseManager
 import com.kunzisoft.keepass.view.collapse
 import com.kunzisoft.keepass.view.expand
 import kotlin.math.max
+import java.util.UUID
 
 
 class EntryAttachmentsItemsAdapter(val context: Context)
@@ -87,6 +88,8 @@ class EntryAttachmentsItemsAdapter(val context: Context)
     var onListSizeChangedListener: ((previousSize: Int, newSize: Int)->Unit)? = null
 
     var binaryCache: BinaryCache? = null
+    // Database of the attachments, to open them in the viewer
+    var databaseId: UUID? = null
     var onItemClickListener: ((item: EntryAttachmentState)->Unit)? = null
 
     // Approximately
@@ -146,7 +149,7 @@ class EntryAttachmentsItemsAdapter(val context: Context)
                 visibility = View.GONE
             }
             this.setOnClickListener {
-                ImageViewerActivity.getInstance(context, entryAttachmentState.attachment)
+                ImageViewerActivity.getInstance(context, entryAttachmentState.attachment, databaseId)
             }
         }
         holder.binaryFileBroken.apply {

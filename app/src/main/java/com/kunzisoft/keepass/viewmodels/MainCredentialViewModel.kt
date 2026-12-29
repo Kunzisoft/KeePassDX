@@ -11,6 +11,7 @@ import com.kunzisoft.keepass.credentialprovider.SpecialMode
 import com.kunzisoft.keepass.credentialprovider.TypeMode
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.MainCredential
+import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.model.CipherEncryptDatabase
 import com.kunzisoft.keepass.settings.PreferencesUtil
@@ -50,6 +51,9 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
     private var mForceUserVerificationMode: Boolean = false
 
     private var mIsDefaultDatabase: Boolean = false
+
+    // true when the user has asked to open the database from this screen
+    private var mDatabaseRequested: Boolean = false
 
     private var mFileDatabaseHistoryAction: FileDatabaseHistoryAction? = null
 
@@ -145,28 +149,21 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
     }
 
     fun onDatabaseRetrieved(database: ContextualDatabase) {
-        if (databaseFileUri != null
-            && database.fileUri != null
-            && databaseFileUri != database.fileUri) {
-            viewModelScope.launch {
-                _databaseFileEvent.emit(
-                    DatabaseFileEvent.ShowWarningDatabaseAlreadyOpened(
-                        databaseUriAlreadyOpened = databaseFileUri,
-                        databaseUriLoaded = database.fileUri
-                    )
-                )
-            }
-        } else {
-            if (database.loaded) {
+        // Another database can already be open, only wait for the requested one
+        val requestedDatabase = databaseFileUri?.let { OpenDatabases.findByUri(it) }
+            ?: if (databaseFileUri == null) database else null
+        if (requestedDatabase?.loaded == true) {
+            if (mDatabaseRequested) {
+                mDatabaseRequested = false
                 // Save the default read-only state
                 PreferencesUtil.setReadOnlyEnabledByDefault(getApplication(), readOnly)
                 // Save the default user verification state
                 PreferencesUtil.setUserVerificationModeEnabledByDefault(getApplication(), userVerificationMode)
-                // Clear credentials
-                viewModelScope.launch {
-                    // Open the group activity
-                    _databaseFileEvent.emit(DatabaseFileEvent.OpenGroup(database))
-                }
+            }
+            // Clear credentials
+            viewModelScope.launch {
+                // Open the group activity
+                _databaseFileEvent.emit(DatabaseFileEvent.OpenGroup(requestedDatabase))
             }
         }
     }
@@ -191,6 +188,7 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
                     )
                 )
             } else {
+                mDatabaseRequested = true
                 // Show the progress dialog and load the database
                 databaseFileUri?.let { databaseUri ->
                     _databaseFileEvent.emit(
@@ -300,10 +298,6 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
             val readOnly: Boolean = true,
             val allowUserVerification: Boolean = true,
             val cipherEncryptDatabase: CipherEncryptDatabase? = null,
-        ) : DatabaseFileEvent()
-        data class ShowWarningDatabaseAlreadyOpened(
-            val databaseUriAlreadyOpened: Uri? = null,
-            val databaseUriLoaded: Uri? = null,
         ) : DatabaseFileEvent()
     }
 

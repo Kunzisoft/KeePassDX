@@ -34,6 +34,7 @@ import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.app.AppLifecycleObserver
 import com.kunzisoft.keepass.credentialprovider.magikeyboard.MagikeyboardService
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.services.KeyboardEntryNotificationService
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.timeout.TimeoutHelper
@@ -114,6 +115,16 @@ open class LockReceiver(private var lockAction: () -> Unit) : BroadcastReceiver(
                     else -> {}
                 }
             }
+        } else {
+            // Do not lose the request, lock as soon as the current action is finished
+            when (intent.action) {
+                LOCK_ACTION -> TimeoutHelper.requestLockAfterAction()
+                Intent.ACTION_SCREEN_OFF -> {
+                    if (PreferencesUtil.isLockDatabaseWhenScreenShutOffEnable(context))
+                        TimeoutHelper.requestLockAfterAction()
+                }
+                else -> {}
+            }
         }
     }
 
@@ -167,7 +178,10 @@ fun Context.sendInternalBroadcast(action: String) {
     sendBroadcast(Intent(action).setPackage(packageName))
 }
 
-fun Context.closeDatabase(database: ContextualDatabase?) {
+/**
+ * Close all the open databases
+ */
+fun Context.closeDatabases() {
     // Stop the Magikeyboard service
     stopService(Intent(this, KeyboardEntryNotificationService::class.java))
     MagikeyboardService.removeEntry(this)
@@ -178,8 +192,23 @@ fun Context.closeDatabase(database: ContextualDatabase?) {
         cancelAll()
     }
     // Clear data
-    database?.clearAndClose(this.getBinaryDir())
+    OpenDatabases.all.forEach { database ->
+        OpenDatabases.remove(database)
+        database.close(this)
+    }
 
     // Release not useful URI permission
+    applicationContext.releaseAllUnnecessaryPermissionUris()
+}
+
+/**
+ * Close only this [database] and keep the others open
+ */
+fun Context.closeDatabase(database: ContextualDatabase) {
+    // The keyboard can contain entries from this database
+    stopService(Intent(this, KeyboardEntryNotificationService::class.java))
+    MagikeyboardService.removeEntry(this)
+    OpenDatabases.remove(database)
+    database.close(this)
     applicationContext.releaseAllUnnecessaryPermissionUris()
 }

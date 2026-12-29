@@ -196,6 +196,7 @@ class EntryFragment: DatabaseFragment() {
 
     override fun onDatabaseRetrieved(database: ContextualDatabase) {
         attachmentsAdapter?.binaryCache = database.binaryCache
+        attachmentsAdapter?.databaseId = database.databaseId
     }
 
     override fun onDestroyView() {

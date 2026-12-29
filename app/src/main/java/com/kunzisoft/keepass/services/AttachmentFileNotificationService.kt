@@ -31,7 +31,9 @@ import androidx.core.app.ServiceCompat
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.DatabaseTaskProvider
+import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.database.element.Attachment
+import com.kunzisoft.keepass.database.retrieveDatabaseId
 import com.kunzisoft.keepass.model.AttachmentState
 import com.kunzisoft.keepass.model.EntryAttachmentState
 import com.kunzisoft.keepass.model.StreamDirection
@@ -357,7 +359,10 @@ class AttachmentFileNotificationService: LockNotificationService() {
                     // Add action to the list on start
                     attachmentNotificationList.add(attachmentNotification)
 
-                    mDatabase?.let { database ->
+                    OpenDatabases.getOrDefault(
+                        databaseId = intent.retrieveDatabaseId(),
+                        default = mDatabase
+                    )?.let { database ->
                         mainScope.launch {
                             AttachmentFileAction(attachmentNotification,
                                     database,

@@ -169,6 +169,16 @@ object TimeoutHelper {
         }
     }
 
+    // Lock requested when it was temporarily disabled
+    private var lockRequested = false
+
+    /**
+     * Remember that a lock was requested during an action, to perform it when the action is finished
+     */
+    fun requestLockAfterAction() {
+        lockRequested = true
+    }
+
     /**
      * Temporarily disable timeout, checkTime() function always return true
      */
@@ -181,5 +191,18 @@ object TimeoutHelper {
      */
     fun releaseTemporarilyDisableTimeout() {
         temporarilyDisableLock = false
+    }
+
+    /**
+     * Release the temporarily disable timeout and lock if it was requested during the action,
+     * return true in this case
+     */
+    fun releaseTemporarilyDisableTimeoutAndLockIfRequested(context: Context): Boolean {
+        releaseTemporarilyDisableTimeout()
+        return lockRequested.also {
+            lockRequested = false
+            if (it)
+                context.sendInternalBroadcast(LOCK_ACTION)
+        }
     }
 }
