@@ -119,6 +119,7 @@ class AutoOpenDatabasesRunnable(
     ): ContextualDatabase? {
         // Never open another file than the one of the URL or the one just selected
         val databaseUri = selectedUri
+            ?.let { context.contentResolver.getUriWithPermission(it) ?: it }
             ?: context.contentResolver.getUriWithPermission(entry.databaseUri)
         findOpenDatabase(databaseUri ?: entry.databaseUri)?.let { alreadyOpen ->
             if (entry.entryId == mRequestedEntryId)

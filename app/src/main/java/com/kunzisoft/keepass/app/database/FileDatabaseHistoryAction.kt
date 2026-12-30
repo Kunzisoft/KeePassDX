@@ -22,6 +22,7 @@ package com.kunzisoft.keepass.app.database
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.database.autoopen.AutoOpenPreferences
 import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.model.DatabaseFile
@@ -139,6 +140,10 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
             val used = withContext(Dispatchers.IO) {
                 databaseFileHistoryDao.getAll().any { entity ->
                     entity.databaseUri.parseUri()?.getTreeOfDocument() == treeUri
+                } || OpenDatabases.all.any {
+                    it.fileUri?.getTreeOfDocument() == treeUri
+                } || AutoOpenPreferences(applicationContext).filesInUse.any {
+                    it.getTreeOfDocument() == treeUri
                 }
             }
             result(used)
@@ -256,7 +261,20 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
                     PreferencesUtil.saveDefaultDatabasePath(applicationContext, newDatabaseUri)
                 }
             }
-            databaseUriReplacedResult?.invoke()
+            // Same file, keep its device unlock
+            val cipherDatabaseAction = CipherDatabaseAction.getInstance(applicationContext)
+            cipherDatabaseAction.getCipherDatabase(oldDatabaseUri) { cipherDatabase ->
+                if (cipherDatabase != null) {
+                    cipherDatabase.databaseUri = newDatabaseUri
+                    cipherDatabaseAction.addOrUpdateCipherDatabase(cipherDatabase) {
+                        cipherDatabaseAction.deleteByDatabaseUri(oldDatabaseUri) {
+                            databaseUriReplacedResult?.invoke()
+                        }
+                    }
+                } else {
+                    databaseUriReplacedResult?.invoke()
+                }
+            }
         }
     }
 

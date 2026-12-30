@@ -233,9 +233,10 @@ class MainCredentialActivity : DatabaseModeActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     mMainCredentialViewModel.databaseFileUIState.collect { state ->
-                        // Revoked file in a folder permission already persisted: use it, no message
+                        // File in a folder permission already persisted: use it, no message.
+                        // Even if it's not yet revoked, it can be when the database is open
                         val databaseUri = mMainCredentialViewModel.databaseFileUri
-                        val documentInTree = if (state.showFileRevokedErrorMessage && databaseUri != null)
+                        val documentInTree = if (databaseUri != null)
                             contentResolver.getDocumentInPersistedTree(databaseUri)
                         else null
                         if (databaseUri != null && documentInTree != null) {

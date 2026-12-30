@@ -202,7 +202,8 @@ object UriUtil {
      * null if there is none
      */
     fun ContentResolver.getUriWithPermission(documentUri: Uri): Uri? {
-        return persistedUriPermissions
+        // The permission of a folder first, not revoked when the file is replaced
+        return getDocumentInPersistedTree(documentUri.withoutTree()) ?: persistedUriPermissions
             .firstOrNull { it.isReadPermission && it.uri.isSameDocument(documentUri) }
             ?.uri
     }
@@ -282,6 +283,36 @@ object UriUtil {
             return false
         val segments = this.pathSegments
         return segments.size == 4 && segments[0] == PATH_TREE && segments[2] == PATH_DOCUMENT
+    }
+
+    /**
+     * Same document without the tree used to access it, to share its location with other apps
+     */
+    fun Uri.withoutTree(): Uri {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP || !this.isDocumentInTree())
+            return this
+        return DocumentsContract.buildDocumentUri(
+            this.authority,
+            DocumentsContract.getDocumentId(this)
+        )
+    }
+
+    /**
+     * Folder to show first to access this file: the one of [other] if it also contains this file,
+     * to need a single selection for both, or the one of this file
+     */
+    fun Uri.getFolderSharedWith(other: Uri?): Uri? {
+        if (!this.canBeAccessedFromFolder())
+            return null
+        val otherParent = other?.withoutTree()?.getParentFolder()
+        return if (otherParent != null
+            && otherParent.authority == this.authority
+            && isDocumentIdInFolder(
+                DocumentsContract.getDocumentId(otherParent),
+                DocumentsContract.getDocumentId(this)
+            )) otherParent
+        else
+            this.getParentFolder()
     }
 
     /**

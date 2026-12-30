@@ -38,6 +38,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AlertDialog
@@ -120,6 +121,11 @@ import com.kunzisoft.keepass.utils.AppUtil.isContributingUser
 import com.kunzisoft.keepass.utils.AppUtil.openContributionLink
 import com.kunzisoft.keepass.utils.KeyboardUtil.hideKeyboard
 import com.kunzisoft.keepass.utils.TimeUtil.datePickerToDataDate
+import com.kunzisoft.keepass.utils.UriUtil.canBeAccessedFromFolder
+import com.kunzisoft.keepass.utils.UriUtil.getDocumentInTree
+import com.kunzisoft.keepass.utils.UriUtil.getFolderSharedWith
+import com.kunzisoft.keepass.utils.UriUtil.takeTreePermission
+import com.kunzisoft.keepass.utils.UriUtil.withoutTree
 import com.kunzisoft.keepass.utils.getParcelableCompat
 import com.kunzisoft.keepass.view.AddNodeButtonView
 import com.kunzisoft.keepass.view.NavigationDatabaseView
@@ -184,7 +190,7 @@ class GroupActivity : DatabaseLockActivity() {
 
     // Manage the "AutoOpen" group
     private var mAutoOpenDialog: AlertDialog? = null
-    // Only defined during the selection of the file
+    // Only defined during the selection of the file or of its folder
     private var mAutoOpenProblemToSolve: AutoOpenProblem? = null
     private var autoOpenFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile { uri ->
         val problem = mAutoOpenProblemToSolve
@@ -200,6 +206,18 @@ class GroupActivity : DatabaseLockActivity() {
             showNextAutoOpenProblem()
         }
     }
+
+    // Folder of the file, its permission is not revoked when a sync app replaces the file
+    private val autoOpenFolderResultLauncher = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { treeUri ->
+            val problem = mAutoOpenProblemToSolve
+            mAutoOpenProblemToSolve = null
+            if (problem != null && treeUri != null)
+                openFromFolder(problem, treeUri)
+            else
+                showNextAutoOpenProblem()
+        }
+    } else null
 
     // Manage "merge from" and "save to"
     private var openDatabaseToMergeFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile { uri ->
@@ -1044,9 +1062,11 @@ class GroupActivity : DatabaseLockActivity() {
             .setOnCancelListener { AutoOpenProblems.remove(problem) }
         when (problem.type) {
             AutoOpenProblem.Type.DATABASE_ACCESS_NEEDED -> {
-                val actions = mutableListOf<Pair<Int, () -> Unit>>(
-                    R.string.auto_open_select_file to { selectAutoOpenFile(problem) }
-                )
+                val actions = mutableListOf<Pair<Int, () -> Unit>>()
+                if (autoOpenFolderResultLauncher != null
+                    && problem.databaseUri.withoutTree().canBeAccessedFromFolder())
+                    actions.add(R.string.database_folder_access to { selectAutoOpenFolder(problem) })
+                actions.add(R.string.auto_open_select_file to { selectAutoOpenFile(problem) })
                 if (!problem.requested)
                     actions.add(R.string.auto_open_never_ask to {
                         AutoOpenPreferences(this).ignore(problem.entryId)
@@ -1099,6 +1119,53 @@ class GroupActivity : DatabaseLockActivity() {
         mAutoOpenProblemToSolve = problem
         AutoOpenProblems.remove(problem)
         openFile(autoOpenFileResultLauncher)
+    }
+
+    private fun selectAutoOpenFolder(problem: AutoOpenProblem) {
+        mAutoOpenProblemToSolve = problem
+        AutoOpenProblems.remove(problem)
+        try {
+            autoOpenFolderResultLauncher?.launch(
+                problem.databaseUri.withoutTree().getFolderSharedWith(
+                    OpenDatabases[problem.databaseId]?.fileUri
+                )
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "Unable to open the folder selection", e)
+            mAutoOpenProblemToSolve = null
+            showFolderError(R.string.error_folder_access)
+        }
+    }
+
+    private fun openFromFolder(problem: AutoOpenProblem, treeUri: Uri) {
+        if (problem.databaseUri.withoutTree().getDocumentInTree(treeUri) == null) {
+            // The permission is not kept
+            showFolderError(R.string.error_folder_access_database_not_found)
+            AutoOpenProblems.add(listOf(problem))
+            return
+        }
+        try {
+            contentResolver.takeTreePermission(treeUri)
+        } catch (e: Exception) {
+            Log.e(TAG, "Unable to take the folder permission", e)
+            showFolderError(R.string.error_folder_access)
+            return
+        }
+        if (problem.requested) {
+            mDatabaseViewModel.autoOpenDatabases(
+                databaseId = problem.databaseId,
+                entryId = problem.entryId,
+                requested = true
+            )
+        } else {
+            // The folder can contain the files of the other entries
+            AutoOpenProblems.removeAll(problem.databaseId)
+            mDatabaseViewModel.autoOpenDatabases(problem.databaseId)
+        }
+    }
+
+    private fun showFolderError(messageId: Int) {
+        Toast.makeText(this, messageId, Toast.LENGTH_LONG).show()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

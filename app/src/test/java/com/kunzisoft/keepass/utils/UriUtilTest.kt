@@ -4,13 +4,16 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import com.kunzisoft.keepass.utils.UriUtil.canBeAccessedFromFolder
 import com.kunzisoft.keepass.utils.UriUtil.getDocumentInTree
+import com.kunzisoft.keepass.utils.UriUtil.getFolderSharedWith
 import com.kunzisoft.keepass.utils.UriUtil.getParentDocumentId
 import com.kunzisoft.keepass.utils.UriUtil.getParentFolder
 import com.kunzisoft.keepass.utils.UriUtil.getTreeOfDocument
 import com.kunzisoft.keepass.utils.UriUtil.isDocumentIdInFolder
 import com.kunzisoft.keepass.utils.UriUtil.isDocumentInTree
 import com.kunzisoft.keepass.utils.UriUtil.isFolderIdBlockedFromTree
+import com.kunzisoft.keepass.utils.UriUtil.isSameDocument
 import com.kunzisoft.keepass.utils.UriUtil.isTree
+import com.kunzisoft.keepass.utils.UriUtil.withoutTree
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -116,5 +119,26 @@ class UriUtilTest {
         assertNull(file.getDocumentInTree(Uri.parse("content://$authority/tree/primary%3Async%2FOther")))
         assertNull(file.getDocumentInTree(Uri.parse("content://$authority/tree/primary%3Async%2FKeeP")))
         assertNull(file.getDocumentInTree(Uri.parse("content://com.example.documents/tree/primary%3Async")))
+    }
+
+    @Test
+    fun testFolderSharedWithAnotherDatabase() {
+        fun file(id: String) = DocumentsContract.buildDocumentUri(
+            "com.android.externalstorage.documents", id)
+        val main = file("primary:sync/main.kdbx")
+        val child = file("primary:sync/work/work.kdbx")
+        // Folder of the main database, it also contains the other one
+        assertEquals(file("primary:sync"), child.getFolderSharedWith(main))
+        assertEquals(file("primary:sync/work"), child.getFolderSharedWith(null))
+        assertEquals(file("primary:sync"), main.getFolderSharedWith(child))
+        // Also when the main database is already accessed from its folder
+        val tree = DocumentsContract.buildTreeDocumentUri(
+            "com.android.externalstorage.documents", "primary:sync")
+        val mainInTree = main.getDocumentInTree(tree)!!
+        assertEquals(main, mainInTree.withoutTree())
+        assertEquals(main, main.withoutTree())
+        assertTrue(mainInTree.isSameDocument(main))
+        assertFalse(mainInTree.isSameDocument(child))
+        assertEquals(file("primary:sync"), child.getFolderSharedWith(mainInTree))
     }
 }
