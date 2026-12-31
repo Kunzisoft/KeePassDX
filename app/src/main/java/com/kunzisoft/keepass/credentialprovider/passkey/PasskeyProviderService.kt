@@ -58,6 +58,7 @@ import com.kunzisoft.keepass.credentialprovider.passkey.data.UserVerificationReq
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PassHelper.getOrigin
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.DatabaseTaskProvider
+import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.database.exception.RegisterInReadOnlyDatabaseException
 import com.kunzisoft.keepass.database.helper.SearchHelper
 import com.kunzisoft.keepass.model.SearchInfo
@@ -196,6 +197,32 @@ class PasskeyProviderService : CredentialProviderService() {
         // nothing to do
     }
 
+    private fun ContextualDatabase?.accountName(): String {
+        return this?.let { OpenDatabases.getLabel(it) }
+            ?: getString(R.string.credential_provider_database_username)
+    }
+
+    /**
+     * Description of a creation, with the name of the database if there are several choices
+     * because the system only shows the account name in a second screen
+     */
+    private fun ContextualDatabase.creationDescription(descriptionId: Int): String {
+        val description = getString(descriptionId)
+        return if (OpenDatabases.writable.size > 1)
+            "$description - ${accountName()}"
+        else
+            description
+    }
+
+    /**
+     * Open databases in which a credential can be created, the user selects one in the system UI
+     */
+    private fun retrieveWritableDatabases(): List<ContextualDatabase> {
+        return OpenDatabases.writable.ifEmpty {
+            throw RegisterInReadOnlyDatabaseException()
+        }
+    }
+
     /*
      * * * * PASSWORD * * * *
      */
@@ -241,6 +268,7 @@ class PasskeyProviderService : CredentialProviderService() {
                             context = applicationContext,
                             specialMode = SpecialMode.SELECTION,
                             nodeId = passwordEntry.nodeId,
+                            databaseId = passwordEntry.databaseId,
                             searchInfo = searchInfo,
                             userVerifiedWithAuth = false
                         )?.let { usagePendingIntent ->
@@ -319,7 +347,7 @@ class PasskeyProviderService : CredentialProviderService() {
     }
 
     private fun MutableList<CreateEntry>.addPendingIntentPasswordCreationNewEntry(
-        accountName: String,
+        database: ContextualDatabase,
         searchInfo: SearchInfo?
     ) {
         Log.d(TAG, "Add pending intent for registration in opened database to create new item")
@@ -327,16 +355,25 @@ class PasskeyProviderService : CredentialProviderService() {
             context = applicationContext,
             specialMode = SpecialMode.REGISTRATION,
             searchInfo = searchInfo,
+            databaseId = database.databaseId,
             userVerifiedWithAuth = false
         )?.let { pendingIntent ->
             this.add(
                 CreateEntry(
-                    accountName = accountName,
+                    accountName = database.accountName(),
                     icon = defaultIcon,
                     pendingIntent = pendingIntent,
-                    description = getString(R.string.password_creation_description)
+                    description = database.creationDescription(R.string.password_creation_description)
                 )
             )
+        }
+    }
+
+    private fun MutableList<CreateEntry>.addPendingIntentPasswordCreationNewEntries(
+        searchInfo: SearchInfo?
+    ) {
+        retrieveWritableDatabases().forEach { database ->
+            addPendingIntentPasswordCreationNewEntry(database, searchInfo)
         }
     }
 
@@ -351,35 +388,22 @@ class PasskeyProviderService : CredentialProviderService() {
         ) { searchInfo ->
             Log.d(TAG, "Build password search for $searchInfo")
 
-            val databaseName = mDatabase?.name
-            val accountName =
-                if (databaseName?.isBlank() != false)
-                    getString(R.string.credential_provider_database_username)
-                else databaseName
             SearchHelper.checkAutoSearchInfo(
                 context = this,
                 database = mDatabase,
                 searchInfo = searchInfo,
-                onItemsFound = { database, _ ->
-                    if (database.isReadOnly) {
-                        throw RegisterInReadOnlyDatabaseException()
-                    } else {
-                        createEntries.addPendingIntentPasswordCreationNewEntry(
-                            accountName = accountName,
-                            searchInfo = searchInfo
-                        )
-                    }
+                onItemsFound = { _, _ ->
+                    // To create a new entry in each writable database
+                    createEntries.addPendingIntentPasswordCreationNewEntries(
+                        searchInfo = searchInfo
+                    )
                     callback(createEntries)
                 },
-                onItemNotFound = { database ->
-                    if (database.isReadOnly) {
-                        throw RegisterInReadOnlyDatabaseException()
-                    } else {
-                        createEntries.addPendingIntentPasswordCreationNewEntry(
-                            accountName = accountName,
-                            searchInfo = searchInfo
-                        )
-                    }
+                onItemNotFound = { _ ->
+                    // To create a new entry in each writable database
+                    createEntries.addPendingIntentPasswordCreationNewEntries(
+                        searchInfo = searchInfo
+                    )
                     callback(createEntries)
                 },
                 onDatabaseClosed = {
@@ -392,7 +416,7 @@ class PasskeyProviderService : CredentialProviderService() {
                     )?.let { pendingIntent ->
                         createEntries.add(
                             CreateEntry(
-                                accountName = accountName,
+                                accountName = mDatabase.accountName(),
                                 icon = defaultIcon,
                                 pendingIntent = pendingIntent,
                                 description = getString(R.string.credential_provider_locked_database_description)
@@ -444,6 +468,7 @@ class PasskeyProviderService : CredentialProviderService() {
                         context = applicationContext,
                         specialMode = SpecialMode.SELECTION,
                         nodeId = passkeyEntry.nodeId,
+                        databaseId = passkeyEntry.databaseId,
                         searchInfo = searchInfo,
                         appOrigin = passkeyEntry.appOrigin,
                         userVerification = userVerification,
@@ -533,7 +558,7 @@ class PasskeyProviderService : CredentialProviderService() {
     }
 
     private fun MutableList<CreateEntry>.addPendingIntentPasskeyCreationNewEntry(
-        accountName: String,
+        database: ContextualDatabase,
         searchInfo: SearchInfo?,
         userVerification: UserVerificationRequirement
     ) {
@@ -543,17 +568,27 @@ class PasskeyProviderService : CredentialProviderService() {
             context = applicationContext,
             specialMode = SpecialMode.REGISTRATION,
             searchInfo = searchInfo,
+            databaseId = database.databaseId,
             userVerification = userVerification,
             userVerifiedWithAuth = false
         )?.let { pendingIntent ->
             this.add(
                 CreateEntry(
-                    accountName = accountName,
+                    accountName = database.accountName(),
                     icon = defaultIcon,
                     pendingIntent = pendingIntent,
-                    description = getString(R.string.passkey_creation_description)
+                    description = database.creationDescription(R.string.passkey_creation_description)
                 )
             )
+        }
+    }
+
+    private fun MutableList<CreateEntry>.addPendingIntentPasskeyCreationNewEntries(
+        searchInfo: SearchInfo?,
+        userVerification: UserVerificationRequirement
+    ) {
+        retrieveWritableDatabases().forEach { database ->
+            addPendingIntentPasskeyCreationNewEntry(database, searchInfo, userVerification)
         }
     }
 
@@ -561,11 +596,6 @@ class PasskeyProviderService : CredentialProviderService() {
         request: BeginCreatePublicKeyCredentialRequest,
         callback: (List<CreateEntry>) -> Unit
     ) {
-        val databaseName = mDatabase?.name
-        val accountName =
-            if (databaseName?.isBlank() != false)
-                getString(R.string.credential_provider_database_username)
-            else databaseName
         val createEntries: MutableList<CreateEntry> = mutableListOf()
         val publicKeyCredentialCreationOptions = PublicKeyCredentialCreationOptions(
             requestJson = request.requestJson,
@@ -579,30 +609,20 @@ class PasskeyProviderService : CredentialProviderService() {
             context = this,
             database = mDatabase,
             searchInfo = searchInfo,
-            onItemsFound = { database, _ ->
-                if (database.isReadOnly) {
-                    throw RegisterInReadOnlyDatabaseException()
-                } else {
-                    // To create a new entry
-                    createEntries.addPendingIntentPasskeyCreationNewEntry(
-                        accountName = accountName,
-                        searchInfo = searchInfo,
-                        userVerification = userVerification
-                    )
-                }
+            onItemsFound = { _, _ ->
+                // To create a new entry in each writable database
+                createEntries.addPendingIntentPasskeyCreationNewEntries(
+                    searchInfo = searchInfo,
+                    userVerification = userVerification
+                )
                 callback(createEntries)
             },
-            onItemNotFound = { database ->
-                // To create a new entry
-                if (database.isReadOnly) {
-                    throw RegisterInReadOnlyDatabaseException()
-                } else {
-                    createEntries.addPendingIntentPasskeyCreationNewEntry(
-                        accountName = accountName,
-                        searchInfo = searchInfo,
-                        userVerification = userVerification
-                    )
-                }
+            onItemNotFound = { _ ->
+                // To create a new entry in each writable database
+                createEntries.addPendingIntentPasskeyCreationNewEntries(
+                    searchInfo = searchInfo,
+                    userVerification = userVerification
+                )
                 callback(createEntries)
             },
             onDatabaseClosed = {
@@ -616,7 +636,7 @@ class PasskeyProviderService : CredentialProviderService() {
                 )?.let { pendingIntent ->
                     createEntries.add(
                         CreateEntry(
-                            accountName = accountName,
+                            accountName = mDatabase.accountName(),
                             icon = defaultIcon,
                             pendingIntent = pendingIntent,
                             description = getString(R.string.credential_provider_locked_database_description)

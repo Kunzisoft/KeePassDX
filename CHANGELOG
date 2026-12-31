@@ -1,3 +1,8 @@
+KeePassDX(4.7.0)
+ * Open several databases at the same time, search, autofill and passkeys in all of them
+ * Open the databases of the "AutoOpen" group
+ * Keep access to databases replaced by a sync app with a permission on their folder #2573 (@JonMusker)
+
 KeePassDX(4.6.3)
  * Support Passkeys ES384 and ES512 #2850 (@yusei36)
  * Fix Passkey signature during manual selection #2857 #2858 (@miakh)

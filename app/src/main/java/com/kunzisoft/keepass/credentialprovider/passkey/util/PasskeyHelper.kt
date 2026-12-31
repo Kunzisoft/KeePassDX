@@ -58,6 +58,7 @@ import com.kunzisoft.keepass.credentialprovider.passkey.data.PublicKeyCredential
 import com.kunzisoft.keepass.credentialprovider.passkey.data.PublicKeyCredentialRequestOptions
 import com.kunzisoft.keepass.credentialprovider.passkey.data.PublicKeyCredentialUsageParameters
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PassHelper.addAppOrigin
+import com.kunzisoft.keepass.database.addDatabaseId
 import com.kunzisoft.keepass.model.AppOrigin
 import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.Passkey
@@ -111,6 +112,7 @@ object PasskeyHelper {
                 mReplyIntent.addPasskey(passkey)
                 mReplyIntent.addAppOrigin(entryInfo.appOrigin)
                 mReplyIntent.addNodeId(entryInfo.nodeId)
+                mReplyIntent.addDatabaseId(entryInfo.databaseId)
                 extras?.let {
                     mReplyIntent.putExtras(it)
                 }

@@ -44,6 +44,7 @@ import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.openFile
 import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.registerCreateDatabaseFile
 import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.registerOpenFile
 import com.kunzisoft.keepass.activities.legacy.DatabaseLockActivity
+import com.kunzisoft.keepass.database.addDatabaseId
 import com.kunzisoft.keepass.timeout.TimeoutHelper
 import com.kunzisoft.keepass.view.showError
 import com.kunzisoft.keepass.viewmodels.SetMainCredentialViewModel
@@ -51,6 +52,7 @@ import com.kunzisoft.keepass.viewmodels.SettingsViewModel
 import kotlinx.coroutines.launch
 import org.joda.time.DateTime
 import java.util.Properties
+import java.util.UUID
 
 open class SettingsActivity
     : DatabaseLockActivity(),
@@ -286,9 +288,10 @@ open class SettingsActivity
         private const val TAG_NESTED = "TAG_NESTED"
         private const val FRAGMENT_ARG = "FRAGMENT_ARG"
 
-        fun launch(activity: Activity, timeoutEnable: Boolean) {
+        fun launch(activity: Activity, timeoutEnable: Boolean, databaseId: UUID? = null) {
             val intent = Intent(activity, SettingsActivity::class.java)
             intent.putExtra(TIMEOUT_ENABLE_KEY, timeoutEnable)
+            intent.addDatabaseId(databaseId)
             if (!timeoutEnable) {
                 activity.startActivity(intent)
             } else if (TimeoutHelper.checkTimeAndLockIfTimeout(activity)) {

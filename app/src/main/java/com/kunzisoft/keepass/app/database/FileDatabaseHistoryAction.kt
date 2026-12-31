@@ -22,10 +22,13 @@ package com.kunzisoft.keepass.app.database
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import com.kunzisoft.keepass.database.OpenDatabases
+import com.kunzisoft.keepass.database.autoopen.AutoOpenPreferences
 import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.model.DatabaseFile
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.utils.SingletonHolderParameter
+import com.kunzisoft.keepass.utils.UriUtil.getTreeOfDocument
 import com.kunzisoft.keepass.utils.decodeUri
 import com.kunzisoft.keepass.utils.parseUri
 import com.kunzisoft.keepass.viewmodels.FileDatabaseInfo
@@ -129,6 +132,24 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
         }
     }
 
+    /**
+     * Whether a recent database, hidden or not, is accessed through this tree permission
+     */
+    fun isTreeUsed(treeUri: Uri, result: (Boolean) -> Unit) {
+        CoroutineScope(Dispatchers.Main).launch {
+            val used = withContext(Dispatchers.IO) {
+                databaseFileHistoryDao.getAll().any { entity ->
+                    entity.databaseUri.parseUri()?.getTreeOfDocument() == treeUri
+                } || OpenDatabases.all.any {
+                    it.fileUri?.getTreeOfDocument() == treeUri
+                } || AutoOpenPreferences(applicationContext).filesInUse.any {
+                    it.getTreeOfDocument() == treeUri
+                }
+            }
+            result(used)
+        }
+    }
+
     fun addOrUpdateDatabaseUri(
         databaseUri: Uri,
         keyFileUri: Uri? = null,
@@ -206,6 +227,57 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
         }
     }
 
+    /**
+     * Replace the URI of a database in the history, for the same file accessed through another
+     * permission, by keeping its alias, key file, hardware key, modes and default state
+     */
+    fun replaceDatabaseUri(
+        oldDatabaseUri: Uri,
+        newDatabaseUri: Uri,
+        databaseUriReplacedResult: (() -> Unit)? = null
+    ) {
+        CoroutineScope(Dispatchers.Main).launch {
+            withContext(Dispatchers.IO) {
+                try {
+                    databaseFileHistoryDao.getByDatabaseUri(oldDatabaseUri.toString())
+                        ?.let { oldFileDatabaseHistory ->
+                            val newFileDatabaseHistory = oldFileDatabaseHistory.copy(
+                                databaseUri = newDatabaseUri.toString(),
+                                updated = System.currentTimeMillis(),
+                            )
+                            if (databaseFileHistoryDao.getByDatabaseUri(
+                                    newFileDatabaseHistory.databaseUri) == null) {
+                                databaseFileHistoryDao.add(newFileDatabaseHistory)
+                            } else {
+                                databaseFileHistoryDao.update(newFileDatabaseHistory)
+                            }
+                            databaseFileHistoryDao.delete(oldFileDatabaseHistory)
+                        }
+                } catch (e: Exception) {
+                    Log.e(TAG, "Unable to replace database uri in history", e)
+                }
+                if (PreferencesUtil.getDefaultDatabasePath(applicationContext)
+                        ?.parseUri() == oldDatabaseUri) {
+                    PreferencesUtil.saveDefaultDatabasePath(applicationContext, newDatabaseUri)
+                }
+            }
+            // Same file, keep its device unlock
+            val cipherDatabaseAction = CipherDatabaseAction.getInstance(applicationContext)
+            cipherDatabaseAction.getCipherDatabase(oldDatabaseUri) { cipherDatabase ->
+                if (cipherDatabase != null) {
+                    cipherDatabase.databaseUri = newDatabaseUri
+                    cipherDatabaseAction.addOrUpdateCipherDatabase(cipherDatabase) {
+                        cipherDatabaseAction.deleteByDatabaseUri(oldDatabaseUri) {
+                            databaseUriReplacedResult?.invoke()
+                        }
+                    }
+                } else {
+                    databaseUriReplacedResult?.invoke()
+                }
+            }
+        }
+    }
+
     fun deleteDatabaseFile(
         databaseFileToDelete: DatabaseFile,
         databaseFileDeletedResult: (DatabaseFile?) -> Unit
@@ -213,6 +285,7 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
         CoroutineScope(Dispatchers.Main).launch {
             val result = withContext(Dispatchers.IO) {
                 databaseFileToDelete.databaseUri?.let { databaseUri ->
+                    AutoOpenPreferences(applicationContext).removeDatabaseInUse(databaseUri)
                     databaseFileHistoryDao.getByDatabaseUri(databaseUri.toString())
                         ?.let { fileDatabaseHistory ->
                             val returnValue = databaseFileHistoryDao.delete(fileDatabaseHistory)
@@ -254,6 +327,7 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
         CoroutineScope(Dispatchers.Main).launch {
             withContext(Dispatchers.IO) {
                 databaseFileHistoryDao.deleteAllKeyFiles()
+                AutoOpenPreferences(applicationContext).clearKeyFilesInUse()
             }
             result?.invoke()
         }
@@ -263,6 +337,7 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
         CoroutineScope(Dispatchers.Main).launch {
             withContext(Dispatchers.IO) {
                 databaseFileHistoryDao.deleteAll()
+                AutoOpenPreferences(applicationContext).clear()
             }
             result?.invoke()
         }

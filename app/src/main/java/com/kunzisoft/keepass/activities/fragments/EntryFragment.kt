@@ -106,6 +106,8 @@ class EntryFragment: DatabaseFragment() {
             onCopyActionClickListener = mEntryViewModel::requestCopyField
             // OTP timer updated
             onOtpUpdatedListener = mEntryViewModel::onOtpElementUpdated
+            // Link to another database
+            onDatabaseLinkClickListener = mEntryViewModel::requestOpenDatabase
         }
 
         attachmentsContainerView = view.findViewById(R.id.entry_attachments_container)
@@ -196,6 +198,7 @@ class EntryFragment: DatabaseFragment() {
 
     override fun onDatabaseRetrieved(database: ContextualDatabase) {
         attachmentsAdapter?.binaryCache = database.binaryCache
+        attachmentsAdapter?.databaseId = database.databaseId
     }
 
     override fun onDestroyView() {
@@ -205,6 +208,7 @@ class EntryFragment: DatabaseFragment() {
             onAskCopySafeClickListener = null
             onCopyActionClickListener = null
             onOtpUpdatedListener = null
+            onDatabaseLinkClickListener = null
         }
         attachmentsAdapter?.apply {
             onItemClickListener = null

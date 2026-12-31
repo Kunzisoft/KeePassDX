@@ -26,9 +26,11 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.activityViewModels
 import com.kunzisoft.keepass.R
+import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.database.element.MasterCredential
 import com.kunzisoft.keepass.utils.UriUtil.openUrl
 import com.kunzisoft.keepass.viewmodels.UserVerificationViewModel
@@ -43,6 +45,13 @@ class CheckDatabaseCredentialDialogFragment : DatabaseDialogFragment() {
             val builder = AlertDialog.Builder(activity)
             val inflater = activity.layoutInflater
             val rootView = inflater.inflate(R.layout.fragment_check_database_credential, null)
+            // Specify which password is expected if several databases are open
+            userVerificationViewModel.dataToVerify?.database?.let { database ->
+                if (OpenDatabases.all.size > 1) {
+                    rootView.findViewById<TextView>(R.id.user_verification_database_credential)
+                        ?.append("\n${OpenDatabases.getLabel(database) ?: ""}")
+                }
+            }
             val editText = rootView.findViewById<EditText>(R.id.setup_check_password_edit_text)
             editText.filters = arrayOf<InputFilter>(InputFilter.LengthFilter(
                 MasterCredential.CHECK_KEY_PASSWORD_LENGTH)

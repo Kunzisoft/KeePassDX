@@ -32,7 +32,7 @@ import com.kunzisoft.keepass.model.DatabaseInfo
 import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.RegisterInfo
 import com.kunzisoft.keepass.model.SnapFileDatabaseInfo
-import com.kunzisoft.keepass.utils.SingletonHolder
+import com.kunzisoft.keepass.utils.getBinaryDir
 import com.kunzisoft.keepass.viewmodels.FileDatabaseInfo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -171,7 +171,25 @@ class ContextualDatabase: DatabaseInfo() {
         this.fileUri = null
     }
 
-    companion object : SingletonHolder<ContextualDatabase>(::ContextualDatabase) {
+    /**
+     * Directory reserved for the temporary files of this database,
+     * so closing a database does not remove the files of another one
+     */
+    fun getBinaryDir(context: Context): File {
+        return File(context.getBinaryDir(), databaseId.toString()).apply { mkdirs() }
+    }
+
+    /**
+     * Clear all the data and remove the temporary files
+     */
+    fun close(context: Context) {
+        getBinaryDir(context).let { binaryDir ->
+            clearAndClose(binaryDir)
+            binaryDir.delete()
+        }
+    }
+
+    companion object {
         private val TAG = ContextualDatabase::class.java.name
     }
 }

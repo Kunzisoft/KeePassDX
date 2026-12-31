@@ -19,10 +19,12 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.activities.fragments.KeyGeneratorFragment
 import com.kunzisoft.keepass.activities.legacy.DatabaseLockActivity
+import com.kunzisoft.keepass.database.addDatabaseId
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.view.updateButtonPaddingStart
 import com.kunzisoft.keepass.viewmodels.KeyGeneratorViewModel
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 class KeyGeneratorActivity : DatabaseLockActivity() {
 
@@ -143,11 +145,13 @@ class KeyGeneratorActivity : DatabaseLockActivity() {
 
         fun launch(
             context: FragmentActivity,
+            databaseId: UUID?,
             resultLauncher: ActivityResultLauncher<Intent>
         ) {
             // Create an instance to return the picker icon
             resultLauncher.launch(
                 Intent(context, KeyGeneratorActivity::class.java)
+                    .addDatabaseId(databaseId)
             )
         }
     }

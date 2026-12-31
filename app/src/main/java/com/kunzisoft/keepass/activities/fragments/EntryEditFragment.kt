@@ -326,6 +326,7 @@ class EntryEditFragment: DatabaseFragment() {
         mAllowMultipleAttachments = database.allowMultipleAttachments == true
 
         attachmentsAdapter?.binaryCache = database.binaryCache
+        attachmentsAdapter?.databaseId = database.databaseId
 
         tagsAdapter = TagsProposalAdapter(
             requireContext(),

@@ -35,6 +35,7 @@ import androidx.core.text.util.LinkifyCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import com.kunzisoft.keepass.R
+import com.kunzisoft.keepass.database.autoopen.AutoOpenEntry.Companion.toContentUri
 import com.kunzisoft.keepass.database.element.Field
 import com.kunzisoft.keepass.database.element.security.ProtectedString
 import com.kunzisoft.keepass.model.AppOriginEntryField.APPLICATION_ID_FIELD_NAME
@@ -241,6 +242,11 @@ open class TextFieldView @JvmOverloads constructor(
 
     override var onRevealChanged: ((isRevealed: Boolean) -> Unit)? = null
 
+    /**
+     * Action when the value is the location of a database, must be defined before the value
+     */
+    var onDatabaseLinkClickListener: (() -> Unit)? = null
+
     private val clickListener = OnClickListener {
         if (isProtected) {
             onRevealChanged?.invoke(isRevealed())
@@ -293,6 +299,10 @@ open class TextFieldView @JvmOverloads constructor(
                         context.openExternalApp(packageName)
                     }
                 //}
+            }
+            onDatabaseLinkClickListener != null
+                    && valueView.text.toString().toContentUri() != null -> {
+                valueView.customLink { onDatabaseLinkClickListener?.invoke() }
             }
             else -> {
                 LinkifyCompat.addLinks(valueView, Linkify.WEB_URLS or Linkify.EMAIL_ADDRESSES)

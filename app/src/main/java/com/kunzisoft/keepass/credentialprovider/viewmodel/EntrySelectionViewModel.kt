@@ -16,6 +16,7 @@ import com.kunzisoft.keepass.credentialprovider.TypeMode
 import com.kunzisoft.keepass.credentialprovider.passkey.data.AndroidPrivilegedApp
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowLists
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.database.exception.RegisterInReadOnlyDatabaseException
 import com.kunzisoft.keepass.database.helper.SearchHelper
 import com.kunzisoft.keepass.model.EntryInfo
@@ -139,7 +140,9 @@ class EntrySelectionViewModel(application: Application): CredentialLauncherViewM
         searchInfo: SearchInfo
     ) {
         // If database is open
-        val readOnly = database?.isReadOnly != false
+        // Any open database can receive the new data
+        val databaseToRegister = OpenDatabases.writableOr(database)
+        val readOnly = databaseToRegister?.isReadOnly != false
         SearchHelper.checkAutoSearchInfo(
             context = getApplication(),
             database = database,
@@ -150,7 +153,7 @@ class EntrySelectionViewModel(application: Application): CredentialLauncherViewM
                     if (!readOnly) {
                         mCredentialUiState.value =
                             CredentialState.LaunchGroupActivityForRegistration(
-                                database = openedDatabase,
+                                database = databaseToRegister ?: openedDatabase,
                                 registerInfo = searchInfo.toRegisterInfo(),
                                 typeMode = TypeMode.DEFAULT
                             )
@@ -183,7 +186,7 @@ class EntrySelectionViewModel(application: Application): CredentialLauncherViewM
                     if (!readOnly) {
                         mCredentialUiState.value =
                             CredentialState.LaunchGroupActivityForRegistration(
-                                database = openedDatabase,
+                                database = databaseToRegister ?: openedDatabase,
                                 registerInfo = searchInfo.toRegisterInfo(),
                                 typeMode = TypeMode.DEFAULT
                             )

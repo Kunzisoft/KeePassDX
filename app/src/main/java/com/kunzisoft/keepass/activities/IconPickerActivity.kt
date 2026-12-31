@@ -46,6 +46,7 @@ import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.registerOpenF
 import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.setOpenFileClickListener
 import com.kunzisoft.keepass.activities.legacy.DatabaseLockActivity
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.database.addDatabaseId
 import com.kunzisoft.keepass.database.element.icon.IconImage
 import com.kunzisoft.keepass.database.element.icon.IconImageCustom
 import com.kunzisoft.keepass.settings.PreferencesUtil
@@ -63,6 +64,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.UUID
 
 
 class IconPickerActivity : DatabaseLockActivity() {
@@ -383,11 +385,13 @@ class IconPickerActivity : DatabaseLockActivity() {
         }
 
         fun launch(context: FragmentActivity,
+                   databaseId: UUID?,
                    previousIcon: IconImage?,
                    resultLauncher: ActivityResultLauncher<Intent>) {
             // Create an instance to return the picker icon
             resultLauncher.launch(
                 Intent(context, IconPickerActivity::class.java).apply {
+                        addDatabaseId(databaseId)
                         if (previousIcon != null)
                             putExtra(EXTRA_ICON, previousIcon)
                     }

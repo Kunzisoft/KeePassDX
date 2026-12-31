@@ -29,7 +29,6 @@ import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.tasks.ProgressTaskUpdater
 import com.kunzisoft.keepass.utils.AppUtil.getKdfLimits
 import com.kunzisoft.keepass.utils.clear
-import com.kunzisoft.keepass.utils.getBinaryDir
 
 class CreateDatabaseRunnable(
     context: Context,
@@ -57,7 +56,7 @@ class CreateDatabaseRunnable(
                 createData(databaseName, rootName, templateGroupName)
             }
         } catch (e: Exception) {
-            mDatabase.clearAndClose(context.getBinaryDir())
+            mDatabase.close(context)
             setError(e)
         }
 

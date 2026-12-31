@@ -101,6 +101,8 @@ class SearchViewModel(application: Application): AndroidViewModel(application) {
     }
 
     fun onDatabaseLoaded(database: ContextualDatabase) {
+        if (this.mDatabase != null && this.mDatabase != database)
+            mCurrentGroup = null
         this.mDatabase = database
         this.mNodeFilter = DefaultNodeFilter(
             database = mDatabase,
@@ -130,6 +132,14 @@ class SearchViewModel(application: Application): AndroidViewModel(application) {
                         fromGroup = mCurrentGroup?.nodeId,
                         max = SearchHelper.MAX_SEARCH_ENTRY
                     )
+                    // Also search in the other open databases, except in a specific group
+                    if (!searchParameters.searchInCurrentGroup) {
+                        SearchHelper.addSearchResultsFromOtherDatabases(
+                            searchGroup = searchGroup,
+                            database = database,
+                            searchParameters = searchParameters
+                        )
+                    }
                     val allowAdvancedSearch = !mSearchState.tempSearchInfo
                     val title = if (mSearchState.tempSearchInfo)
                         searchGroup.title

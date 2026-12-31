@@ -28,6 +28,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.IBinder
 import androidx.fragment.app.FragmentActivity
+import com.kunzisoft.keepass.database.addDatabaseId
 import com.kunzisoft.keepass.database.element.Attachment
 import com.kunzisoft.keepass.model.AttachmentState
 import com.kunzisoft.keepass.model.EntryAttachmentState
@@ -36,6 +37,7 @@ import com.kunzisoft.keepass.services.AttachmentFileNotificationService.Companio
 import com.kunzisoft.keepass.services.AttachmentFileNotificationService.Companion.ACTION_ATTACHMENT_FILE_START_UPLOAD
 import com.kunzisoft.keepass.services.AttachmentFileNotificationService.Companion.ACTION_ATTACHMENT_FILE_STOP_UPLOAD
 import com.kunzisoft.keepass.services.AttachmentFileNotificationService.Companion.ACTION_ATTACHMENT_REMOVE
+import java.util.UUID
 
 class AttachmentFileBinderManager {
 
@@ -129,11 +131,13 @@ class AttachmentFileBinderManager {
     fun startUploadAttachment(
         activity: FragmentActivity,
         uploadFileUri: Uri,
-        attachment: Attachment
+        attachment: Attachment,
+        databaseId: UUID?
     ) {
         start(
             activity = activity,
             bundle = Bundle().apply {
+                addDatabaseId(databaseId)
                 putParcelable(AttachmentFileNotificationService.FILE_URI_KEY, uploadFileUri)
                 putParcelable(AttachmentFileNotificationService.ATTACHMENT_KEY, attachment)
             },
@@ -153,11 +157,13 @@ class AttachmentFileBinderManager {
     fun startDownloadAttachment(
         activity: FragmentActivity,
         downloadFileUri: Uri,
-        attachment: Attachment
+        attachment: Attachment,
+        databaseId: UUID?
     ) {
         start(
             activity = activity,
             bundle = Bundle().apply {
+                addDatabaseId(databaseId)
                 putParcelable(AttachmentFileNotificationService.FILE_URI_KEY, downloadFileUri)
                 putParcelable(AttachmentFileNotificationService.ATTACHMENT_KEY, attachment)
             },

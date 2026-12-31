@@ -21,8 +21,10 @@ package com.kunzisoft.keepass.database.helper
 
 import android.content.Context
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.database.search.SearchParameters
 import com.kunzisoft.keepass.model.EntryInfo
+import com.kunzisoft.keepass.model.SearchGroupInfo
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.settings.PreferencesUtil.searchSubDomains
 import com.kunzisoft.keepass.timeout.TimeoutHelper
@@ -130,9 +132,39 @@ object SearchHelper {
     }
 
     /**
-     * Performs an automatic search based on [SearchInfo] and triggers callbacks based on results.
+     * Complete the results of the main [database] with those of the other open databases.
+     * The path of these entries starts with the name of their database.
+     */
+    fun addSearchResultsFromOtherDatabases(
+        searchGroup: SearchGroupInfo,
+        database: ContextualDatabase,
+        searchParameters: SearchParameters
+    ) {
+        OpenDatabases.startingWith(database)
+            .filter { it != database && it.loaded }
+            .forEach { otherDatabase ->
+                val remaining = MAX_SEARCH_ENTRY - searchGroup.numberOfSearchResults()
+                if (remaining <= 0)
+                    return
+                otherDatabase.createSearchGroupInfo(
+                    searchParameters = searchParameters,
+                    max = remaining
+                ).getSearchResults().forEach { entry ->
+                    entry.path = listOfNotNull(
+                        OpenDatabases.getLabel(otherDatabase),
+                        entry.path
+                    ).joinToString(" - ")
+                    searchGroup.addSearchResult(entry)
+                }
+            }
+    }
+
+    /**
+     * Performs an automatic search in all the open databases based on [SearchInfo]
+     * and triggers callbacks based on results.
+     * Each entry found contains the id of its own database.
      * @param context The application context.
-     * @param database The database to search in.
+     * @param database The first database to search in, provided to the callbacks.
      * @param searchInfo Information defining the search.
      * @param onItemsFound Callback triggered when matches are found.
      * @param onItemNotFound Callback triggered when no matches are found.
@@ -161,6 +193,11 @@ object SearchHelper {
                         searchParameters = searchParameters,
                         max = MAX_SEARCH_ENTRY
                     ).let { searchGroup ->
+                        addSearchResultsFromOtherDatabases(
+                            searchGroup = searchGroup,
+                            database = database,
+                            searchParameters = searchParameters
+                        )
                         if (searchGroup.numberOfSearchResults() > 0) {
                             onItemsFound.invoke(
                                 database,

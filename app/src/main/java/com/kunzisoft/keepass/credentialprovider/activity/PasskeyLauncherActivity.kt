@@ -49,6 +49,7 @@ import com.kunzisoft.keepass.credentialprovider.passkey.util.PassHelper.addAuthC
 import com.kunzisoft.keepass.credentialprovider.viewmodel.CredentialLauncherViewModel
 import com.kunzisoft.keepass.credentialprovider.viewmodel.PasskeyLauncherViewModel
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.database.addDatabaseId
 import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.model.AppOrigin
 import com.kunzisoft.keepass.model.SearchInfo
@@ -60,6 +61,7 @@ import com.kunzisoft.keepass.utils.AppUtil.randomRequestCode
 import com.kunzisoft.keepass.view.showAppPrivilegedDialog
 import com.kunzisoft.keepass.view.toastError
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 class PasskeyLauncherActivity : AuthenticationLauncherActivity() {
@@ -100,7 +102,8 @@ class PasskeyLauncherActivity : AuthenticationLauncherActivity() {
                     is PasskeyLauncherViewModel.UIState.ShowAppSignatureDialog -> {
                         showAppSignatureDialog(
                             temptingApp = uiState.temptingApp,
-                            nodeId = uiState.nodeId
+                            nodeId = uiState.nodeId,
+                            databaseId = uiState.databaseId
                         )
                     }
                     is PasskeyLauncherViewModel.UIState.UpdateEntry -> {
@@ -139,6 +142,7 @@ class PasskeyLauncherActivity : AuthenticationLauncherActivity() {
                             database = uiState.database,
                             typeMode = uiState.typeMode,
                             registerInfo = uiState.registerInfo,
+                            databaseSelected = uiState.databaseSelected,
                             activityResultLauncher = mPasskeyRegistrationActivityResultLauncher
                         )
                     }
@@ -224,7 +228,8 @@ class PasskeyLauncherActivity : AuthenticationLauncherActivity() {
      */
     private fun showAppSignatureDialog(
         temptingApp: AppOrigin,
-        nodeId: EntryId
+        nodeId: EntryId,
+        databaseId: UUID?
     ) {
         val isBrowserApp = temptingApp.androidOrigins.any { androidOrigin ->
             isInstalledBrowser(androidOrigin.packageName)
@@ -254,7 +259,8 @@ class PasskeyLauncherActivity : AuthenticationLauncherActivity() {
             )
             setPositiveButton(android.R.string.ok) { _, _ ->
                 passkeyLauncherViewModel.saveAppSignature(
-                    database = mDatabase,
+                    defaultDatabase = mDatabase,
+                    databaseId = databaseId,
                     temptingApp = temptingApp,
                     nodeId = nodeId
                 )
@@ -285,6 +291,7 @@ class PasskeyLauncherActivity : AuthenticationLauncherActivity() {
          *  - an entry node id if direct selection is requested
          *  - a group node id if direct registration is requested in a default group
          *  - an entry node id if overwriting is requested in an existing entry
+         * [databaseId] is the open database to use, null for the current one
          */
         fun getPendingIntent(
             context: Context,
@@ -292,6 +299,7 @@ class PasskeyLauncherActivity : AuthenticationLauncherActivity() {
             searchInfo: SearchInfo? = null,
             appOrigin: AppOrigin? = null,
             nodeId: EntryId? = null,
+            databaseId: UUID? = null,
             userVerification: UserVerificationRequirement = UserVerificationRequirement.PREFERRED,
             userVerifiedWithAuth: Boolean = true
         ): PendingIntent? {
@@ -304,7 +312,8 @@ class PasskeyLauncherActivity : AuthenticationLauncherActivity() {
                     addSearchInfo(searchInfo)
                     addAppOrigin(appOrigin)
                     addNodeId(nodeId)
-                    addAuthCode(nodeId?.id)
+                    addDatabaseId(databaseId)
+                    addAuthCode(nodeId?.id, databaseId)
                     addUserVerification(userVerification, userVerifiedWithAuth)
                 },
                 PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT

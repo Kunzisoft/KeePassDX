@@ -326,6 +326,15 @@
     <string name="search_mode">Search mode</string>
     <string name="save_mode">Save mode</string>
     <string name="selection_mode">Selection mode</string>
+    <string name="auto_open_databases_title">AutoOpen</string>
+    <string name="auto_open_databases_summary">Also open the databases described in the \"AutoOpen\" group of an opened database</string>
+    <string name="auto_open_access_needed">No access to the database file of \"%1$s\"</string>
+    <string name="auto_open_select_file">Select the file</string>
+    <string name="auto_open_never_ask">Never for this entry</string>
+    <string name="auto_open_key_file_access_needed">AutoOpen of \"%1$s\": no access to the key file. The user name must contain its content:// location, and this file must have been selected once in the app.</string>
+    <string name="auto_open_hardware_key">AutoOpen of \"%1$s\": this database needs a hardware key, open it manually.</string>
+    <string name="auto_open_url_not_saved">\"%1$s\" is open, but the new location of the file could not be written in the URL of the entry.</string>
+    <string name="auto_open_error">AutoOpen of \"%1$s\" failed: %2$s</string>
     <string name="remember_database_locations_title">Remember databases locations</string>
     <string name="remember_database_locations_summary">Keeps track of where databases are stored</string>
     <string name="remember_keyfile_locations_title">Remember keyfile locations</string>
@@ -379,6 +388,9 @@
     <string name="warning_password_encoding">Avoid password characters outside of text encoding format in database file (unrecognized chars are converted to the same letter).</string>
     <string name="warning_database_read_only">Grant file write access to save database changes</string>
     <string name="warning_database_link_revoked">Access to the file revoked by the file manager</string>
+    <string name="database_folder_access">Allow access to the folder</string>
+    <string name="error_folder_access_database_not_found">The selected folder does not contain this database, select its folder or a parent folder.</string>
+    <string name="error_folder_access">Unable to keep access to the folder</string>
     <string name="warning_database_already_opened">A database is already open, close it first to open the new one</string>
     <string name="warning_empty_password">Continue without password unlocking protection?</string>
     <string name="warning_no_encryption_key">Continue without encryption key?</string>
@@ -480,6 +492,11 @@
     <string name="clipboard_explanation_summary">Copy entry fields using the clipboard of your device</string>
     <string name="clipboard_warning">If automatic deletion of clipboard fails, delete its history manually.</string>
     <string name="lock">Lock</string>
+    <string name="open_another_database">Open another database</string>
+    <string name="close_database">Close</string>
+    <string name="close_database_name">Close %1$s</string>
+    <string name="error_close_database_in_use">Wait for the end of the current operation to close the database</string>
+    <string name="select_database_to_save">Save in which database?</string>
     <string name="lock_database_screen_off_title">Screen lock</string>
     <string name="lock_database_screen_off_summary">Lock the database after a few seconds once the screen is off</string>
     <string name="lock_database_back_root_title">Press \'Back\' to lock</string>

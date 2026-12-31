@@ -26,6 +26,7 @@ import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.setActivity
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.DatabaseTaskProvider.Companion.startDatabaseService
 import com.kunzisoft.keepass.database.MainCredential
+import com.kunzisoft.keepass.database.retrieveDatabaseId
 import com.kunzisoft.keepass.model.SnapFileDatabaseInfo
 import com.kunzisoft.keepass.tasks.ActionRunnable
 import com.kunzisoft.keepass.tasks.ProgressTaskDialogFragment
@@ -104,6 +105,10 @@ abstract class DatabaseActivity : StylishActivity(), DatabaseRetrieval {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Only use the database requested, if any
+        if (isLinkedToDatabase())
+            mDatabaseViewModel.databaseId = intent.retrieveDatabaseId()
 
         if (savedInstanceState != null
             && savedInstanceState.containsKey(CREDENTIAL_RESULT_LAUNCHER_KEY)
@@ -226,6 +231,11 @@ abstract class DatabaseActivity : StylishActivity(), DatabaseRetrieval {
     override fun onDatabaseRetrieved(database: ContextualDatabase) {
         // optional method implementation
     }
+
+    /**
+     * true if this activity must keep the same database until it is closed
+     */
+    protected open fun isLinkedToDatabase(): Boolean = true
 
     open fun manageDatabaseInfo(): Boolean  = true
 

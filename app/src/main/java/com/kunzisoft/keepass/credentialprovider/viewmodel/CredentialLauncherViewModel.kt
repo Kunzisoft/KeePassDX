@@ -13,6 +13,9 @@ import com.kunzisoft.keepass.credentialprovider.TypeMode
 import com.kunzisoft.keepass.credentialprovider.passkey.data.AndroidPrivilegedApp
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowLists.addCustomPrivilegedApps
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.database.OpenDatabases
+import com.kunzisoft.keepass.database.containsDatabaseId
+import com.kunzisoft.keepass.database.retrieveDatabaseId
 import com.kunzisoft.keepass.model.RegisterInfo
 import com.kunzisoft.keepass.model.SearchInfo
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -20,6 +23,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 abstract class CredentialLauncherViewModel(application: Application): AndroidViewModel(application) {
 
@@ -132,6 +136,23 @@ abstract class CredentialLauncherViewModel(application: Application): AndroidVie
     }
 
     /**
+     * Retrieve the database requested by the [intent] or by default the [database].
+     * Never use another database if the one requested is closed.
+     */
+    protected fun retrieveRequestedDatabase(
+        intent: Intent,
+        database: ContextualDatabase?
+    ): ContextualDatabase? {
+        val databaseId = intent.retrieveDatabaseId() ?: return database
+        return OpenDatabases[databaseId]
+            ?: throw IOException("The requested database is closed")
+    }
+
+    protected fun isRequestedDatabaseClosed(intent: Intent): Boolean {
+        return intent.containsDatabaseId() && OpenDatabases[intent.retrieveDatabaseId()] == null
+    }
+
+    /**
      * Launch the main action
      */
     protected abstract suspend fun launchAction(
@@ -150,7 +171,9 @@ abstract class CredentialLauncherViewModel(application: Application): AndroidVie
         data class LaunchGroupActivityForRegistration(
             val database: ContextualDatabase,
             val registerInfo: RegisterInfo?,
-            val typeMode: TypeMode
+            val typeMode: TypeMode,
+            // true if the user has already chosen the database
+            val databaseSelected: Boolean = false
         ): CredentialState()
         data class LaunchFileDatabaseSelectActivityForSelection(
             val searchInfo: SearchInfo?,

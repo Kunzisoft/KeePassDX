@@ -52,9 +52,12 @@ import com.kunzisoft.keepass.credentialprovider.passkey.util.PasskeyHelper.retri
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PasskeyHelper.retrievePasskeyUsageRequestParameters
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowLists
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.database.OpenDatabases
+import com.kunzisoft.keepass.database.containsDatabaseId
 import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.database.exception.RegisterInReadOnlyDatabaseException
 import com.kunzisoft.keepass.database.helper.SearchHelper
+import com.kunzisoft.keepass.database.retrieveDatabaseId
 import com.kunzisoft.keepass.model.AppOrigin
 import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.Passkey
@@ -105,20 +108,22 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
 
     fun showAppSignatureDialog(
         temptingApp: AppOrigin,
-        nodeId: EntryId
+        nodeId: EntryId,
+        databaseId: UUID?
     ) {
-        mUiState.value = UIState.ShowAppSignatureDialog(temptingApp, nodeId)
+        mUiState.value = UIState.ShowAppSignatureDialog(temptingApp, nodeId, databaseId)
     }
 
     fun saveAppSignature(
-        database: ContextualDatabase?,
+        defaultDatabase: ContextualDatabase?,
+        databaseId: UUID?,
         temptingApp: AppOrigin,
         nodeId: EntryId
     ) {
         viewModelScope.launch(CoroutineExceptionHandler { _, e ->
             showError(e)
         }) {
-            database?.let {
+            OpenDatabases.getOrDefault(databaseId, defaultDatabase)?.let { database ->
                 if (database.isReadOnly)
                     throw RegisterInReadOnlyDatabaseException()
                 // Update the entry with app signature
@@ -148,7 +153,10 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
         database: ContextualDatabase?
     ) {
         // Launch with database when a nodeId is present
-        if ((database != null && database.loaded) || intent.retrieveNodeId() == null) {
+        // or to show an error if its database is closed
+        if ((database != null && database.loaded)
+            || intent.retrieveNodeId() == null
+            || isRequestedDatabaseClosed(intent)) {
             super.launchActionIfNeeded(intent, specialMode, database)
         }
     }
@@ -165,11 +173,12 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
         intent.removeAppOrigin()
         intent.removeNodeId()
         checkSecurity(intent, nodeId)
+        val requestedDatabase = retrieveRequestedDatabase(intent, database)
         when (specialMode) {
             SpecialMode.SELECTION -> {
                 launchSelection(
                     intent = intent,
-                    database = database,
+                    database = requestedDatabase,
                     nodeId = nodeId,
                     searchInfo = searchInfo,
                     appOrigin = appOrigin
@@ -180,7 +189,7 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
                 // launchRegistration(database, nodeId, mSearchInfo)
                 launchRegistration(
                     intent = intent,
-                    database = database,
+                    database = requestedDatabase,
                     nodeId = null,
                     searchInfo = searchInfo
                 )
@@ -312,7 +321,7 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
                     setResult(result, lockDatabase = mLockDatabaseAfterSelection)
                 } catch (e: SignatureNotFoundException) {
                     // Request the dialog if signature exception
-                    showAppSignatureDialog(e.temptingApp, nodeId)
+                    showAppSignatureDialog(e.temptingApp, nodeId, database.databaseId)
                 }
             } ?: throw IOException("Usage parameters is null")
         }
@@ -328,7 +337,7 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
             Log.e(TAG, "Unable to create selection response for passkey", e)
             if (e is SignatureNotFoundException) {
                 intent?.retrieveNodeId()?.let { nodeId ->
-                    showAppSignatureDialog(e.temptingApp, nodeId)
+                    showAppSignatureDialog(e.temptingApp, nodeId, intent.retrieveDatabaseId())
                 } ?: cancelResult()
             } else {
                 showError(e)
@@ -348,6 +357,14 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
                             ?: throw IOException("App origin is null")
                         intent.removePasskey()
                         intent.removeAppOrigin()
+                        // The user was verified with the requesting database, that of the
+                        // selected entry may not allow it
+                        val selectedDatabase =
+                            OpenDatabases.getOrDefault(intent.retrieveDatabaseId(), database)
+                                ?: throw IOException("The selected database is closed")
+                        val userVerified = mUserVerified
+                                && (selectedDatabase == database
+                                    || selectedDatabase.allowUserVerification)
                         mUsageParameters?.let { usageParameters ->
                             // Check verified origin
                             PendingIntentHandler.setGetCredentialResponse(
@@ -360,7 +377,7 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
                                             appOrigin = appOrigin
                                         ),
                                         passkey = passkey,
-                                        userVerified = mUserVerified,
+                                        userVerified = userVerified,
                                         defaultBackupEligibility = mBackupEligibility,
                                         defaultBackupState = mBackupState
                                     )
@@ -425,18 +442,20 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
                                 )
                                 mCredentialUiState.value =
                                     CredentialState.LaunchGroupActivityForRegistration(
-                                        database = openedDatabase,
+                                        database = OpenDatabases.writableOr(openedDatabase) ?: openedDatabase,
                                         registerInfo = registerInfo,
-                                        typeMode = TypeMode.PASSKEY
+                                        typeMode = TypeMode.PASSKEY,
+                                        databaseSelected = intent.containsDatabaseId()
                                     )
                             },
                             onItemNotFound = { openedDatabase ->
                                 Log.d(TAG, "Launch new manual registration in opened database")
                                 mCredentialUiState.value =
                                     CredentialState.LaunchGroupActivityForRegistration(
-                                        database = openedDatabase,
+                                        database = OpenDatabases.writableOr(openedDatabase) ?: openedDatabase,
                                         registerInfo = registerInfo,
-                                        typeMode = TypeMode.PASSKEY
+                                        typeMode = TypeMode.PASSKEY,
+                                        databaseSelected = intent.containsDatabaseId()
                                     )
                             },
                             onDatabaseClosed = {
@@ -481,7 +500,7 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
             Log.e(TAG, "Unable to create registration response for passkey", e)
             if (e is SignatureNotFoundException) {
                 intent?.retrieveNodeId()?.let { nodeId ->
-                    showAppSignatureDialog(e.temptingApp, nodeId)
+                    showAppSignatureDialog(e.temptingApp, nodeId, intent.retrieveDatabaseId())
                 } ?: cancelResult()
             } else {
                 showError(e)
@@ -535,7 +554,8 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
         ): UIState()
         data class ShowAppSignatureDialog(
             val temptingApp: AppOrigin,
-            val nodeId: EntryId
+            val nodeId: EntryId,
+            val databaseId: UUID?
         ): UIState()
         data class UpdateEntry(
             val entry: EntryInfo

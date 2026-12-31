@@ -144,7 +144,7 @@ class NestedDatabaseSettingsFragment : NestedSettingsFragment(), DatabaseRetriev
                     // Check the time lock before launching settings
                     // TODO activity menu
                     (activity as SettingsActivity?)?.let {
-                        SettingsActivity.launch(it, true)
+                        SettingsActivity.launch(it, true, mDatabase?.databaseId)
                     }
                     true
                 }

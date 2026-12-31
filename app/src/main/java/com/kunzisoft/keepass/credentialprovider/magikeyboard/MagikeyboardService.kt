@@ -65,11 +65,13 @@ import com.kunzisoft.keepass.credentialprovider.autofill.isCredentialProviderAct
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowLists
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.DatabaseTaskProvider
+import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.database.element.Field
-import com.kunzisoft.keepass.database.element.node.NodeIdUUID
 import com.kunzisoft.keepass.database.helper.SearchHelper
 import com.kunzisoft.keepass.model.EntryInfo
+import com.kunzisoft.keepass.model.EntryReference
 import com.kunzisoft.keepass.model.SearchInfo
+import com.kunzisoft.keepass.model.toReference
 import com.kunzisoft.keepass.services.ClipboardEntryNotificationService
 import com.kunzisoft.keepass.services.KeyboardEntryNotificationService
 import com.kunzisoft.keepass.settings.PreferencesUtil
@@ -97,7 +99,6 @@ import com.kunzisoft.keepass.utils.unregisterLockReceiver
 import com.kunzisoft.keepass.view.safetyImageDrawable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import java.util.UUID
 
 class MagikeyboardService : InputMethodService(),
     KeyboardView.OnKeyboardActionListener,
@@ -195,14 +196,14 @@ class MagikeyboardService : InputMethodService(),
         }
 
         fun updateEntries() {
-            _entryUUIDList.value?.let { entryIdList ->
-                if (entryIdList.isNotEmpty()) {
+            _entryReferences.value?.let { entryReferences ->
+                if (entryReferences.isNotEmpty()) {
                     entriesAdapter?.setEntries(
-                        entryIdList.mapNotNull {
-                            getEntryInfo(it)?.let { entry ->
+                        entryReferences.mapNotNull {
+                            it.getEntryInfo(mDatabase)?.let { entry ->
                                 val searchInfo = _searchInfo.value
                                 KeyboardEntriesAdapter.KeyboardEntry(
-                                    id = entry.nodeId.id,
+                                    reference = it,
                                     icon = mDatabase?.let { database ->
                                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                                             entry.buildIcon(
@@ -230,7 +231,7 @@ class MagikeyboardService : InputMethodService(),
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    _entryUUIDList.collect {
+                    _entryReferences.collect {
                         updateEntries()
                     }
                 }
@@ -322,16 +323,12 @@ class MagikeyboardService : InputMethodService(),
         return root
     }
 
-    private fun getEntryInfo(entryId: UUID? = entriesAdapter?.selectedEntry?.id): EntryInfo? {
-        var entryInfoRetrieved: EntryInfo? = null
-        entryId?.let {
-            entryInfoRetrieved = mDatabase?.getEntryInfoById(NodeIdUUID(entryId))
-        }
-        return entryInfoRetrieved
+    private fun getEntryInfo(): EntryInfo? {
+        return entriesAdapter?.selectedEntry?.reference?.getEntryInfo(mDatabase)
     }
 
     private fun assignKeyboardView() {
-        val entryListEmpty = _entryUUIDList.value.isNullOrEmpty()
+        val entryListEmpty = _entryReferences.value.isNullOrEmpty()
         val searchInfo: SearchInfo? = _searchInfo.value
         val searchString = searchInfo?.toString()
         if (searchInfo != null
@@ -393,8 +390,12 @@ class MagikeyboardService : InputMethodService(),
         } else {
             entryContainer?.visibility = VISIBLE
         }
-        databaseText?.text = mDatabase?.name ?: ""
-        val databaseColor = mDatabase?.customColor
+        // Show the database of the selected entry
+        val databaseToShow = entriesAdapter?.selectedEntry?.reference?.databaseId
+            ?.takeIf { _entryReferences.value.isNullOrEmpty().not() }
+            ?.let { OpenDatabases[it] } ?: mDatabase
+        databaseText?.text = databaseToShow?.let { OpenDatabases.getLabel(it) } ?: ""
+        val databaseColor = databaseToShow?.customColor
         if (databaseColor != null) {
             databaseColorView?.drawable?.colorFilter = BlendModeColorFilterCompat
                 .createBlendModeColorFilterCompat(databaseColor, BlendModeCompat.SRC_IN)
@@ -620,7 +621,7 @@ class MagikeyboardService : InputMethodService(),
             searchInfo = searchInfo,
             onItemsFound = { _, items ->
                 // Force manual selection if items already retrieved
-                if (entriesAlreadyRetrieved(items.map { it.nodeId.id })) {
+                if (entriesAlreadyRetrieved(items.map { it.toReference() })) {
                     launchEntrySelection(
                         SearchInfo(searchInfo).apply { manualSelection = true }
                     )
@@ -729,13 +730,13 @@ class MagikeyboardService : InputMethodService(),
 
         private val _searchInfo = MutableStateFlow<SearchInfo?>(null)
         private val _shareBrowser = MutableStateFlow<String?>(null)
-        private val _entryUUIDList = MutableStateFlow<List<UUID>?>(null)
+        private val _entryReferences = MutableStateFlow<List<EntryReference>?>(null)
 
         private var onlyAllowedFromMagikeyboard: Boolean = false
         private var boundPackageName: String? = null
 
         private fun removeEntryInfo() {
-            _entryUUIDList.value = null
+            _entryReferences.value = null
             boundPackageName = null
         }
 
@@ -782,14 +783,14 @@ class MagikeyboardService : InputMethodService(),
         }
 
         private fun preventAutoFill() {
-            if (_searchInfo.value != null && !_entryUUIDList.value.isNullOrEmpty())
+            if (_searchInfo.value != null && !_entryReferences.value.isNullOrEmpty())
                 this.onlyAllowedFromMagikeyboard = true
         }
 
-        private fun entriesAlreadyRetrieved(entries: List<UUID>): Boolean {
-            if (_entryUUIDList.value == null || entries.isEmpty())
+        private fun entriesAlreadyRetrieved(entries: List<EntryReference>): Boolean {
+            if (_entryReferences.value == null || entries.isEmpty())
                 return false
-            return _entryUUIDList.value?.equals(entries) == true
+            return _entryReferences.value?.equals(entries) == true
         }
 
         fun addEntry(
@@ -822,9 +823,9 @@ class MagikeyboardService : InputMethodService(),
                 )
                 // Add a new entry if keyboard activated
                 if (context.isMagikeyboardActivated()) {
-                    val newList = entryList.map { it.nodeId.id }
+                    val newList = entryList.map { it.toReference() }
                     if (entriesAlreadyRetrieved(newList).not()) {
-                        _entryUUIDList.value = newList
+                        _entryReferences.value = newList
                         boundPackageName = _searchInfo.value?.applicationId
                         // Auto switch to the Magikeyboard
                         if (autoSwitchKeyboard

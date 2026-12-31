@@ -44,6 +44,8 @@ import com.kunzisoft.keepass.credentialprovider.passkey.util.PasswordHelper.retr
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PasswordHelper.retrievePasswordInfo
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PasswordHelper.retrievePasswordUsageRequestParameters
 import com.kunzisoft.keepass.database.ContextualDatabase
+import com.kunzisoft.keepass.database.OpenDatabases
+import com.kunzisoft.keepass.database.containsDatabaseId
 import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.database.exception.AppOriginSignatureMismatchException
 import com.kunzisoft.keepass.database.helper.SearchHelper
@@ -80,7 +82,10 @@ class PasswordLauncherViewModel(application: Application): CredentialLauncherVie
         database: ContextualDatabase?
     ) {
         // Launch with database when a nodeId is present
-        if ((database != null && database.loaded) || intent.retrieveNodeId() == null) {
+        // or to show an error if its database is closed
+        if ((database != null && database.loaded)
+            || intent.retrieveNodeId() == null
+            || isRequestedDatabaseClosed(intent)) {
             super.launchActionIfNeeded(intent, specialMode, database)
         }
     }
@@ -95,11 +100,12 @@ class PasswordLauncherViewModel(application: Application): CredentialLauncherVie
         intent.removeInfo()
         intent.removeNodeId()
         checkSecurity(intent, nodeId)
+        val requestedDatabase = retrieveRequestedDatabase(intent, database)
         when (specialMode) {
             SpecialMode.SELECTION -> {
                 launchSelection(
                     intent = intent,
-                    database = database,
+                    database = requestedDatabase,
                     nodeId = nodeId,
                     searchInfo = searchInfo
                 )
@@ -107,7 +113,7 @@ class PasswordLauncherViewModel(application: Application): CredentialLauncherVie
             SpecialMode.REGISTRATION -> {
                 launchRegistration(
                     intent = intent,
-                    database = database,
+                    database = requestedDatabase,
                     searchInfo = searchInfo
                 )
             }
@@ -287,18 +293,20 @@ class PasswordLauncherViewModel(application: Application): CredentialLauncherVie
                         )
                         mCredentialUiState.value =
                             CredentialState.LaunchGroupActivityForRegistration(
-                                database = openedDatabase,
+                                database = OpenDatabases.writableOr(openedDatabase) ?: openedDatabase,
                                 registerInfo = registerInfo,
-                                typeMode = TypeMode.PASSWORD
+                                typeMode = TypeMode.PASSWORD,
+                                databaseSelected = intent.containsDatabaseId()
                             )
                     },
                     onItemNotFound = { openedDatabase ->
                         Log.d(TAG, "Launch new manual registration in opened database")
                         mCredentialUiState.value =
                             CredentialState.LaunchGroupActivityForRegistration(
-                                database = openedDatabase,
+                                database = OpenDatabases.writableOr(openedDatabase) ?: openedDatabase,
                                 registerInfo = registerInfo,
-                                typeMode = TypeMode.PASSWORD
+                                typeMode = TypeMode.PASSWORD,
+                                databaseSelected = intent.containsDatabaseId()
                             )
                     },
                     onDatabaseClosed = {

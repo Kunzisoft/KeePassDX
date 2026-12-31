@@ -94,6 +94,8 @@
     <bool name="user_verification_device_credential_default" translatable="false">true</bool>
     <string name="allow_copy_password_key" translatable="false">allow_copy_password_key</string>
     <bool name="allow_copy_password_default" translatable="false">false</bool>
+    <string name="auto_open_databases_key" translatable="false">auto_open_databases_key</string>
+    <bool name="auto_open_databases_default" translatable="false">true</bool>
     <string name="remember_database_locations_key" translatable="false">remember_database_locations_key</string>
     <bool name="remember_database_locations_default" translatable="false">true</bool>
     <string name="show_recent_files_key" translatable="false">show_recent_files_key</string>

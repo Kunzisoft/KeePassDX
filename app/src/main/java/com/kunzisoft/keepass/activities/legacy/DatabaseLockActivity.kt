@@ -40,6 +40,7 @@ import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.removeModes
 import com.kunzisoft.keepass.credentialprovider.SpecialMode
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.MainCredential
+import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.database.element.GroupId
 import com.kunzisoft.keepass.database.element.node.Nodes
@@ -53,7 +54,7 @@ import com.kunzisoft.keepass.database.exception.NoMemoryDatabaseException
 import com.kunzisoft.keepass.timeout.TimeoutHelper
 import com.kunzisoft.keepass.utils.LOCK_ACTION
 import com.kunzisoft.keepass.utils.LockReceiver
-import com.kunzisoft.keepass.utils.closeDatabase
+import com.kunzisoft.keepass.utils.closeDatabases
 import com.kunzisoft.keepass.utils.registerLockReceiver
 import com.kunzisoft.keepass.utils.sendInternalBroadcast
 import com.kunzisoft.keepass.utils.unregisterLockReceiver
@@ -71,6 +72,7 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
     private var mExitLock: Boolean = false
     protected var mDatabaseAllowUserVerification: Boolean = true
     private var mAutoSaveEnable: Boolean = true
+    private var mDatabaseWasRetrieved: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -115,6 +117,25 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
         }
     }
 
+    override fun onUnknownDatabaseRetrieved(database: ContextualDatabase?) {
+        super.onUnknownDatabaseRetrieved(database)
+        if (database != null) {
+            mDatabaseWasRetrieved = true
+            // Keep the same database even if the current one changes
+            if (isLinkedToDatabase() && mDatabaseViewModel.databaseId == null)
+                mDatabaseViewModel.databaseId = database.databaseId
+        } else if (mDatabaseWasRetrieved && mDatabaseViewModel.isLinkedDatabaseClosed) {
+            onLinkedDatabaseClosed()
+        }
+    }
+
+    /**
+     * Called when the database of this activity is closed but others may still be open
+     */
+    protected open fun onLinkedDatabaseClosed() {
+        finish()
+    }
+
     override fun onDatabaseRetrieved(database: ContextualDatabase) {
         // End activity if database not loaded
         if (database.loaded.not())
@@ -129,7 +150,7 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
         if (mTimeoutEnable) {
             if (mLockReceiver == null) {
                 mLockReceiver = LockReceiver {
-                    closeDatabase(database)
+                    closeDatabases()
                     mExitLock = true
                     closeOptionsMenu()
                     finish()
@@ -180,6 +201,9 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
         when (actionTask) {
             DatabaseTaskNotificationService.ACTION_DATABASE_MERGE_TASK,
             DatabaseTaskNotificationService.ACTION_DATABASE_RELOAD_TASK -> {
+                // Nothing to do here for another open database
+                if (database != mDatabase)
+                    return
                 // TODO Harmonize success and error
                 // Reload the current activity
                 if (result.isSuccess) {
@@ -368,7 +392,7 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
     protected fun lockAndExit() {
         // Ask confirmation if modification not saved
         // TODO In ViewModel
-        if (mDatabase?.dataModifiedSinceLastLoading == true) {
+        if (OpenDatabases.all.any { it.dataModifiedSinceLastLoading }) {
             AlertDialog.Builder(this)
                 .setMessage(R.string.discard_changes)
                 .setNegativeButton(android.R.string.cancel, null)
