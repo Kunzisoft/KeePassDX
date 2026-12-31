@@ -285,7 +285,7 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
         CoroutineScope(Dispatchers.Main).launch {
             val result = withContext(Dispatchers.IO) {
                 databaseFileToDelete.databaseUri?.let { databaseUri ->
-                    AutoOpenPreferences(applicationContext).removeFileInUse(databaseUri)
+                    AutoOpenPreferences(applicationContext).removeDatabaseInUse(databaseUri)
                     databaseFileHistoryDao.getByDatabaseUri(databaseUri.toString())
                         ?.let { fileDatabaseHistory ->
                             val returnValue = databaseFileHistoryDao.delete(fileDatabaseHistory)
@@ -327,6 +327,7 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
         CoroutineScope(Dispatchers.Main).launch {
             withContext(Dispatchers.IO) {
                 databaseFileHistoryDao.deleteAllKeyFiles()
+                AutoOpenPreferences(applicationContext).clearKeyFilesInUse()
             }
             result?.invoke()
         }

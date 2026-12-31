@@ -23,6 +23,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.util.Log
 import com.kunzisoft.keepass.app.database.AppDatabase
 import com.kunzisoft.keepass.app.database.FileDatabaseHistoryEntity
 import com.kunzisoft.keepass.database.ContextualDatabase
@@ -106,7 +107,12 @@ class AutoOpenDatabasesRunnable(
         selectedUri: Uri? = null
     ): ContextualDatabase? {
         return try {
-            openDatabase(parent, entry, selectedUri)?.also { mOpenedDatabases.add(it) }
+            openDatabase(parent, entry, selectedUri)
+        } catch (e: Exception) {
+            // Never prevent the other databases from being opened
+            Log.e(TAG, "Unable to complete the opening of the database", e)
+            addProblem(parent, entry, AutoOpenProblem.Type.ERROR, e.localizedMessage)
+            null
         } finally {
             entry.clear()
         }
@@ -178,10 +184,12 @@ class AutoOpenDatabasesRunnable(
             )
             return null
         }
+        // Before anything else that can fail, a loaded database must always be closed by the lock
+        mOpenedDatabases.add(database)
         if (entry.entryId == mRequestedEntryId)
             requestedDatabaseId = database.databaseId
-        mPreferences.addFileInUse(databaseUri)
-        keyFileUri?.let { mPreferences.addFileInUse(it) }
+        mPreferences.addDatabaseInUse(databaseUri)
+        keyFileUri?.let { mPreferences.addKeyFileInUse(it) }
         if (selectedUri != null)
             updateUrl(parent, entry, selectedUri)
         return database
@@ -235,6 +243,8 @@ class AutoOpenDatabasesRunnable(
     }
 
     companion object {
+        private val TAG = AutoOpenDatabasesRunnable::class.java.name
+
         /**
          * Names that can be used in the "IfDevice" field
          */

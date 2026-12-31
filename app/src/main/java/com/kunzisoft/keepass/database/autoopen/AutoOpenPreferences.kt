@@ -22,6 +22,7 @@ package com.kunzisoft.keepass.database.autoopen
 import android.content.Context
 import android.net.Uri
 import androidx.core.content.edit
+import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.utils.UriUtil.isSameDocument
 import com.kunzisoft.keepass.utils.parseUri
 import java.util.UUID
@@ -30,27 +31,52 @@ import java.util.UUID
  * Choices of the user for the "AutoOpen" entries on this device.
  * The database to open is only defined by the URL of the entry, never by these preferences.
  */
-class AutoOpenPreferences(context: Context) {
+class AutoOpenPreferences(private val context: Context) {
 
     private val preferences =
         context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
     /**
-     * Files opened from an entry, only used to not release their permission
+     * Databases and key files opened from an entry, only used to not release their permission
      */
     val filesInUse: List<Uri>
-        get() = preferences.getStringSet(FILES_KEY, null)?.mapNotNull { it.parseUri() } ?: listOf()
+        get() = getFiles(DATABASES_KEY) + getFiles(KEY_FILES_KEY)
 
-    fun addFileInUse(uri: Uri) {
-        saveFilesInUse(filesInUse.filterNot { it.isSameDocument(uri) } + uri)
+    /**
+     * Keep the location of a database, only if the user allows to remember it
+     */
+    fun addDatabaseInUse(uri: Uri) {
+        if (PreferencesUtil.rememberDatabaseLocations(context))
+            addFile(DATABASES_KEY, uri)
     }
 
-    fun removeFileInUse(uri: Uri) {
-        saveFilesInUse(filesInUse.filterNot { it.isSameDocument(uri) })
+    /**
+     * Keep the location of a key file, only if the user allows to remember it
+     */
+    fun addKeyFileInUse(uri: Uri) {
+        if (PreferencesUtil.rememberDatabaseLocations(context)
+            && PreferencesUtil.rememberKeyFileLocations(context))
+            addFile(KEY_FILES_KEY, uri)
     }
 
-    private fun saveFilesInUse(files: List<Uri>) {
-        preferences.edit { putStringSet(FILES_KEY, files.map { it.toString() }.toSet()) }
+    fun removeDatabaseInUse(uri: Uri) {
+        saveFiles(DATABASES_KEY, getFiles(DATABASES_KEY).filterNot { it.isSameDocument(uri) })
+    }
+
+    fun clearKeyFilesInUse() {
+        preferences.edit { remove(KEY_FILES_KEY) }
+    }
+
+    private fun getFiles(key: String): List<Uri> {
+        return preferences.getStringSet(key, null)?.mapNotNull { it.parseUri() } ?: listOf()
+    }
+
+    private fun addFile(key: String, uri: Uri) {
+        saveFiles(key, getFiles(key).filterNot { it.isSameDocument(uri) } + uri)
+    }
+
+    private fun saveFiles(key: String, files: List<Uri>) {
+        preferences.edit { putStringSet(key, files.map { it.toString() }.toSet()) }
     }
 
     /**
@@ -75,7 +101,8 @@ class AutoOpenPreferences(context: Context) {
 
     companion object {
         private const val PREFERENCES_NAME = "auto_open"
-        private const val FILES_KEY = "files"
+        private const val DATABASES_KEY = "files"
+        private const val KEY_FILES_KEY = "key_files"
         private const val IGNORED_KEY = "ignored"
     }
 }

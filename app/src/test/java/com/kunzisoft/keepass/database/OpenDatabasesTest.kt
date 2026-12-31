@@ -19,6 +19,7 @@
  */
 package com.kunzisoft.keepass.database
 
+import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -28,6 +29,7 @@ import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.retrieveAnd
 import com.kunzisoft.keepass.database.helper.SearchHelper
 import com.kunzisoft.keepass.database.search.SearchParameters
 import com.kunzisoft.keepass.model.EntryInfo
+import com.kunzisoft.keepass.services.ClipboardEntryNotificationService
 import com.kunzisoft.keepass.utils.AppUtil.getLimits
 import com.kunzisoft.keepass.utils.closeDatabase
 import com.kunzisoft.keepass.utils.closeDatabases
@@ -42,6 +44,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -154,6 +157,11 @@ class OpenDatabasesTest {
         val secondFile = File(second.getBinaryDir(context), "file").apply { writeText("second") }
 
         context.closeDatabase(second)
+        // The notification with the OTP of an entry must not remain
+        val stoppedServices = generateSequence {
+            shadowOf(context as Application).nextStoppedService
+        }.map { it.component?.className }.toList()
+        assertTrue(stoppedServices.contains(ClipboardEntryNotificationService::class.java.name))
         assertFalse(second.loaded)
         assertFalse(secondFile.exists())
         assertTrue(first.loaded)

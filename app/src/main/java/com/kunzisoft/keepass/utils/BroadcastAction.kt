@@ -36,6 +36,7 @@ import com.kunzisoft.keepass.credentialprovider.magikeyboard.MagikeyboardService
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.OpenDatabases
 import com.kunzisoft.keepass.database.autoopen.AutoOpenProblems
+import com.kunzisoft.keepass.services.ClipboardEntryNotificationService
 import com.kunzisoft.keepass.services.KeyboardEntryNotificationService
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.timeout.TimeoutHelper
@@ -207,8 +208,9 @@ fun Context.closeDatabases() {
  * Close only this [database] and keep the others open
  */
 fun Context.closeDatabase(database: ContextualDatabase) {
-    // The keyboard can contain entries from this database
+    // The keyboard and the OTP notification can contain entries from this database
     stopService(Intent(this, KeyboardEntryNotificationService::class.java))
+    stopService(Intent(this, ClipboardEntryNotificationService::class.java))
     MagikeyboardService.removeEntry(this)
     OpenDatabases.remove(database)
     database.close(this)
