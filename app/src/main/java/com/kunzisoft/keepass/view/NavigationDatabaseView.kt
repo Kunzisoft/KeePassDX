@@ -10,6 +10,7 @@ import androidx.appcompat.widget.AppCompatImageButton
 import androidx.core.graphics.BlendModeColorFilterCompat
 import androidx.core.graphics.BlendModeCompat
 import androidx.core.view.isVisible
+import androidx.core.widget.ImageViewCompat
 import com.google.android.material.navigation.NavigationView
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.model.OpenDatabase
@@ -98,7 +99,7 @@ class NavigationDatabaseView @JvmOverloads constructor(context: Context,
                 if (closeAllowed) {
                     actionView = AppCompatImageButton(context).apply {
                         setImageResource(R.drawable.ic_close_white_24dp)
-                        imageTintList = itemIconTintList
+                        ImageViewCompat.setImageTintList(this, itemIconTintList)
                         background = null
                         contentDescription =
                             context.getString(R.string.close_database_name, label)
